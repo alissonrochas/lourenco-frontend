@@ -27,9 +27,9 @@ export function PublicPage() {
     return (
       <div className="public-booking booking-result">
         <p className="booking-eyebrow">Tudo certo por aqui</p>
-        <h2 ref={title} tabIndex={-1}>
+        <h1 id="public-booking-title" ref={title} tabIndex={-1}>
           Agendamento confirmado
-        </h2>
+        </h1>
         <p role="status">
           Sua reserva é a <strong>#{result.id}</strong>. Guarde esse número.
         </p>
@@ -53,9 +53,9 @@ export function PublicPage() {
     return (
       <div className="public-booking booking-result">
         <p className="booking-eyebrow">Precisamos verificar</p>
-        <h2 ref={title} tabIndex={-1}>
+        <h1 id="public-booking-title" ref={title} tabIndex={-1}>
           Confirmação não recebida
-        </h2>
+        </h1>
         <Feedback message={flow.error} error />
         <p>
           Fale com a barbearia pelo canal que você já utiliza. Informe a data e
@@ -68,10 +68,10 @@ export function PublicPage() {
     <div className="public-booking">
       <header className="booking-heading">
         <p className="booking-eyebrow">Seu tempo, bem cuidado</p>
-        <h2 ref={title} tabIndex={-1}>
+        <h1 id="public-booking-title" ref={title} tabIndex={-1}>
           Agende seu horário
-        </h2>
-        <p>Escolha seu cuidado. Nós preparamos o resto.</p>
+        </h1>
+        <p id="public-booking-description">Escolha seu cuidado. Nós preparamos o resto.</p>
       </header>
       <ol className="booking-progress" aria-label="Etapas do agendamento">
         {steps.map((label, index) => (
@@ -95,6 +95,7 @@ export function PublicPage() {
       </ol>
       <form
         aria-label="Agendamento público"
+        aria-describedby="public-booking-description"
         onSubmit={submit}
         aria-busy={flow.pending}
       >

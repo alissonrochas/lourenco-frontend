@@ -4,6 +4,7 @@ export function SiteLayout() {
   const publicRoute = useLocation().pathname === '/'
   return (
     <div className={`site-shell ${publicRoute ? 'site-shell-public' : ''}`}>
+      <a className="skip-link" href="#main-content">Ir para o conteúdo principal</a>
       <header className="site-header">
         <NavLink
           to="/"
@@ -24,14 +25,14 @@ export function SiteLayout() {
           <NavLink to="/admin">Gestão</NavLink>
         </nav>
       </header>
-      <main className="site-content">
+      <main className="site-content" id="main-content" tabIndex={-1} aria-label="Conteúdo principal">
         {publicRoute && (
-          <aside className="booking-intro">
+          <aside className="booking-intro" aria-label="Identidade Lourenço Barbearia">
             <p className="booking-eyebrow">A tradição encontra o seu estilo</p>
-            <h1>
+            <p className="booking-intro-title">
               Um cuidado <br />à sua altura.
-            </h1>
-            <p>
+            </p>
+            <p className="booking-intro-copy">
               Um momento para você. Escolha seu serviço e encontre o melhor
               horário, com a atenção que cada detalhe merece.
             </p>
@@ -48,12 +49,12 @@ export function SiteLayout() {
             </p>
           </aside>
         )}
-        <section className={publicRoute ? 'booking-panel' : 'admin-panel admin-panel-agenda'}>
+        <section className={publicRoute ? 'booking-panel' : 'admin-panel admin-panel-agenda'} aria-labelledby={publicRoute ? 'public-booking-title' : undefined}>
           <Outlet />
         </section>
       </main>
       <footer className="site-footer">
-        Lourenço Barbearia <span>Feito para cuidar do seu tempo.</span>
+        <span className="footer-brand">Lourenço Barbearia</span> <span>Feito para cuidar do seu tempo.</span>
       </footer>
     </div>
   )
