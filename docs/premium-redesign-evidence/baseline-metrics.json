@@ -1,0 +1,598 @@
+{
+  "frontendCommit": "9c9d93660323cfd48cb53e386f544c9513e68f6a",
+  "backendCommit": "de1c8c8d11718cd7d295a2dbd827dcdceaf3b7b9",
+  "browser": "Chrome headless; Desktop Chrome profile; width-only viewports; height=900 CSS px; America/Sao_Paulo",
+  "fixtures": "Synthetic clients/services; real isolated backend/SQLite; no original env or database",
+  "viewports": [
+    {
+      "width": 320,
+      "jsErrors": [],
+      "states": [
+        {
+          "state": "public-services",
+          "documentWidth": 320,
+          "documentHeight": 1184,
+          "horizontalOverflow": false,
+          "firstServiceRadioY": 810.66
+        },
+        {
+          "state": "public-date",
+          "documentWidth": 320,
+          "documentHeight": 1303,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-time",
+          "documentWidth": 320,
+          "documentHeight": 1339,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-client",
+          "documentWidth": 320,
+          "documentHeight": 1316,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-review",
+          "documentWidth": 320,
+          "documentHeight": 1555,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-confirmed",
+          "documentWidth": 320,
+          "documentHeight": 1181,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-login",
+          "documentWidth": 320,
+          "documentHeight": 900,
+          "horizontalOverflow": false,
+          "loginButton": {
+            "height": 32,
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(22, 36, 58)",
+            "font": "\"Geist Variable\", \"Segoe UI\", sans-serif"
+          },
+          "primaryToken": "hsl(oklch(0.205 0 0))"
+        },
+        {
+          "state": "admin-today-empty",
+          "documentWidth": 320,
+          "documentHeight": 1513,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-bookings",
+          "documentWidth": 320,
+          "documentHeight": 2102,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-cancel-dialog",
+          "documentWidth": 320,
+          "documentHeight": 2102,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-services",
+          "documentWidth": 320,
+          "documentHeight": 1383,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-service-editor",
+          "documentWidth": 320,
+          "documentHeight": 2327,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule",
+          "documentWidth": 320,
+          "documentHeight": 3807,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule-dialog",
+          "documentWidth": 320,
+          "documentHeight": 3807,
+          "horizontalOverflow": false
+        }
+      ],
+      "keyboard-dialog": {
+        "state": "keyboard-dialog",
+        "dialogClosed": true,
+        "focus": {
+          "text": "Cancelar reserva",
+          "id": ""
+        }
+      },
+      "reduced-motion": {
+        "state": "reduced-motion",
+        "scrollBehavior": "smooth"
+      }
+    },
+    {
+      "width": 360,
+      "jsErrors": [],
+      "states": [
+        {
+          "state": "public-services",
+          "documentWidth": 360,
+          "documentHeight": 1142,
+          "horizontalOverflow": false,
+          "firstServiceRadioY": 789.66
+        },
+        {
+          "state": "public-date",
+          "documentWidth": 360,
+          "documentHeight": 1253,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-time",
+          "documentWidth": 360,
+          "documentHeight": 1312,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-client",
+          "documentWidth": 360,
+          "documentHeight": 1295,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-review",
+          "documentWidth": 360,
+          "documentHeight": 1506,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-confirmed",
+          "documentWidth": 360,
+          "documentHeight": 1181,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-login",
+          "documentWidth": 360,
+          "documentHeight": 900,
+          "horizontalOverflow": false,
+          "loginButton": {
+            "height": 32,
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(22, 36, 58)",
+            "font": "\"Geist Variable\", \"Segoe UI\", sans-serif"
+          },
+          "primaryToken": "hsl(oklch(0.205 0 0))"
+        },
+        {
+          "state": "admin-today-empty",
+          "documentWidth": 360,
+          "documentHeight": 1477,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-bookings",
+          "documentWidth": 360,
+          "documentHeight": 1997,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-cancel-dialog",
+          "documentWidth": 360,
+          "documentHeight": 1997,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-services",
+          "documentWidth": 360,
+          "documentHeight": 1347,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-service-editor",
+          "documentWidth": 360,
+          "documentHeight": 2243,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule",
+          "documentWidth": 360,
+          "documentHeight": 3586,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule-dialog",
+          "documentWidth": 360,
+          "documentHeight": 3586,
+          "horizontalOverflow": false
+        }
+      ],
+      "keyboard-dialog": {
+        "state": "keyboard-dialog",
+        "dialogClosed": true,
+        "focus": {
+          "text": "Cancelar reserva",
+          "id": ""
+        }
+      },
+      "reduced-motion": {
+        "state": "reduced-motion",
+        "scrollBehavior": "smooth"
+      }
+    },
+    {
+      "width": 390,
+      "jsErrors": [],
+      "states": [
+        {
+          "state": "public-services",
+          "documentWidth": 390,
+          "documentHeight": 1055,
+          "horizontalOverflow": false,
+          "firstServiceRadioY": 702.31
+        },
+        {
+          "state": "public-date",
+          "documentWidth": 390,
+          "documentHeight": 1166,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-time",
+          "documentWidth": 390,
+          "documentHeight": 1202,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-client",
+          "documentWidth": 390,
+          "documentHeight": 1158,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-review",
+          "documentWidth": 390,
+          "documentHeight": 1374,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-confirmed",
+          "documentWidth": 390,
+          "documentHeight": 1045,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-login",
+          "documentWidth": 390,
+          "documentHeight": 900,
+          "horizontalOverflow": false,
+          "loginButton": {
+            "height": 32,
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(22, 36, 58)",
+            "font": "\"Geist Variable\", \"Segoe UI\", sans-serif"
+          },
+          "primaryToken": "hsl(oklch(0.205 0 0))"
+        },
+        {
+          "state": "admin-today-empty",
+          "documentWidth": 390,
+          "documentHeight": 1267,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-bookings",
+          "documentWidth": 390,
+          "documentHeight": 1787,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-cancel-dialog",
+          "documentWidth": 390,
+          "documentHeight": 1787,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-services",
+          "documentWidth": 390,
+          "documentHeight": 1323,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-service-editor",
+          "documentWidth": 390,
+          "documentHeight": 2180,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule",
+          "documentWidth": 390,
+          "documentHeight": 3526,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule-dialog",
+          "documentWidth": 390,
+          "documentHeight": 3526,
+          "horizontalOverflow": false
+        }
+      ],
+      "keyboard-dialog": {
+        "state": "keyboard-dialog",
+        "dialogClosed": true,
+        "focus": {
+          "text": "Cancelar reserva",
+          "id": ""
+        }
+      },
+      "reduced-motion": {
+        "state": "reduced-motion",
+        "scrollBehavior": "smooth"
+      }
+    },
+    {
+      "width": 768,
+      "jsErrors": [],
+      "states": [
+        {
+          "state": "public-services",
+          "documentWidth": 768,
+          "documentHeight": 1003,
+          "horizontalOverflow": false,
+          "firstServiceRadioY": 674.27
+        },
+        {
+          "state": "public-date",
+          "documentWidth": 768,
+          "documentHeight": 1108,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-time",
+          "documentWidth": 768,
+          "documentHeight": 1107,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-client",
+          "documentWidth": 768,
+          "documentHeight": 1097,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-review",
+          "documentWidth": 768,
+          "documentHeight": 1320,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-confirmed",
+          "documentWidth": 768,
+          "documentHeight": 989,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-login",
+          "documentWidth": 768,
+          "documentHeight": 900,
+          "horizontalOverflow": false,
+          "loginButton": {
+            "height": 32,
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(22, 36, 58)",
+            "font": "\"Geist Variable\", \"Segoe UI\", sans-serif"
+          },
+          "primaryToken": "hsl(oklch(0.205 0 0))"
+        },
+        {
+          "state": "admin-today-empty",
+          "documentWidth": 768,
+          "documentHeight": 1067,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-bookings",
+          "documentWidth": 768,
+          "documentHeight": 1396,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-cancel-dialog",
+          "documentWidth": 768,
+          "documentHeight": 1396,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-services",
+          "documentWidth": 768,
+          "documentHeight": 1136,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-service-editor",
+          "documentWidth": 768,
+          "documentHeight": 1851,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule",
+          "documentWidth": 768,
+          "documentHeight": 2698,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule-dialog",
+          "documentWidth": 768,
+          "documentHeight": 2698,
+          "horizontalOverflow": false
+        }
+      ],
+      "keyboard-dialog": {
+        "state": "keyboard-dialog",
+        "dialogClosed": true,
+        "focus": {
+          "text": "Cancelar reserva",
+          "id": ""
+        }
+      },
+      "reduced-motion": {
+        "state": "reduced-motion",
+        "scrollBehavior": "smooth"
+      }
+    },
+    {
+      "width": 1440,
+      "jsErrors": [],
+      "states": [
+        {
+          "state": "public-services",
+          "documentWidth": 1440,
+          "documentHeight": 900,
+          "horizontalOverflow": false,
+          "firstServiceRadioY": 478.89
+        },
+        {
+          "state": "public-date",
+          "documentWidth": 1440,
+          "documentHeight": 924,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-time",
+          "documentWidth": 1440,
+          "documentHeight": 923,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-client",
+          "documentWidth": 1440,
+          "documentHeight": 913,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-review",
+          "documentWidth": 1440,
+          "documentHeight": 1136,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "public-confirmed",
+          "documentWidth": 1440,
+          "documentHeight": 900,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-login",
+          "documentWidth": 1440,
+          "documentHeight": 900,
+          "horizontalOverflow": false,
+          "loginButton": {
+            "height": 32,
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(22, 36, 58)",
+            "font": "\"Geist Variable\", \"Segoe UI\", sans-serif"
+          },
+          "primaryToken": "hsl(oklch(0.205 0 0))"
+        },
+        {
+          "state": "admin-today-empty",
+          "documentWidth": 1440,
+          "documentHeight": 1067,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-bookings",
+          "documentWidth": 1440,
+          "documentHeight": 1396,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-cancel-dialog",
+          "documentWidth": 1440,
+          "documentHeight": 1396,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-services",
+          "documentWidth": 1440,
+          "documentHeight": 1136,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-service-editor",
+          "documentWidth": 1440,
+          "documentHeight": 1803,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule",
+          "documentWidth": 1440,
+          "documentHeight": 2650,
+          "horizontalOverflow": false
+        },
+        {
+          "state": "admin-schedule-dialog",
+          "documentWidth": 1440,
+          "documentHeight": 2650,
+          "horizontalOverflow": false
+        }
+      ],
+      "keyboard-dialog": {
+        "state": "keyboard-dialog",
+        "dialogClosed": true,
+        "focus": {
+          "text": "Cancelar reserva",
+          "id": ""
+        }
+      },
+      "reduced-motion": {
+        "state": "reduced-motion",
+        "scrollBehavior": "smooth"
+      }
+    }
+  ],
+  "feedbackSimulation": {
+    "loginFocus": {
+      "visible": true,
+      "outline": "rgb(22, 36, 58) none 3px",
+      "shadow": "none",
+      "border": "rgba(0, 0, 0, 0)",
+      "background": "rgba(0, 0, 0, 0)",
+      "height": 32
+    },
+    "services-503": "Serviço temporariamente indisponível.",
+    "services-429": "Muitas tentativas. Aguarde antes de tentar novamente.",
+    "uncertainConfirmButtons": 0
+  },
+  "artifacts": [
+    {
+      "path": "320-public-services.png",
+      "sha256": "b048ed31d68ddfbe7abf93f530dd67b8a77c6e528b5374ebc62e7759ebd25605",
+      "bytes": 68537
+    },
+    {
+      "path": "360-admin-login.png",
+      "sha256": "e0d86deab24b47bbdfb945dec415c9e90e738ed63b31f586505e7da14be5b82c",
+      "bytes": 29009
+    },
+    {
+      "path": "390-public-review.png",
+      "sha256": "e4af8817a335b99813442e9c3f8fb6039e9d72da4e20f10d999b82cb6fbb850b",
+      "bytes": 95916
+    },
+    {
+      "path": "768-admin-schedule.png",
+      "sha256": "3b24cc5a21efda16de83bd451f19e65955fb6b20613829d6aaea4fe2ee83292b",
+      "bytes": 185454
+    },
+    {
+      "path": "1440-public-services.png",
+      "sha256": "79845a75635a71626e41ab0c1478eb41a79ddf8a9357a66d8d4da67deb8c0bb8",
+      "bytes": 89327
+    }
+  ]
+}
