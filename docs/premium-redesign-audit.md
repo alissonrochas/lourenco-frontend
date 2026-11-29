@@ -1,5 +1,7 @@
 # Etapa 11.1 — auditoria visual e planejamento do redesign premium
 
+> Atualização Etapa 11.2: **V01, V02 e V08 tratados nesta proposta, pendentes de revisão/integração**. Cores completas mapeadas diretamente, foco real visível e reduced motion verificados; 270 testes Vitest e 46 execuções Playwright aprovadas (44 integrações existentes + 2 de componentes). Evidências antes/depois e limites em [premium-design-foundation-11-2.md](premium-design-foundation-11-2.md). Os achados e capturas abaixo permanecem como registro histórico da Etapa 11.1.
+
 **Status: proposta para revisão técnica e visual; nenhum redesign implementado.** Data: 29/11/2026. Identidade: Lourenço Barbearia. Esta PR contém somente documentação e evidências da interface atual, não protótipos de uma interface nova. Não houve alteração do backend, merge ou deploy.
 
 ## 1. Base, método e limites

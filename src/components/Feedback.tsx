@@ -1,14 +1,14 @@
-type Props = { message: string | null; error?: boolean }
+type Props = {
+  message: string | null
+  error?: boolean
+  variant?: 'success' | 'warning' | 'error' | 'info'
+}
 
-export function Feedback({ message, error = false }: Props) {
+export function Feedback({ message, error = false, variant = 'success' }: Props) {
   if (!message) return null
+  const tone = error ? 'error' : variant
   return (
-    <p
-      role={error ? 'alert' : 'status'}
-      className={`rounded-xl border px-3 py-2 text-sm ${error
-        ? 'border-red-200 bg-red-50 text-red-700'
-        : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}
-    >
+    <p role={tone === 'error' ? 'alert' : 'status'} className={`feedback feedback-${tone}`}>
       {message}
     </p>
   )
