@@ -88,7 +88,7 @@ As imagens são capturas reais com nomes/serviços sintéticos; não representam
 
 ## 5. Direção visual proposta — ainda não aprovada
 
-**Editorial, calmo, preciso.** Marinho profundo para identidade e ações; superfícies claras quentes para leitura; dourado em assinatura, seleção e detalhe, sem brilho ou gradientes como padrão. Manter o monograma L até haver marca vetorial aprovada. Não inventar endereço, avaliações, equipe, fotos de clientes, promessas ou horários comerciais. Uma fotografia futura exige material/licença aprovados e orçamento de imagem; não é dependência desta proposta.
+**Editorial, calmo, preciso.** Marinho profundo para identidade e ações; superfícies claras neutras para leitura; dourado em assinatura, seleção e detalhe, sem brilho ou gradientes como padrão. Manter o monograma L até haver marca vetorial aprovada. Não inventar endereço, avaliações, equipe, fotos de clientes, promessas ou horários comerciais. Uma fotografia futura exige material/licença aprovados e orçamento de imagem; não é dependência desta proposta.
 
 Público: no desktop, título editorial e formulário legível em composição assimétrica; no mobile, introdução curta seguida imediatamente da seleção. Administração: superfície de trabalho clara, títulos menores, dados organizados por tarefa, marinho em navegação/ação e dourado somente para identidade/seleção. Nada de gráficos financeiros, novos indicadores ou funcionalidades fora do escopo.
 
@@ -103,9 +103,9 @@ Valores propostos em HEX sRGB, calculados localmente; mapear diretamente no Tail
 | brand/gold | `#A88145` | Filete, contorno decorativo e assinatura; não texto normal em branco (3,56:1) |
 | brand/gold-text | `#775623` | Texto dourado acessível em branco (6,69:1) |
 | brand/gold-light | `#D2B57A` | Detalhe/texto em marinho (8,14:1) |
-| surface/canvas | `#F7F4EE` | Fundo quente e discreto |
+| surface/canvas | `#F5F6F8` | Fundo neutro já presente na identidade atual |
 | surface/default | `#FFFFFF` | Área de tarefa, formulário e diálogo |
-| text/primary | `#17283B` | Texto sobre canvas (13,63:1) |
+| text/primary | `#17283B` | Texto sobre canvas (13,84:1) |
 | text/muted | `#536276` | Apoio sobre branco (6,22:1) |
 | border/subtle | `#C3CDD8` | Divisórias decorativas, sem função exclusiva de identificar controles |
 | border/control | `#7A899C` | Limite de campo em branco (3,57:1) |
@@ -118,10 +118,11 @@ Razões de contraste são de pares opacos específicos, arredondadas; opacidade,
 ### Tipografia, espaço e forma
 
 - Texto e controles: **Geist Variable já instalada**, fallback Segoe UI/sans-serif. Consolidar a divergência de declarações body/shell. Títulos editoriais: Georgia/serif existente inicialmente; não instalar fonte nova antes de validar necessidade/licença/performance.
-- Escala proposta: 12 px só para metadados secundários; 14 px apoio/labels; 16 px corpo/inputs; 18 px lead; 24/32 px títulos de área; hero fluido 32–56 px, com 64 px apenas em telas amplas e se o conteúdo couber. Line-height corpo 1,5–1,65; títulos 1,1–1,2. Preços/horários com números tabulares, sem transformar tudo em caixa alta.
+- Escala proposta: 12 px só para metadados secundários; 14 px apoio/labels; 16 px corpo/inputs; 18 px lead; 24/32 px títulos de área; hero fluido 32–56 px, com 64 px apenas em telas amplas e se o conteúdo couber. Os valores em px são referência de desenho; implementar a escala em rem para respeitar preferências de fonte do navegador. Line-height corpo 1,5–1,65; títulos 1,1–1,2. Preços/horários com números tabulares, sem transformar tudo em caixa alta.
 - Espaços: 4/8/12/16/24/32/48/64/96 px. Formulários 16–24 px entre grupos; seções 32 px no mobile e 48–64 px no desktop. Container público até 1200 px e conteúdo de leitura/formulário 560–680 px; não usar largura fixa no mobile.
 - Raios: 6 px em elementos pequenos, 8 px controles/botões, 12 px superfícies; arredondamento maior reservado a diálogo/capa, não pills em todos os elementos. Borda 1 px, seleção/foco com reforço perceptível. Sombras leves para camada elevada; nenhuma sombra necessária em cada linha.
 - Botão primário marinho, secundário outline, link de baixa ênfase, destrutivo vermelho com confirmação. Altura padrão 48 px, mínimo de conforto 44 px e texto de 16 px nas ações principais. Loading conserva largura/label e bloqueia duplicidade. Hover/active/focus/disabled/error definidos por variante, sem deslocamentos de layout.
+- Não usar setas decorativas em botões/links. Selects podem ter chevron discreto com recuo e espaço livre, preservando elemento/semântica nativos e teclado, sem biblioteca adicional.
 - Campos mantêm label visível, fundo branco, altura 48 px, hint e erro associados. Radios/checkboxes com label clicável de tamanho adequado. Preservar date input nativo inicialmente; não adicionar calendário customizado apenas por estilo.
 - Cards somente para escolhas, resumo e unidades com ações próprias; listas de dados usam alinhamento/separadores. Não aninhar card dentro de card sem função.
 - Transições: 120–180 ms para cor/opacidade; até 200 ms para entrada discreta. Sem parallax, 3D, animação infinita ou mudança de altura animada nos formulários. Com reduced motion, scroll auto e remoção de movimento não essencial. Nada de biblioteca de animação nova.
@@ -288,3 +289,17 @@ Cada PR deve conter diff limitado, capturas antes/depois com dados sintéticos, 
 Critérios visuais comuns: contraste/foco aprovados nos estados reais; zero overflow nos cinco tamanhos e textos longos; informações essenciais sem truncamento; loading/erro/sucesso/incerto claramente distintos; teclado e reduced motion respeitados; identidade consistente sem novos efeitos/dependências desnecessários. Sem alteração silenciosa de contratos, nenhuma informação pessoal em storage/URLs/logs ou screenshots públicas de produção.
 
 A auditoria está pronta para revisão **como documentação**. O redesign continua não implementado; nenhuma etapa visual deve começar antes da aprovação técnica e visual desta proposta. Não houve merge ou deploy.
+
+## 11. Revisão complementar com skills disponíveis
+
+A instrução de verificar skills chegou **após** a publicação inicial desta auditoria (`ebeed1c`). Não houve uso de skills especializadas na execução inicial; os testes e capturas anteriores foram realizados diretamente com as ferramentas e scripts existentes. Esta seção registra apenas a revisão complementar, sem atribuição retroativa.
+
+O [inventário de skills e sua aplicabilidade](premium-redesign-skills.md) distingue 15 skills anunciadas na sessão de 37 arquivos SKILL.md encontrados localmente. Não foi encontrada skill dedicada a frontend-design, React, WCAG/acessibilidade, responsividade, performance ou Playwright. A existência de um template no cache não demonstra que seu fluxo ou ferramenta estejam habilitados.
+
+**Referência efetivamente aplicada:** orientações de design da skill `sites:sites`, com seu SKILL.md, a referência `presentation-led.md` e o guia de preview local. O fluxo de registro, construção e publicação de Sites não foi executado: esta tarefa é auditoria documental de um repositório existente, sem redesign ou deploy. As partes aplicadas priorizam a tarefa do visitante, identidade existente, legibilidade, layout responsivo, ausência de conteúdo inventado e limites de escopo.
+
+Essa checagem refinou a proposta: canvas neutro `#F5F6F8` já existente no produto, em vez de introduzir um fundo bege genérico; recomendação de implementar a escala em rem com corpo equivalente a 16 px e labels a 14 px; controles sem setas decorativas e select nativo preservado; conteúdo editorial sem repetição de pitches ou capacidades fictícias. O contraste texto/canvas foi recalculado. Não cria uma landing extra antes do agendamento nem converte o produto em um Site hospedado por plugin.
+
+`visualize` e `artifact-template-design-report` foram lidas para avaliar aplicabilidade, mas não utilizadas: o pedido exige Markdown versionado com evidências, não um visual interativo em conversa nem um documento baseado naquele template. A revisão não gerou imagens artificiais nem instalou novas skills. Playwright, React e as referências W3C são ferramentas/fontes, não skills locais especializadas.
+
+A checagem é documental: não há nova execução atribuída de navegador, medição de UI ou suite de testes nesta revisão. Os 253 testes e 44 E2E aprovados continuam sendo evidência da linha de base original, cujo código permanece inalterado.
