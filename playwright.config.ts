@@ -11,7 +11,10 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: context.frontendURL,
+    locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
+    // On Linux Chrome, the native date widget also follows the process UI language.
+    launchOptions: { env: { ...process.env, LANGUAGE: 'pt_BR' } },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     headless: true,

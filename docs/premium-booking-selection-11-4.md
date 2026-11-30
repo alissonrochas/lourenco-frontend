@@ -124,7 +124,7 @@ A suíte anterior permanece intacta: catálogo vazio/loading/429/503, datas inv�
 
 A virada de dia em São Paulo continua coberta por `PublicBookingPolicy.test.tsx`, com relógio controlado e evento de retomada/foco; não se esperou meia-noite real. Textos e interações de calendário nativo continuam sujeitos ao locale do navegador; por isso o contexto textual em DD/MM/AAAA é independente da representação interna do input.
 
-### Checks finais
+### Checks da entrega inicial (`65bffb2`)
 
 | Comando | Resultado |
 | --- | --- |
@@ -162,6 +162,49 @@ Builds da base e da implementação com as mesmas dependências:
 | CSS gzip | 8,75 kB | 9,02 kB | +0,27 kB |
 
 Valores arredondados do Vite. Fontes e HTML mantêm os tamanhos; evidências de documentação não integram runtime. Nenhuma conclusão de performance é inferida dessas posições/tamanhos.
+
+## Revisão da apresentação da data nativa — PR #13
+
+Investigação iniciada com branch `feat/premium-booking-selection-11-4` limpa, HEAD e ref remota exatamente em `65bffb22962693d2fe75520ede7c90520273622b`. Nenhum arquivo de produção foi alterado nesta revisão.
+
+**Diagnóstico: apresentação dependente do idioma do navegador, sem troca de dia e mês nos dados.** A captura original `320-date-after.png` mostrava 12/06/2026 porque o controle nativo era desenhado em mês/dia. Seu valor ISO era `2026-12-06`, e o texto auxiliar usava corretamente `06/12/2026`. O HTML já declarava `lang="pt-BR"`; a configuração Playwright fixava o timezone, mas não o locale nem o idioma de UI do processo Chrome.
+
+A reprodução controlada comparou `en-US` e `pt-BR`, sempre com America/Sao_Paulo. Neste Chrome/Linux, só `locale: 'pt-BR'` alterou navigator.language e Intl, mas o widget nativo continuou MM/DD/YYYY. `--lang=pt-BR` sozinho também não mudou sua apresentação. O ajuste mínimo comprovado foi `LANGUAGE=pt_BR` no ambiente **do processo de navegador lançado pelo Playwright**, combinado ao locale pt-BR do contexto. Não se altera idioma do sistema operacional, servidor, ambiente de produção ou `.env`.
+
+Em ambos os idiomas de contexto, as duas datas verificadas mantiveram o mesmo valor e query:
+
+| Caso | UI nativa original / contexto pt-BR sem idioma do processo | UI após ajuste do Chrome | Input value / query GET / POST localDate / SQLite local_date | Texto auxiliar |
+| --- | --- | --- | --- | --- |
+| 6 de dezembro | 12/06/2026 | 06/12/2026 | `2026-12-06` | Data escolhida: 06/12/2026 |
+| 16 de dezembro | 12/16/2026 | 16/12/2026 | `2026-12-16` | Data escolhida: 16/12/2026 |
+
+Os valores de input/query e os metadados dos contextos estão em [date-locale-diagnosis.json](evidence/selection-11-4/date-locale-diagnosis.json). As capturas foram inspecionadas visualmente, pois o desenho interno do input date não é texto DOM comum. Não se inferiu sua apresentação a partir de input.value ou navigator.language.
+
+### Ajuste e regressão
+
+- `playwright.config.ts`: locale pt-BR e LANGUAGE pt_BR no lançamento, preservando o timezone America/Sao_Paulo. É somente configuração de testes/capturas.
+- `e2e/booking-selection.e2e.ts`: contexto manual de toque também explicita pt-BR. Novo caso compara input ISO, texto DD/MM/AAAA, query GET, payload POST real, resposta 201 e data persistida em SQLite isolado. Confere navigator.language, Intl locale/timezone e document.documentElement.lang. Usa dois dias dentro da política real da API: prioriza 6 e 16; quando não disponíveis no horizonte, escolhe outro dia ambíguo e outro maior que 12. Não fixa datas que tornarão o teste inválido com o tempo.
+- Documento e duas novas capturas pt-BR, mantendo as evidências originais como histórico da auditoria. Nenhuma mudança em PublicPage, CSS, hooks, API, contratos, input nativo, regra de datas ou conversão para UTC.
+
+No contexto corrigido: navigator.language=`pt-BR`, Intl locale=`pt-BR`, timezone=`America/Sao_Paulo` e document lang=`pt-BR`. Ambos os POSTs foram confirmados pelo backend e conferidos em SQLite descartável. Isso comprova que a diferença visual original não representava seleção de junho em vez de dezembro.
+
+Capturas atualizadas, 320 × 900, com somente dados sintéticos:
+
+![6 de dezembro com navegador pt-BR](evidence/selection-11-4/320-date-pt-BR-2026-12-06.png)
+
+![16 de dezembro com navegador pt-BR](evidence/selection-11-4/320-date-pt-BR-2026-12-16.png)
+
+A aparência do controle nativo ainda pode variar conforme navegador, sistema e preferências do usuário. O HTML lang e o texto brasileiro ajudam a leitura, mas não são uma garantia universal do formato da UI nativa. Não se introduz calendário customizado nem máscara que substitua o controle.
+
+### Validações desta revisão
+
+- Reprodução isolada: três experimentos de locale/idioma aprovados; diferenças de apresentação verificadas nas imagens, valor e query sem alteração.
+- Novo caso pt-BR executado isoladamente com sucesso, incluindo dois POSTs reais e persistência.
+- Typecheck e lint aprovados; lint mantém os dois avisos de Fast Refresh preexistentes em button.tsx e DesignFoundationPreview.tsx, sem alterações nesses arquivos.
+- 292 testes de componentes aprovados em 16 arquivos.
+- Build aprovado e bundle idêntico ao da entrega inicial: JS 366,48 kB / gzip 115,80 kB; CSS 40,81 kB / gzip 9,02 kB.
+- Regressão E2E completa: 56 execuções aprovadas (28 desktop + 28 mobile), em 4,1 minutos. O caso final de datas também passou separadamente nos dois projetos (2 execuções), sem somá-las às 56 da suíte.
+- Runner e verificação adicional de hashes/Git preservam backend, `.env`, bancos, lockfiles, arquivos locais e worktrees anteriores. Sem migrations em banco real, merge ou deploy.
 
 ## Skills, limites e próximos passos
 

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import {
   integrationContext,
   fixture,
+  rows,
   waitForPort,
   stop,
   type FixtureInfo,
@@ -140,7 +141,7 @@ test('selection controls keep native keyboard behavior, contrast, touch targets 
 })
 
 test('touch selection, native date descriptions, loading, empty slots and read failures preserve safe progression', async ({ browser, integration }) => {
-  const context = await browser.newContext({ hasTouch: true, viewport: { width: 320, height: 900 }, timezoneId: 'America/Sao_Paulo' })
+  const context = await browser.newContext({ locale: 'pt-BR', hasTouch: true, viewport: { width: 320, height: 900 }, timezoneId: 'America/Sao_Paulo' })
   const page = await context.newPage()
   try {
     await page.goto(env.frontendURL)
@@ -191,4 +192,61 @@ test('touch selection, native date descriptions, loading, empty slots and read f
     await expect(page.getByRole('button', { name: /Aguarde.*atualizar horários/ })).toBeDisabled()
     await noOverflow(page)
   } finally { await context.close() }
+})
+
+test('pt-BR native dates keep ISO input, Brazilian context, availability query and booking payload consistent', async ({ page, integration }, testInfo) => {
+  await page.goto('/')
+  await page.getByRole('radio', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  const input = page.getByLabel('Data do atendimento')
+  await expect(input).toBeEnabled()
+  const min = (await input.getAttribute('min'))!, max = (await input.getAttribute('max'))!
+  // Select future dates inside the API policy; prefer day 6 (ambiguous) and 16.
+  // Pure ISO string construction avoids timezone conversion and keeps the test valid as time advances.
+  const months = [...new Set([min.slice(0, 7), max.slice(0, 7)])]
+  const choose = (days: number[]) => months.flatMap(month => days.map(day => `${month}-${String(day).padStart(2, '0')}`))
+    .find(value => value > min && value <= max && value !== integration.closedDate)!
+  const dates = [choose([6, ...Array.from({ length: 12 }, (_, i) => i + 1)]), choose([16, ...Array.from({ length: 16 }, (_, i) => i + 13)])]
+  expect(dates.every(Boolean)).toBe(true)
+  const metadata = await page.evaluate(() => ({
+    language: navigator.language,
+    intlLocale: Intl.DateTimeFormat().resolvedOptions().locale,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    documentLang: document.documentElement.lang,
+  }))
+  expect(metadata).toEqual({ language: 'pt-BR', intlLocale: 'pt-BR', timezone: 'America/Sao_Paulo', documentLang: 'pt-BR' })
+  const records = []
+  for (const [index, value] of dates.entries()) {
+    if (index > 0) {
+      await page.goto('/')
+      await page.getByRole('radio', { name: /Corte E2E/ }).check()
+      await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+      await expect(input).toBeEnabled()
+    }
+    await input.fill(value)
+    await expect(input).toHaveValue(value)
+    const brazilianDate = value.split('-').reverse().join('/')
+    await expect(page.locator('#booking-date-context')).toHaveText(`Data escolhida: ${brazilianDate}`)
+    const read = page.waitForRequest(request => new URL(request.url()).pathname === '/api/availability' && new URL(request.url()).searchParams.get('date') === value)
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    const query = new URL((await read).url()).searchParams.get('date')
+    expect(query).toBe(value)
+    await page.getByRole('radiogroup', { name: 'Horário disponível' }).getByRole('radio').first().check()
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await page.getByLabel('Nome completo').fill('Cliente sintético locale')
+    await page.getByLabel('Telefone', { exact: true }).fill('71999997777')
+    await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+    const response = page.waitForResponse(result => new URL(result.url()).pathname === '/api/bookings' && result.request().method() === 'POST')
+    await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
+    const written = await response
+    expect(written.status()).toBe(201)
+    const sent = written.request().postDataJSON() as { localDate: string }
+    expect(sent.localDate).toBe(value)
+    await expect(page.getByRole('heading', { name: 'Agendamento confirmado', exact: true })).toBeVisible()
+    const persisted = rows('SELECT local_date FROM bookings WHERE local_date=?', [value])
+    expect(persisted).toHaveLength(1)
+    expect(persisted[0].local_date).toBe(value)
+    records.push({ inputValue: value, brazilianDate, availabilityDate: query, postedLocalDate: sent.localDate, persistedLocalDate: persisted[0].local_date })
+  }
+  await testInfo.attach('native-date-locale-consistency', { body: JSON.stringify({ ...metadata, records }, null, 2), contentType: 'application/json' })
 })
