@@ -1,0 +1,92 @@
+{
+  "contextLocaleOnly": [
+    {
+      "locale": "en-US",
+      "expected": "2026-12-06",
+      "language": "en-US",
+      "languages": [
+        "en-US"
+      ],
+      "intlLocale": "en-US",
+      "timezone": "America/Sao_Paulo",
+      "lang": "pt-BR",
+      "value": "2026-12-06",
+      "context": "Data escolhida: 06/12/2026",
+      "apiQuery": "2026-12-06"
+    },
+    {
+      "locale": "en-US",
+      "expected": "2026-12-16",
+      "language": "en-US",
+      "languages": [
+        "en-US"
+      ],
+      "intlLocale": "en-US",
+      "timezone": "America/Sao_Paulo",
+      "lang": "pt-BR",
+      "value": "2026-12-16",
+      "context": "Data escolhida: 16/12/2026",
+      "apiQuery": "2026-12-16"
+    },
+    {
+      "locale": "pt-BR",
+      "expected": "2026-12-06",
+      "language": "pt-BR",
+      "languages": [
+        "pt-BR"
+      ],
+      "intlLocale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "lang": "pt-BR",
+      "value": "2026-12-06",
+      "context": "Data escolhida: 06/12/2026",
+      "apiQuery": "2026-12-06"
+    },
+    {
+      "locale": "pt-BR",
+      "expected": "2026-12-16",
+      "language": "pt-BR",
+      "languages": [
+        "pt-BR"
+      ],
+      "intlLocale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "lang": "pt-BR",
+      "value": "2026-12-16",
+      "context": "Data escolhida: 16/12/2026",
+      "apiQuery": "2026-12-16"
+    }
+  ],
+  "browserLanguageAndPtBrContext": [
+    {
+      "variant": "language-only",
+      "locale": "pt-BR",
+      "expected": "2026-12-06",
+      "language": "pt-BR",
+      "languages": [
+        "pt-BR"
+      ],
+      "intlLocale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "lang": "pt-BR",
+      "value": "2026-12-06",
+      "context": "Data escolhida: 06/12/2026",
+      "apiQuery": "2026-12-06"
+    },
+    {
+      "variant": "language-only",
+      "locale": "pt-BR",
+      "expected": "2026-12-16",
+      "language": "pt-BR",
+      "languages": [
+        "pt-BR"
+      ],
+      "intlLocale": "pt-BR",
+      "timezone": "America/Sao_Paulo",
+      "lang": "pt-BR",
+      "value": "2026-12-16",
+      "context": "Data escolhida: 16/12/2026",
+      "apiQuery": "2026-12-16"
+    }
+  ]
+}

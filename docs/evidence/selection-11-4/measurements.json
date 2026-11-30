@@ -1,0 +1,4737 @@
+[
+  {
+    "width": 320,
+    "before": {
+      "width": 320,
+      "records": [
+        {
+          "state": "service",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 657.46875,
+            "width": 258,
+            "height": 48,
+            "bottom": 705.46875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 31,
+                "y": 403.46875,
+                "width": 258,
+                "height": 147,
+                "bottom": 550.46875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 657.46875,
+            "width": 258,
+            "height": 48,
+            "bottom": 705.46875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 31,
+                "y": 403.46875,
+                "width": 258,
+                "height": 147,
+                "bottom": 550.46875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 782.625,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 831.125
+          },
+          "date": {
+            "x": 31,
+            "y": 501.25,
+            "width": 258,
+            "height": 50,
+            "bottom": 551.25
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 811.4375,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 859.9375
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 472.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 522.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 165,
+                "y": 472.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 522.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 532.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 582.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 165,
+                "y": 532.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 582.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 592.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 642.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 165,
+                "y": 592.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 642.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 811.4375,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 859.9375
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 472.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 522.25
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 165,
+                "y": 472.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 522.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 532.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 582.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 165,
+                "y": 532.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 582.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 592.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 642.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 165,
+                "y": 592.25,
+                "width": 124,
+                "height": 50,
+                "bottom": 642.25
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 710.21875,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 758.71875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 598.65625,
+            "width": 258,
+            "height": 48,
+            "bottom": 646.65625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 598.65625,
+            "width": 258,
+            "height": 48,
+            "bottom": 646.65625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    },
+    "after": {
+      "width": 320,
+      "records": [
+        {
+          "state": "service",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 674.5625,
+            "width": 258,
+            "height": 48,
+            "bottom": 722.5625
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 31,
+                "y": 430.28125,
+                "width": 258,
+                "height": 137.28125,
+                "bottom": 567.5625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 674.5625,
+            "width": 258,
+            "height": 48,
+            "bottom": 722.5625
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 31,
+                "y": 430.28125,
+                "width": 258,
+                "height": 137.28125,
+                "bottom": 567.5625
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 843.625,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 892.125
+          },
+          "date": {
+            "x": 31,
+            "y": 528.0625,
+            "width": 258,
+            "height": 56,
+            "bottom": 584.0625
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 860.25,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 908.75
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 499.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 555.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 166,
+                "y": 499.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 555.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 567.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 623.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 166,
+                "y": 567.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 623.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 635.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 691.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 166,
+                "y": 635.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 691.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 860.25,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 908.75
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 499.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 555.0625
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 166,
+                "y": 499.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 555.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 567.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 623.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 166,
+                "y": 567.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 623.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 635.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 691.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 166,
+                "y": 635.0625,
+                "width": 123,
+                "height": 56,
+                "bottom": 691.0625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 769.03125,
+            "width": 162.59375,
+            "height": 48.5,
+            "bottom": 817.53125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 625.46875,
+            "width": 258,
+            "height": 48,
+            "bottom": 673.46875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 320,
+          "scrollWidth": 320,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 258,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 625.46875,
+            "width": 258,
+            "height": 48,
+            "bottom": 673.46875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "width": 360,
+    "before": {
+      "width": 360,
+      "records": [
+        {
+          "state": "service",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 615.46875,
+            "width": 298,
+            "height": 48,
+            "bottom": 663.46875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 31,
+                "y": 403.46875,
+                "width": 298,
+                "height": 105,
+                "bottom": 508.46875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 615.46875,
+            "width": 298,
+            "height": 48,
+            "bottom": 663.46875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 31,
+                "y": 403.46875,
+                "width": 298,
+                "height": 105,
+                "bottom": 508.46875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 733.140625,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 781.640625
+          },
+          "date": {
+            "x": 31,
+            "y": 474.859375,
+            "width": 298,
+            "height": 50,
+            "bottom": 524.859375
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 785.046875,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 833.546875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 445.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 185,
+                "y": 445.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 505.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 185,
+                "y": 505.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 565.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 185,
+                "y": 565.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 785.046875,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 833.546875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 445.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 185,
+                "y": 445.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 505.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 185,
+                "y": 505.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 565.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 185,
+                "y": 565.859375,
+                "width": 144,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 683.828125,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 732.328125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 598.65625,
+            "width": 298,
+            "height": 48,
+            "bottom": 646.65625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 575.5625,
+            "width": 298,
+            "height": 48,
+            "bottom": 623.5625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    },
+    "after": {
+      "width": 360,
+      "records": [
+        {
+          "state": "service",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 674.5625,
+            "width": 298,
+            "height": 48,
+            "bottom": 722.5625
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 31,
+                "y": 430.28125,
+                "width": 298,
+                "height": 137.28125,
+                "bottom": 567.5625
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 674.5625,
+            "width": 298,
+            "height": 48,
+            "bottom": 722.5625
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 31,
+                "y": 430.28125,
+                "width": 298,
+                "height": 137.28125,
+                "bottom": 567.5625
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 794.84375,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 843.34375
+          },
+          "date": {
+            "x": 31,
+            "y": 501.671875,
+            "width": 298,
+            "height": 56,
+            "bottom": 557.671875
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 833.859375,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 882.359375
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 472.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 186,
+                "y": 472.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 540.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 186,
+                "y": 540.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 608.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 186,
+                "y": 608.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 833.859375,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 882.359375
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 472.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 186,
+                "y": 472.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 540.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 186,
+                "y": 540.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 608.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 186,
+                "y": 608.671875,
+                "width": 143,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 742.640625,
+            "width": 202.59375,
+            "height": 48.5,
+            "bottom": 791.140625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 625.46875,
+            "width": 298,
+            "height": 48,
+            "bottom": 673.46875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 360,
+          "scrollWidth": 360,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 298,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 602.375,
+            "width": 298,
+            "height": 48,
+            "bottom": 650.375
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "width": 390,
+    "before": {
+      "width": 390,
+      "records": [
+        {
+          "state": "service",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 615.46875,
+            "width": 328,
+            "height": 48,
+            "bottom": 663.46875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 31,
+                "y": 403.46875,
+                "width": 328,
+                "height": 105,
+                "bottom": 508.46875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 615.46875,
+            "width": 328,
+            "height": 48,
+            "bottom": 663.46875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 31,
+                "y": 403.46875,
+                "width": 328,
+                "height": 105,
+                "bottom": 508.46875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 733.140625,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 781.640625
+          },
+          "date": {
+            "x": 31,
+            "y": 474.859375,
+            "width": 328,
+            "height": 50,
+            "bottom": 524.859375
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 761.953125,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 810.453125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 445.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 200,
+                "y": 445.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 505.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 200,
+                "y": 505.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 565.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 200,
+                "y": 565.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 761.953125,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 810.453125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 445.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 200,
+                "y": 445.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 495.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 505.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 200,
+                "y": 505.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 555.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 565.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 200,
+                "y": 565.859375,
+                "width": 159,
+                "height": 50,
+                "bottom": 615.859375
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 660.734375,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 709.234375
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 598.65625,
+            "width": 328,
+            "height": 48,
+            "bottom": 646.65625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 77.1875,
+            "bottom": 334.46875
+          },
+          "primary": {
+            "x": 31,
+            "y": 575.5625,
+            "width": 328,
+            "height": 48,
+            "bottom": 623.5625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    },
+    "after": {
+      "width": 390,
+      "records": [
+        {
+          "state": "service",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 652.171875,
+            "width": 328,
+            "height": 48,
+            "bottom": 700.171875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 31,
+                "y": 430.28125,
+                "width": 328,
+                "height": 114.890625,
+                "bottom": 545.171875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 652.171875,
+            "width": 328,
+            "height": 48,
+            "bottom": 700.171875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 31,
+                "y": 430.28125,
+                "width": 328,
+                "height": 114.890625,
+                "bottom": 545.171875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 794.84375,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 843.34375
+          },
+          "date": {
+            "x": 31,
+            "y": 501.671875,
+            "width": 328,
+            "height": 56,
+            "bottom": 557.671875
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 810.765625,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 859.265625
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 472.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 201,
+                "y": 472.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 540.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 201,
+                "y": 540.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 608.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 201,
+                "y": 608.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 810.765625,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 859.265625
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 31,
+                "y": 472.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 201,
+                "y": 472.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 528.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 31,
+                "y": 540.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 201,
+                "y": 540.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 596.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 31,
+                "y": 608.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 201,
+                "y": 608.671875,
+                "width": 158,
+                "height": 56,
+                "bottom": 664.671875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 126.40625,
+            "y": 719.546875,
+            "width": 232.59375,
+            "height": 48.5,
+            "bottom": 768.046875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 625.46875,
+            "width": 328,
+            "height": 48,
+            "bottom": 673.46875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 390,
+          "scrollWidth": 390,
+          "progress": {
+            "x": 31,
+            "y": 257.28125,
+            "width": 328,
+            "height": 104,
+            "bottom": 361.28125
+          },
+          "primary": {
+            "x": 31,
+            "y": 602.375,
+            "width": 328,
+            "height": 48,
+            "bottom": 650.375
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "width": 768,
+    "before": {
+      "width": 768,
+      "records": [
+        {
+          "state": "service",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 575.6875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 623.6875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 85,
+                "y": 380.6875,
+                "width": 598,
+                "height": 88,
+                "bottom": 468.6875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 575.6875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 623.6875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 85,
+                "y": 380.6875,
+                "width": 598,
+                "height": 88,
+                "bottom": 468.6875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 687.265625,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 735.765625
+          },
+          "date": {
+            "x": 85,
+            "y": 452.078125,
+            "width": 598,
+            "height": 50,
+            "bottom": 502.078125
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 679.171875,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 727.671875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 85,
+                "y": 423.078125,
+                "width": 192.65625,
+                "height": 50,
+                "bottom": 473.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 287.65625,
+                "y": 423.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 473.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 490.328125,
+                "y": 423.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 473.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 85,
+                "y": 483.078125,
+                "width": 192.65625,
+                "height": 50,
+                "bottom": 533.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 287.65625,
+                "y": 483.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 533.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 490.328125,
+                "y": 483.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 533.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 679.171875,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 727.671875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 85,
+                "y": 423.078125,
+                "width": 192.65625,
+                "height": 50,
+                "bottom": 473.078125
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 287.65625,
+                "y": 423.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 473.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 490.328125,
+                "y": 423.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 473.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 85,
+                "y": 483.078125,
+                "width": 192.65625,
+                "height": 50,
+                "bottom": 533.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 287.65625,
+                "y": 483.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 533.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 490.328125,
+                "y": 483.078125,
+                "width": 192.671875,
+                "height": 50,
+                "bottom": 533.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 611.5625,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 660.0625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 552.78125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 600.78125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 552.78125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 600.78125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    },
+    "after": {
+      "width": 768,
+      "records": [
+        {
+          "state": "service",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 576.078125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 624.078125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 85,
+                "y": 380.6875,
+                "width": 598,
+                "height": 88.390625,
+                "bottom": 469.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 576.078125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 624.078125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 85,
+                "y": 380.6875,
+                "width": 598,
+                "height": 88.390625,
+                "bottom": 469.078125
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 722.15625,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 770.65625
+          },
+          "date": {
+            "x": 85,
+            "y": 452.078125,
+            "width": 416,
+            "height": 56,
+            "bottom": 508.078125
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 693.171875,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 741.671875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 85,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 237.5,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 390,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 542.5,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 85,
+                "y": 491.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 547.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 237.5,
+                "y": 491.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 547.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 693.171875,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 741.671875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 85,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 237.5,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 390,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 542.5,
+                "y": 423.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 479.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 85,
+                "y": 491.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 547.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 237.5,
+                "y": 491.078125,
+                "width": 140.5,
+                "height": 56,
+                "bottom": 547.078125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 643.5625,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 692.0625
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 552.78125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 600.78125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 768,
+          "scrollWidth": 768,
+          "progress": {
+            "x": 85,
+            "y": 247.6875,
+            "width": 598,
+            "height": 64,
+            "bottom": 311.6875
+          },
+          "primary": {
+            "x": 572.171875,
+            "y": 552.78125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 600.78125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  {
+    "width": 1440,
+    "before": {
+      "width": 1440,
+      "records": [
+        {
+          "state": "service",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 592.328125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 640.328125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 653,
+                "y": 397.328125,
+                "width": 606,
+                "height": 88,
+                "bottom": 485.328125
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 592.328125,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 640.328125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2EServiço exclusivo do banco descartável.R$ 45,00",
+              "rect": {
+                "x": 653,
+                "y": 397.328125,
+                "width": 606,
+                "height": 88,
+                "bottom": 485.328125
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 703.90625,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 752.40625
+          },
+          "date": {
+            "x": 653,
+            "y": 468.71875,
+            "width": 606,
+            "height": 50,
+            "bottom": 518.71875
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 695.8125,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 744.3125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 653,
+                "y": 439.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 489.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 858.328125,
+                "y": 439.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 489.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 1063.65625,
+                "y": 439.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 489.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 653,
+                "y": 499.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 549.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 858.328125,
+                "y": 499.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 549.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 1063.65625,
+                "y": 499.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 549.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 695.8125,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 744.3125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 653,
+                "y": 439.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 489.71875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(168, 129, 69)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 858.328125,
+                "y": 439.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 489.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 1063.65625,
+                "y": 439.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 489.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 653,
+                "y": 499.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 549.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 858.328125,
+                "y": 499.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 549.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 1063.65625,
+                "y": 499.71875,
+                "width": 195.328125,
+                "height": 50,
+                "bottom": 549.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 628.203125,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 676.703125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 569.421875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 617.421875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 569.421875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 617.421875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    },
+    "after": {
+      "width": 1440,
+      "records": [
+        {
+          "state": "service",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 592.71875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 640.71875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 653,
+                "y": 397.328125,
+                "width": 606,
+                "height": 88.390625,
+                "bottom": 485.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "service-selected",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 592.71875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 640.71875
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "Corte E2ER$ 45,00Serviço exclusivo do banco descartável.",
+              "rect": {
+                "x": 653,
+                "y": 397.328125,
+                "width": 606,
+                "height": 88.390625,
+                "bottom": 485.71875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "date",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 738.796875,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 787.296875
+          },
+          "date": {
+            "x": 653,
+            "y": 468.71875,
+            "width": 416,
+            "height": 56,
+            "bottom": 524.71875
+          },
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slots",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 709.8125,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 758.3125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 653,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 807.5,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 962,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 1116.5,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 653,
+                "y": 507.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 563.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 807.5,
+                "y": 507.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 563.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "slot-selected",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 709.8125,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 758.3125
+          },
+          "date": null,
+          "options": [
+            {
+              "text": "09:00",
+              "rect": {
+                "x": 653,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": true,
+              "background": "rgb(252, 248, 239)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(15, 34, 56)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "11:00",
+              "rect": {
+                "x": 807.5,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "13:00",
+              "rect": {
+                "x": 962,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "14:00",
+              "rect": {
+                "x": 1116.5,
+                "y": 439.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 495.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "16:00",
+              "rect": {
+                "x": 653,
+                "y": 507.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 563.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            },
+            {
+              "text": "17:00",
+              "rect": {
+                "x": 807.5,
+                "y": 507.71875,
+                "width": 142.5,
+                "height": 56,
+                "bottom": 563.71875
+              },
+              "checked": false,
+              "background": "rgba(0, 0, 0, 0)",
+              "color": "rgb(23, 40, 59)",
+              "border": "rgb(195, 205, 216)",
+              "outline": "oklab(0.52991 0.0196635 0.0945063 / 0.5) none 3px",
+              "radioAccent": "rgb(15, 34, 56)"
+            }
+          ],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "no-slots",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 660.203125,
+            "width": 110.828125,
+            "height": 48.5,
+            "bottom": 708.703125
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-429",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 569.421875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 617.421875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        },
+        {
+          "state": "error-503",
+          "width": 1440,
+          "scrollWidth": 1440,
+          "progress": {
+            "x": 653,
+            "y": 264.328125,
+            "width": 606,
+            "height": 64,
+            "bottom": 328.328125
+          },
+          "primary": {
+            "x": 1148.171875,
+            "y": 569.421875,
+            "width": 110.828125,
+            "height": 48,
+            "bottom": 617.421875
+          },
+          "date": null,
+          "options": [],
+          "tokens": {
+            "foreground": "#17283B",
+            "muted": "#536276",
+            "primary": "#0F2238",
+            "card": "#FFFFFF",
+            "accent": "#FCF8EF",
+            "gold": "#A88145"
+          }
+        }
+      ],
+      "errors": []
+    }
+  }
+]

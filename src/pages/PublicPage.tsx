@@ -131,14 +131,16 @@ export function PublicPage() {
                       onChange={() => flow.chooseService(service)}
                     />
                     <span className="service-copy">
-                      <strong>{service.name}</strong>
+                      <span className="service-heading">
+                        <strong>{service.name}</strong>
+                        <strong className="service-price">
+                          {formatPrice(service.priceCents)}
+                        </strong>
+                      </span>
                       {service.description && (
                         <span>{service.description}</span>
                       )}
                     </span>
-                    <strong className="service-price">
-                      {formatPrice(service.priceCents)}
-                    </strong>
                   </label>
                 ))}
               </div>
@@ -159,26 +161,26 @@ export function PublicPage() {
           {flow.step === 1 && (
             <>
               <p>Em qual dia podemos receber você?</p>
-              <FormField
-                id="booking-date"
-                label="Data do atendimento"
-                type="date"
-                min={flow.policy?.minDate}
-                max={flow.policy?.maxDate}
-                disabled={!flow.policy || flow.policyLoading}
-                value={flow.date}
-                onChange={(event) => flow.chooseDate(event.target.value)}
-                required
-                aria-describedby="booking-timezone"
-              />
+              <div className="booking-date-field">
+                <FormField
+                  id="booking-date"
+                  label="Data do atendimento"
+                  type="date"
+                  min={flow.policy?.minDate}
+                  max={flow.policy?.maxDate}
+                  disabled={!flow.policy || flow.policyLoading}
+                  value={flow.date}
+                  onChange={(event) => flow.chooseDate(event.target.value)}
+                  required
+                  aria-describedby="booking-date-context booking-timezone"
+                  hint={flow.policy ? `Agendamentos de ${formatDate(flow.policy.minDate)} a ${formatDate(flow.policy.maxDate)}.` : undefined}
+                />
+                <p id="booking-date-context" className="booking-date-context">
+                  {flow.date ? <>Data escolhida: <strong>{formatDate(flow.date)}</strong></> : 'Selecione uma data dentro do período disponível.'}
+                </p>
+              </div>
               {flow.policyLoading && (
                 <p role="status">Consultando os limites de datas…</p>
-              )}
-              {flow.policy && (
-                <p className="booking-note">
-                  Agendamentos de {formatDate(flow.policy.minDate)} a{' '}
-                  {formatDate(flow.policy.maxDate)}.
-                </p>
               )}
               <Feedback message={flow.policyError} error />
               <button
@@ -201,7 +203,7 @@ export function PublicPage() {
               <p>Horários em {formatDate(flow.date)} · São Paulo</p>
               {flow.slotsLoading && <p role="status">Consultando horários…</p>}
               {flow.availability?.slots.length === 0 && (
-                <p role="status">
+                <p role="status" className="booking-empty">
                   Não há horários disponíveis nesta data. Escolha outro dia.
                 </p>
               )}
