@@ -1,7 +1,7 @@
 import { validWeekly, validExceptions, type DayPatch, type ExceptionInput, type WeeklySchedule } from './adminSchedule'
 import { isAdminService, type ServiceInput } from './adminService'
 import { bookingState, isAdminBooking, type AdminBooking, type BookingFilters, type BookingState, type AdminBookingList } from './adminBooking'
-import { readBookingPolicy, dateWithinPolicy, type BookingPolicy, BOOKING_TIMEZONE, isLocalDate, isStartMinute, type PublicService, type Availability, type BookingInput, type BookingConfirmation } from './booking'
+import { readBookingPolicy, dateWithinPolicy, type BookingPolicy, BOOKING_TIMEZONE, isBookingDuration, isLocalDate, isStartMinute, type PublicService, type Availability, type BookingInput, type BookingConfirmation } from './booking'
 
 const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
 
@@ -61,7 +61,7 @@ function publicBookingError(response: Response, payload: ApiPayload, date: strin
   if (payload.code === 'BOOKING_DATE_OUT_OF_RANGE' && response.status === 422) {
     const policy = readBookingPolicy(payload.policy)
     if (validMessage && policy && !dateWithinPolicy(date, policy)) return new BookingDateOutOfRangeError(policy)
-    return new ApiError('Não foi possível validar os limites de datas. Atualize os limites antes de continuar.', 422, 'INVALID_BOOKING_POLICY')
+    return new ApiError('Não foi possível validar os limites de datas. Atualize os horários antes de continuar.', 422, 'INVALID_BOOKING_POLICY')
   }
   if (payload.code === 'PUBLIC_BOOKING_NOT_ACCEPTED' && response.status === 422) {
     if (validMessage) return new PublicBookingNotAcceptedError()
@@ -184,6 +184,15 @@ export async function submitCustomer(name: string, phone: string) {
   return payload.message || 'Solicitação recebida.'
 }
 
+/** The name registered with this whole phone number, or null. */
+export async function findCustomerName(phone: string, signal?: AbortSignal) {
+  const payload = await requestJson<{ data?: { name?: unknown } }>(
+    '/api/customers/lookup', 'Não foi possível buscar o nome.', { ...jsonBody({ phone }), signal },
+  )
+  const name = payload.data?.name
+  return typeof name === 'string' && name.trim() ? name.trim() : null
+}
+
 function adminUser(payload: { user?: AdminUser }) {
   if (!payload.user || payload.user.role !== 'admin') {
     throw new Error('Não foi possível confirmar a sessão administrativa.')
@@ -241,9 +250,12 @@ export async function getPublicServices(signal?: AbortSignal) {
 }
 export async function getPublicAvailability(
   date: string,
+  /** Only times where all of these fit are returned. One 30-minute slot when empty. */
+  serviceIds: number[] = [],
   signal?: AbortSignal,
 ) {
-  const response = await apiFetch(`/api/availability?date=${encodeURIComponent(date)}`, { signal, cache: 'no-store' })
+  const services = serviceIds.length ? `&serviceIds=${serviceIds.join(',')}` : ''
+  const response = await apiFetch(`/api/availability?date=${encodeURIComponent(date)}${services}`, { signal, cache: 'no-store' })
   const payload = await readPayload(response)
   if (!response.ok) throw publicBookingError(response, payload, date, 'Não foi possível consultar os horários.')
   const data = (payload as { data?: Availability }).data
@@ -253,15 +265,16 @@ export async function getPublicAvailability(
     data.localDate !== date ||
     !policy || !dateWithinPolicy(date, policy) ||
     data.timezone !== BOOKING_TIMEZONE ||
-    data.slotDurationMinutes !== 60 ||
+    data.slotDurationMinutes !== 30 ||
+    !isBookingDuration(data.durationMinutes) ||
     !Array.isArray(data.slots) ||
-    data.slots.length > 24 ||
+    data.slots.length > 48 ||
     !data.slots.every(
       (slot) =>
         slot &&
         typeof slot === 'object' &&
         isStartMinute(slot.startsAtMinute) &&
-        slot.endsAtMinute === slot.startsAtMinute + 60 &&
+        slot.endsAtMinute === slot.startsAtMinute + data.durationMinutes &&
         typeof slot.startsAtLocal === 'string' &&
         typeof slot.endsAtLocal === 'string' &&
         typeof slot.startsAtUtc === 'string' &&
@@ -276,7 +289,7 @@ export async function getPublicAvailability(
       'Resposta de horários inválida. Atualize a disponibilidade.',
     )
   return { localDate: data.localDate, weekday: data.weekday, timezone: data.timezone,
-    slotDurationMinutes: data.slotDurationMinutes, policy: policy!, slots: data.slots.map(slot => ({
+    slotDurationMinutes: data.slotDurationMinutes, durationMinutes: data.durationMinutes, policy: policy!, slots: data.slots.map(slot => ({
       startsAtMinute: slot.startsAtMinute, endsAtMinute: slot.endsAtMinute, startsAtLocal: slot.startsAtLocal,
       endsAtLocal: slot.endsAtLocal, startsAtUtc: slot.startsAtUtc, endsAtUtc: slot.endsAtUtc,
       startOffsetMinutes: slot.startOffsetMinutes, endOffsetMinutes: slot.endOffsetMinutes,
@@ -302,7 +315,7 @@ export async function createPublicBooking(
       '/api/bookings',
       {
         ...jsonBody({
-          serviceId: input.serviceId,
+          serviceIds: input.serviceIds,
           localDate: input.localDate,
           startsAtMinute: input.startsAtMinute,
           name: input.name,
@@ -327,7 +340,7 @@ export async function createPublicBooking(
       data.id < 1 ||
       data.status !== 'confirmed' ||
       data.timezone !== BOOKING_TIMEZONE ||
-      data.slotDurationMinutes !== 60 ||
+      !isBookingDuration(data.durationMinutes) ||
       !isLocalDate(data.localDate) ||
       !isStartMinute(data.startsAtMinute) ||
       typeof data.serviceName !== 'string' ||
@@ -338,7 +351,8 @@ export async function createPublicBooking(
       !data.startsAtLocal.startsWith(`${data.localDate}T`) ||
       typeof data.endsAtLocal !== 'string' ||
       !Number.isFinite(Date.parse(data.startsAtLocal)) ||
-      Date.parse(data.endsAtLocal) - Date.parse(data.startsAtLocal) !== 3600000
+      Date.parse(data.endsAtLocal) - Date.parse(data.startsAtLocal) !==
+        data.durationMinutes * 60000
     )
       throw new BookingOutcomeUnknownError()
     return data
@@ -540,7 +554,7 @@ export function createAdminCustomer(
   )
 }
 export function createAdminBooking(
-  input: { customerId: number; serviceId: number; localDate: string; startsAtMinute: number },
+  input: { customerId: number; serviceIds: number[]; localDate: string; startsAtMinute: number },
   signal?: AbortSignal,
 ) {
   return createAdminRecord(

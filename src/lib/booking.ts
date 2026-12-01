@@ -41,12 +41,15 @@ export type Availability = {
   localDate: string
   weekday: number
   timezone: typeof BOOKING_TIMEZONE
-  slotDurationMinutes: 60
+  /** Start times are offered every 30 minutes. */
+  slotDurationMinutes: 30
+  /** What the chosen services take, in whole slots. */
+  durationMinutes: number
   policy: BookingPolicy
   slots: AvailabilitySlot[]
 }
 export type BookingInput = {
-  serviceId: number
+  serviceIds: number[]
   localDate: string
   startsAtMinute: number
   name: string
@@ -61,9 +64,10 @@ export type BookingConfirmation = {
   startsAtLocal: string
   endsAtLocal: string
   timezone: typeof BOOKING_TIMEZONE
-  slotDurationMinutes: 60
+  durationMinutes: number
   status: 'confirmed'
 }
+export const MAX_BOOKING_SERVICES = 10
 export function todayInSaoPaulo() {
   const parts = new Intl.DateTimeFormat('en', {
     timeZone: BOOKING_TIMEZONE,
@@ -87,25 +91,33 @@ export function isLocalDate(value: unknown): value is string {
 }
 export const formatDate = (value: string) =>
   value.split('-').reverse().join('/')
-/** Bookings last 60 minutes and start on a ten-minute grid that follows the opening time. */
+/** Bookings start every 30 minutes from the opening time, which follows a ten-minute grid. */
 export const isStartMinute = (value: unknown): value is number =>
-  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 1380 && Number(value) % 10 === 0
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 1410 && Number(value) % 10 === 0
+/** Bookings take one or more whole slots of 30 minutes. */
+export const isBookingDuration = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 30 && Number(value) <= 1440 && Number(value) % 30 === 0
 export const formatTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 export const formatPrice = (cents: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
     cents / 100,
   )
+export const phoneDigits = (phone: string) => phone.replace(/\D/g, '')
+export function isValidPhone(phone: string) {
+  const { length } = phoneDigits(phone)
+  return (
+    phone.trim().length <= 30 &&
+    /^[0-9()+\-\s]+$/.test(phone) &&
+    length >= 10 &&
+    length <= 15
+  )
+}
+/** In the order of the fields. */
 export function contactError(name: string, phone: string) {
+  if (!isValidPhone(phone))
+    return 'Informe um telefone válido com 10 a 15 dígitos.'
   if (name.trim().length < 2 || name.trim().length > 120)
     return 'Informe um nome com 2 a 120 caracteres.'
-  const digits = phone.replace(/\D/g, '')
-  if (
-    phone.trim().length > 30 ||
-    !/^[0-9()+\-\s]+$/.test(phone) ||
-    digits.length < 10 ||
-    digits.length > 15
-  )
-    return 'Informe um telefone válido com 10 a 15 dígitos.'
   return null
 }

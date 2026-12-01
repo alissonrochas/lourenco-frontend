@@ -7,7 +7,7 @@ import { summarizeBookings, type AdminBooking } from '@/lib/adminBooking'
 import { longDate, monthLabel } from '@/lib/dateLabels'
 import { BookingList } from './BookingList'
 import { DatePicker } from './DatePicker'
-import { DayStrip } from './DayStrip'
+import { DayStrip } from '@/components/DayStrip'
 
 const period = (date: string) => ({ from: date, to: date, page: 1, perPage: 100 })
 const plural = (value: number, word: string) => `${value} ${word}${value === 1 ? '' : 's'}`

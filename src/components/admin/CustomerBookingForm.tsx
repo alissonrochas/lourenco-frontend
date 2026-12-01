@@ -25,7 +25,7 @@ import {
 import { longDate, monthLabel } from '@/lib/dateLabels'
 import { CustomerIdentity } from './CustomerIdentity'
 import { DatePicker } from './DatePicker'
-import { DayStrip } from './DayStrip'
+import { DayStrip } from '@/components/DayStrip'
 import { PanelFormHeader } from './PanelFormHeader'
 
 type Reading<T> = { data?: T; error?: string }
@@ -86,7 +86,8 @@ export function CustomerBookingForm({
 
   useEffect(() => {
     const controller = new AbortController()
-    getPublicAvailability(date, controller.signal)
+    // Without a service, this only reads the accepted dates.
+    getPublicAvailability(date, serviceId ? [Number(serviceId)] : [], controller.signal)
       .then((found) => {
         if (controller.signal.aborted) return
         setPolicy(found.policy)
@@ -95,17 +96,28 @@ export function CustomerBookingForm({
       .catch((failure: unknown) => {
         if (controller.signal.aborted) return
         if (failure instanceof BookingDateOutOfRangeError) setPolicy(failure.policy)
+        if (failure instanceof ApiError && failure.code === 'BOOKING_SERVICE_UNAVAILABLE') {
+          setServiceId('')
+          setServices({ error: failure.message })
+          return
+        }
         if (failure instanceof ApiError && failure.status === 429)
           setSlotsRetryAt(Date.now() + (failure.retryAfterSeconds ?? 60) * 1000)
         setSlots({ error: readingError(failure, 'Não foi possível carregar os horários.') })
       })
     return () => controller.abort()
-  }, [date, slotsAttempt])
+  }, [date, serviceId, slotsAttempt])
 
   function readServices() {
     setServices(null)
-    setServiceId('')
+    chooseService('')
     setServicesAttempt((value) => value + 1)
+  }
+  function chooseService(id: string) {
+    if (id === serviceId) return
+    setServiceId(id)
+    setSlots(null)
+    setMinute(null)
   }
   /** Choosing the same day again reads its times again. */
   function readSlots(next = date) {
@@ -121,7 +133,7 @@ export function CustomerBookingForm({
     if (minute === null) return write.setError('Selecione um horário disponível.')
     const input = {
       customerId: customer.id,
-      serviceId: Number(serviceId),
+      serviceIds: [Number(serviceId)],
       localDate: date,
       startsAtMinute: minute,
     }
@@ -164,7 +176,7 @@ export function CustomerBookingForm({
                 id="booking-service"
                 value={serviceId}
                 disabled={!services?.data?.length}
-                onChange={(event) => setServiceId(event.target.value)}
+                onChange={(event) => chooseService(event.target.value)}
               >
                 <option value="">
                   {!services
@@ -205,10 +217,11 @@ export function CustomerBookingForm({
             <span id="booking-time">Horário disponível</span>
             <p className="panel-intro" role="status">
               {longDate(date)}
-              {!slots && ': carregando horários…'}
-              {slots?.data?.length === 0 && ': nenhum horário disponível. Escolha outro dia.'}
+              {!serviceId && ': selecione um serviço para ver os horários.'}
+              {serviceId && !slots && ': carregando horários…'}
+              {serviceId && slots?.data?.length === 0 && ': nenhum horário disponível. Escolha outro dia.'}
             </p>
-            {!!slots?.data?.length && (
+            {serviceId && !!slots?.data?.length && (
               <div className="customer-slots">
                 {slots.data.map(({ startsAtMinute }) => (
                   <label key={startsAtMinute}>

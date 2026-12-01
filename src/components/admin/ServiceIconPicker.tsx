@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useModalDialog } from '@/hooks/useModalDialog'
 import { serviceIcons, type ServiceIconName } from '@/lib/serviceIcon'
-import { ServiceIcon } from './ServiceIcon'
+import { ServiceIcon } from '@/components/ServiceIcon'
 
 /** Shows the current icon and opens the choices. */
 export function ServiceIconPicker({

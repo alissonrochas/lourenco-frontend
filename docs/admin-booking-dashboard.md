@@ -52,9 +52,9 @@ GET /api/admin/bookings?from=2026-12-01&to=2026-12-01&page=1&perPage=100
 
 Resposta: `{ data: AdminBooking[], meta: { page, perPage, total, lastPage } }`.
 
-Cada registro contém id, customer `{name, phone}`, serviceName, priceCents, localDate, startsAtMinute, startsAtLocal, endsAtLocal, timezone, slotDurationMinutes, status, completedAtUtc (Unix milliseconds ou null) e cancellation. Cancellation é null para confirmed; para cancelled contém cancelledAtUtc (Unix milliseconds), cancelledByUserId e reason. O painel não carrega catálogo atual para reconstruir reservas antigas.
+Cada registro contém id, customer `{name, phone}`, serviceName, priceCents, localDate, startsAtMinute, startsAtLocal, endsAtLocal, timezone, durationMinutes, status, completedAtUtc (Unix milliseconds ou null) e cancellation. Cancellation é null para confirmed; para cancelled contém cancelledAtUtc (Unix milliseconds), cancelledByUserId e reason. O painel não carrega catálogo atual para reconstruir reservas antigas.
 
-Horários de início/fim incluem offset e são interpretados como instantes quando necessário. O horário apresentado e a data local permanecem os informados pela API; auditoria é formatada em America/Sao_Paulo. O bloco continua com 60 minutos.
+Horários de início/fim incluem offset e são interpretados como instantes quando necessário. O horário apresentado e a data local permanecem os informados pela API; auditoria é formatada em America/Sao_Paulo. `durationMinutes` é o tempo ocupado, em blocos de 30 minutos. Com vários serviços, `serviceName` traz os nomes unidos por ` + ` e `priceCents` é o total. **Novo agendamento** usa um serviço e mostra só os horários em que ele cabe.
 
 ## Cancelamento e confirmação
 

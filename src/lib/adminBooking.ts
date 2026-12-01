@@ -1,4 +1,4 @@
-import { isLocalDate, isStartMinute, type BookingConfirmation } from './booking'
+import { isBookingDuration, isLocalDate, isStartMinute, type BookingConfirmation } from './booking'
 
 export type AdminBooking = Omit<BookingConfirmation, 'status'> & {
   status: 'confirmed' | 'cancelled'
@@ -114,9 +114,9 @@ export function isAdminBooking(value: unknown): value is AdminBooking {
     b.startsAtLocal.startsWith(`${b.localDate}T`) &&
     Number.isFinite(Date.parse(b.startsAtLocal)) &&
     typeof b.endsAtLocal === 'string' &&
-    Date.parse(b.endsAtLocal) - Date.parse(b.startsAtLocal) === 3600000 &&
+    isBookingDuration(b.durationMinutes) &&
+    Date.parse(b.endsAtLocal) - Date.parse(b.startsAtLocal) === b.durationMinutes * 60000 &&
     b.timezone === 'America/Sao_Paulo' &&
-    b.slotDurationMinutes === 60 &&
     ((b.status === 'confirmed' &&
       b.cancellation === null &&
       (b.completedAtUtc === null ||

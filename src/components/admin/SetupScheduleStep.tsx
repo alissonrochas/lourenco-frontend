@@ -132,7 +132,7 @@ export function SetupScheduleStep({
                 }}
               />
               <p className="booking-note">
-                Os clientes escolhem horários de 60 em 60 minutos, contados a partir da abertura.
+                Os clientes escolhem horários de 30 em 30 minutos, contados a partir da abertura.
               </p>
               <Feedback message={selection.error} error />
               <div className="setup-hours-actions">

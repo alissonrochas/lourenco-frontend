@@ -10,6 +10,7 @@ import {
   stop,
   type FixtureInfo,
 } from './environment.mjs'
+import { pickDay } from './booking-day.ts'
 
 const env = integrationContext()
 const password = 'E2eOnly!Password123'
@@ -44,34 +45,23 @@ const test = base.extend<{ integration: FixtureInfo; mode: string }>({
 })
 async function prepareBooking(page: Page, info: FixtureInfo, name = 'Cliente E2E', time = '09:00', checkBounds = false) {
   await page.goto('/')
-  await page.getByRole('radio', { name: /Corte E2E/ }).check()
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-  const dateInput = page.getByLabel('Data do atendimento')
-  await expect(dateInput).toBeEnabled()
-  await expect(dateInput).toHaveAttribute('min', /^\d{4}-\d{2}-\d{2}$/)
-  await expect(dateInput).toHaveAttribute('max', /^\d{4}-\d{2}-\d{2}$/)
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  const month = page.getByLabel('Mês do atendimento')
+  await expect(month).toBeEnabled()
   if (checkBounds) {
-    const min = (await dateInput.getAttribute('min'))!, max = (await dateInput.getAttribute('max'))!
-    const neighbor = (value: string, days: number) => {
-      const calendar = new Date(`${value}T12:00:00Z`)
-      calendar.setUTCDate(calendar.getUTCDate() + days)
-      return calendar.toISOString().slice(0, 10)
-    }
-    for (const invalid of [neighbor(min, -1), neighbor(max, 1)]) {
-      await dateInput.fill(invalid)
-      // Bypass native validity to exercise the hook's policy validation as well.
-      await page.getByRole('form', { name: 'Agendamento público' }).evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
-      await expect(page.getByRole('alert')).toContainText('data válida')
-      await expect(dateInput).toBeVisible()
-    }
+    const days = page.getByRole('group', { name: 'Escolher dia' })
+    await expect(days.locator('button:has(+ [aria-pressed="true"])')).toBeDisabled()
+    const last = await month.locator('option').last().getAttribute('value')
+    if ((await month.inputValue()) !== last) await month.selectOption(last)
+    await expect(days.locator('button:enabled + button:disabled')).toHaveCount(1)
   }
-  await dateInput.fill(info.date)
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await pickDay(page, info.date)
   await expect(page.getByRole('radio', { name: '10:00', exact: true })).toHaveCount(0)
   await expect(page.getByRole('radio', { name: '12:00', exact: true })).toHaveCount(0)
   await expect(page.getByRole('radio', { name: '15:00', exact: true })).toHaveCount(0)
   await page.getByRole('radio', { name: time, exact: true }).check()
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
   await page.getByLabel('Nome completo').fill(name)
   await page.getByLabel('Telefone', { exact: true }).fill('71999999999')
   await page.getByRole('button', { name: 'Revisar agendamento' }).click()
@@ -87,7 +77,7 @@ async function book(page: Page, info: FixtureInfo, checkBounds = false) {
   expect(created.headers()['access-control-allow-origin']).toBe(env.frontendURL)
   expect(created.headers()['access-control-allow-credentials']).toBe('true')
   expect(await created.request().headerValue('X-XSRF-TOKEN')).toBeTruthy()
-  await expect(page.getByRole('heading', { name: 'Agendamento confirmado' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
   return rows('SELECT * FROM bookings WHERE status = ?', ['confirmed'])[0]
 }
 async function openAgenda(page: Page) {
@@ -161,6 +151,56 @@ test('A — browser public booking, real calendar, HTTP 201 and SQLite persisten
   expect(rows('SELECT * FROM sessions')).toEqual(sessions)
 })
 
+test('A2 — several services reserve whole 30-minute slots together', async ({
+  page,
+  context,
+  integration,
+}) => {
+  await login(page)
+  await services(page)
+  await page.getByRole('button', { name: 'Novo serviço', exact: true }).click()
+  await page.getByLabel('Nome do serviço').fill('Barba E2E')
+  await page.getByLabel('Preço', { exact: true }).fill('30,00')
+  await page.getByLabel('Duração', { exact: true }).selectOption('30')
+  await saveService(page, 'POST')
+  await page.goto('/')
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('checkbox', { name: /Barba E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await pickDay(page, integration.date)
+  // 45 + 30 minutes take three slots, so 09:00 does not fit before the 10:00 block.
+  await expect(page.getByRole('radio', { name: '13:00', exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: '09:00', exact: true })).toHaveCount(0)
+  await page.getByRole('radio', { name: '13:00', exact: true }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await page.getByLabel('Nome completo').fill('Cliente E2E')
+  await page.getByLabel('Telefone', { exact: true }).fill('71999999999')
+  await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+  await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
+  await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
+  // The same phone now brings the registered name.
+  await page.getByRole('button', { name: 'Voltar ao início' }).click()
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await pickDay(page, integration.date)
+  await page.getByRole('radio', { name: '09:00', exact: true }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await page.getByLabel('Telefone', { exact: true }).fill('(71) 99999-9999')
+  await expect(page.getByLabel('Nome completo')).toHaveValue('Cliente E2E')
+  const booked = rows('SELECT * FROM bookings')[0]
+  expect(Number(booked.ends_at_utc) - Number(booked.starts_at_utc)).toBe(90 * 60000)
+  expect(booked.service_price_cents_snapshot).toBe(7500)
+  expect(rows('SELECT COUNT(*) AS count FROM booking_services')[0].count).toBe(2)
+  const overlap = await post(context, '/api/bookings', {
+    serviceIds: [integration.serviceId],
+    localDate: integration.date,
+    startsAtMinute: 840,
+    name: 'Outra pessoa E2E',
+    phone: '71988888888',
+  })
+  expect(overlap.status()).toBe(409)
+})
+
 test('B — HTTP duplicate rejection against SQLite after a browser confirmation', async ({
   page,
   context,
@@ -168,7 +208,7 @@ test('B — HTTP duplicate rejection against SQLite after a browser confirmation
 }) => {
   await book(page, integration)
   const duplicate = await post(context, '/api/bookings', {
-    serviceId: integration.serviceId,
+    serviceIds: [integration.serviceId],
     localDate: integration.date,
     startsAtMinute: 540,
     name: 'Outra pessoa E2E',
@@ -178,7 +218,7 @@ test('B — HTTP duplicate rejection against SQLite after a browser confirmation
   expect(rows("SELECT COUNT(*) AS count FROM bookings WHERE status = 'confirmed'")[0].count).toBe(1)
   expect(rows('SELECT COUNT(*) AS count FROM customers')[0].count).toBe(1)
   const second = await post(context, '/api/bookings', {
-    serviceId: integration.serviceId, localDate: integration.date, startsAtMinute: 660,
+    serviceIds: [integration.serviceId], localDate: integration.date, startsAtMinute: 660,
     name: 'Cliente E2E', phone: '71999999999',
   })
   expect(second.status()).toBe(201)
@@ -192,7 +232,7 @@ test('B — HTTP duplicate rejection against SQLite after a browser confirmation
   await expect(page.getByText('Cliente E2E', { exact: true })).toBeVisible()
   await expect(page.getByText('71999999999', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Confirmar agendamento' })).toBeDisabled()
-  await expect(page.getByRole('heading', { name: 'Confirmação não recebida' })).toHaveCount(0)
+  await expect(page.getByText(/Não envie novamente/)).toHaveCount(0)
   expect(rows("SELECT COUNT(*) AS count FROM bookings WHERE status = 'confirmed'")[0].count).toBe(2)
 })
 
@@ -435,7 +475,7 @@ test('E6 — two real browser contexts race for one SQLite slot', async ({
   }
 })
 
-test('E7 — drop only the real HTTP response after server commit; UI remains uncertain', async ({
+test('E7 — drop only the real HTTP response after server commit; the review blocks another attempt', async ({
   page,
   integration,
 }) => {
@@ -449,11 +489,11 @@ test('E7 — drop only the real HTTP response after server commit; UI remains un
     await route.abort('failed')
   })
   await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
-  await expect(page.getByRole('heading', { name: 'Confirmação não recebida' })).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('Não envie novamente')
   await expect(
-    page.getByRole('heading', { name: 'Agendamento confirmado', exact: true }),
+    page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!', exact: true }),
   ).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Confirmar agendamento' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Confirmar agendamento' })).toBeDisabled()
   expect(dispatched).toBe(1)
   expect(rows("SELECT COUNT(*) AS count FROM bookings WHERE status='confirmed'")[0].count).toBe(1)
 })
@@ -464,13 +504,14 @@ test('E8 — real rate limiting and browser CORS visibility of Retry-After', asy
   integration,
 }) => {
   await page.goto('/')
-  await page.getByRole('radio', { name: /Corte E2E/ }).check()
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-  await expect(page.getByLabel('Data do atendimento')).toBeEnabled()
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await expect(page.getByLabel('Mês do atendimento')).toBeEnabled()
+  await expect(page.getByText('Consultando horários…')).toHaveCount(0)
   const statuses = await page.evaluate(
     async ({ api, date }) => {
       const result: number[] = []
-      for (let count = 0; count < 59; count++)
+      for (let count = 0; count < 58; count++)
         result.push(
           (await fetch(`${api}/api/availability?date=${date}`, { credentials: 'include' })).status,
         )
@@ -479,9 +520,8 @@ test('E8 — real rate limiting and browser CORS visibility of Retry-After', asy
     { api: env.backendURL, date: integration.date },
   )
   expect(statuses.every((status) => status === 200)).toBe(true)
-  // One discovery + 59 reads exhaust the unchanged 60/IP/minute budget.
-  await page.getByLabel('Data do atendimento').fill(integration.date)
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  // One discovery, the first day and 58 reads exhaust the unchanged 60/IP/minute budget.
+  await pickDay(page, integration.date)
   await expect(page.getByRole('alert')).toContainText('Muitas tentativas')
   await expect(
     page.getByRole('button', { name: /Aguarde .* para atualizar horários/ }),
@@ -553,7 +593,7 @@ test('S1 — browser creates a service with exact cents and public offer, and de
   )
   await page.screenshot({ path: testInfo.outputPath('services-dashboard.png'), fullPage: true })
   await page.goto('/')
-  await expect(page.getByRole('radio', { name: /Barba E2E/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Barba E2E/ })).toBeVisible()
 
   await page.goto('/admin')
   await services(page)
@@ -610,7 +650,7 @@ test('S2 — service edits and activation preserve every persisted booking field
   await page.keyboard.press('Escape')
   await page.goto('/')
   await expect(page.getByText(/Nenhum serviço disponível no momento/)).toBeVisible()
-  await expect(page.getByRole('radio')).toHaveCount(0)
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
   await page.goto('/admin')
   await page.getByRole('button', { name: 'Serviços', exact: true }).click()
   await page.getByRole('button', { name: 'Editar serviço Corte Premium E2E' }).click()
@@ -619,7 +659,7 @@ test('S2 — service edits and activation preserve every persisted booking field
   await expect(page.getByText('Inativo', { exact: true })).toHaveCount(0)
   expect(rows('SELECT * FROM bookings WHERE id = ?', [original.id])[0]).toEqual(original)
   await page.goto('/')
-  await expect(page.getByRole('radio', { name: /Corte Premium E2E/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Corte Premium E2E/ })).toBeVisible()
 })
 test('S3 — real service authorization, CSRF and role revocation keep data protected', async ({
   page,
@@ -741,7 +781,7 @@ test('T1 — weekly hours, multiple pauses, closed day, persistence and public e
   await expect(page.getByRole('button', { name: 'Revisar dia semanal' })).toBeFocused()
   await page.keyboard.press('Enter')
   await confirmCalendar(page)
-  expect(await available(page, integration.date)).toEqual([480, 540, 660, 960])
+  expect(await available(page, integration.date)).toEqual([480, 510, 540, 570, 660, 690, 960, 990])
   await page.reload()
   await schedule(page, integration)
   await expect(page.getByLabel('Abertura', { exact: true })).toHaveValue('480')
@@ -756,7 +796,7 @@ test('T1 — weekly hours, multiple pauses, closed day, persistence and public e
   await page.getByLabel('Atendimento ativo neste dia').check()
   await page.getByRole('button', { name: 'Revisar dia semanal' }).click()
   await confirmCalendar(page)
-  expect(await available(page, integration.date)).toEqual([480, 540, 660, 960])
+  expect(await available(page, integration.date)).toEqual([480, 510, 540, 570, 660, 690, 960, 990])
 })
 test('T2 — exceptional full/partial blocks and releases respect all remaining closures', async ({
   page,
@@ -777,7 +817,7 @@ test('T2 — exceptional full/partial blocks and releases respect all remaining 
   const initial = await available(page, integration.date)
   await change(false, true, ['11:00', '16:00'])
   expect(await available(page, integration.date)).toEqual(
-    initial.filter((m) => ![660, 960].includes(m)),
+    initial.filter((m) => ![660, 690, 960, 990].includes(m)),
   )
   const ids = rows('SELECT id, created_at FROM date_slot_blocks WHERE local_date=? ORDER BY id', [
     integration.date,
@@ -787,7 +827,7 @@ test('T2 — exceptional full/partial blocks and releases respect all remaining 
   await change(false, false, ['16:00', '10:00', '12:00'])
   expect(await available(page, integration.date)).toEqual([]) // Whole-date closure wins.
   await change(true, false)
-  expect(await available(page, integration.date)).toEqual(initial.filter((m) => m !== 660))
+  expect(await available(page, integration.date)).toEqual(initial.filter((m) => ![660, 690].includes(m)))
   for (const row of ids)
     expect(rows('SELECT id, created_at FROM date_slot_blocks WHERE id=?', [row.id])[0]).toEqual(row)
   expect(

@@ -197,57 +197,30 @@ body {
     @apply font-sans;
   }
 }
-/* Public booking and shared shell. Administrative form behavior is unchanged. */
+/* Shared shell and public booking controls. */
 .site-shell { min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-body); }
 .site-header { min-height: 5.25rem; max-width: 75rem; margin: auto; padding: var(--space-4) 1.75rem; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .site-brand { display: flex; gap: var(--space-3); align-items: center; min-height: var(--control-compact); font-size: .9375rem; letter-spacing: .14em; font-weight: 650; color: var(--foreground); text-decoration: none; }
 .site-brand small { display: block; margin-top: 4px; letter-spacing: .22em; font-size: .75rem; color: var(--accent-foreground); }
 .brand-monogram { font-family: var(--font-editorial); border: 1px solid var(--gold); width: 2.25rem; height: 2.75rem; flex-shrink: 0; display: grid; place-items: center; font-size: 1.75rem; font-weight: 400; }
 .site-content { max-width: 1200px; margin: 12px auto 32px; padding: 0 28px; }
-.site-shell-public .site-content { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: var(--space-6); margin-top: var(--space-4); }
-.booking-intro { background: var(--primary); color: var(--primary-foreground); padding: 2.5rem var(--space-8); border-radius: var(--radius-dialog); position: sticky; top: var(--space-6); }
 .booking-eyebrow { font-size: .8125rem; text-transform: uppercase; letter-spacing: .16em; font-weight: 600; color: var(--accent-foreground); }
-.booking-intro .booking-eyebrow { color: var(--gold-light); line-height: 1.8; }
-.booking-intro-title { font-family: var(--font-editorial); font-weight: 400; font-size: clamp(2.75rem, 3.75vw, 3.75rem); line-height: 1.1; margin: var(--space-6) 0; letter-spacing: -.035em; }
-.booking-intro-copy { color: var(--on-brand-muted); line-height: 1.7; max-width: 30ch; }
-.intro-detail { display: flex; gap: var(--space-4); align-items: center; margin-top: var(--space-8); border-top: 1px solid var(--brand-divider); padding-top: var(--space-6); }
-.intro-detail > span { font-size: 2rem; color: var(--gold-light); }
-.intro-detail p { color: var(--on-brand-muted); font-size: .9375rem; line-height: 1.8; }
-.intro-detail strong { color: var(--gold-light); font-weight: 500; }
-.intro-caption { font-size: var(--text-caption); letter-spacing: .12em; margin-top: var(--space-8); color: var(--on-brand-muted); }
-.booking-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-dialog); padding: var(--space-8); min-width: 0; box-shadow: var(--shadow-surface); }
 .admin-panel { background: var(--card); max-width: 640px; margin: 36px auto; padding: 36px; border: 1px solid var(--border); border-radius: 16px; }
-.booking-heading h1, .booking-result h1 { font-size: clamp(1.75rem, 3vw, 2.2rem); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; margin: var(--space-2) 0 var(--space-3); overflow-wrap: anywhere; }
-.booking-heading > p:last-child { color: var(--muted-foreground); line-height: 1.6; }
-.booking-progress { list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
-.booking-progress button { display: grid; justify-items: center; align-content: start; gap: var(--space-2); width: 100%; min-width: 0; min-height: 4rem; font-size: var(--text-label); line-height: 1.4; color: var(--muted-foreground); cursor: pointer; overflow-wrap: anywhere; }
-.booking-progress button > span:first-child { border: 1px solid var(--border); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; }
-.booking-progress [aria-current='step'] button { color: var(--foreground); font-weight: 650; }
-.booking-progress [aria-current='step'] button > span:first-child { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-.booking-progress button:not(:disabled) > span:first-child { border-color: var(--gold); color: var(--accent-foreground); background: var(--accent); }
+.booking-heading h1 { color: var(--primary); font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.booking-heading h1::after { content: ''; display: block; width: 5rem; height: .25rem; margin-block: .625rem .5rem; border-radius: 1rem; background: var(--booking-gold); }
+.booking-heading > p { color: var(--muted-foreground); font-size: var(--text-lead); }
 .booking-stage { margin: 0 0 20px; padding: 0; border: 0; display: grid; gap: 16px; min-width: 0; }
 .booking-stage legend { font-size: 1.125rem; font-weight: 600; margin-bottom: 18px; }
 .booking-stage > p { line-height: 1.65; }
 .service-options { display: grid; gap: 12px; }
 .service-option { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); min-height: 5.5rem; cursor: pointer; }
-.service-option:has(input:checked), .slot-option:has(input:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--accent); }
-.service-option:hover:not(:has(input:checked)):not(:has(input:disabled)), .slot-option:hover:not(:has(input:checked)):not(:has(input:disabled)) { background: var(--secondary); border-color: var(--input); }
 .service-option:has(input:focus-visible), .slot-option:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 4px; }
 .service-option:has(input:disabled), .slot-option:has(input:disabled) { cursor: default; opacity: var(--disabled-opacity); }
-.public-booking input[type='radio'] { accent-color: var(--primary); width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
-.service-option input { margin-top: .2rem; }
-.service-copy { display: grid; gap: var(--space-2); flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.service-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2) var(--space-4); }
-.service-heading > strong:first-child { flex: 1 1 10rem; min-width: 0; font-weight: 650; line-height: 1.5; }
-.service-copy > span:not(.service-heading) { color: var(--muted-foreground); line-height: 1.6; font-size: var(--text-label); }
-.service-price { color: var(--foreground); font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.5; }
 .slot-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: var(--space-3); }
-.slot-option { min-height: 3.5rem; padding: var(--space-3); display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-variant-numeric: tabular-nums; }
+.slot-option { position: relative; min-height: 3.5rem; padding: var(--space-3); display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-variant-numeric: tabular-nums; }
 .slot-option:has(input:checked) { font-weight: 650; }
-.booking-date-field { max-width: 26rem; min-width: 0; }
-.booking-date-field #booking-date { min-height: 3.5rem; font-size: var(--text-body); font-variant-numeric: tabular-nums; }
-.booking-date-field .form-field-hint { line-height: 1.6; }
-.booking-date-context { margin: var(--space-3) 0 0; font-size: var(--text-body); line-height: 1.6; overflow-wrap: anywhere; }
+.booking-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); min-width: 0; }
+.booking-days .panel-date { justify-self: center; }
 .booking-empty { padding: var(--space-4); background: var(--secondary); border-left: 3px solid var(--input); }
 .booking-note { color: var(--muted-foreground); line-height: 1.7; font-size: .875rem; }
 .booking-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
@@ -258,7 +231,7 @@ body {
 .booking-text-button { color: var(--accent-foreground); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; text-align: left; font-size: .875rem; cursor: pointer; }
 .public-booking button:disabled { cursor: default; }
 .booking-actions button:disabled, .booking-text-button:disabled { opacity: var(--disabled-opacity); }
-.public-booking input:not([type='radio']) { min-height: 48px; border-color: var(--input); }
+.public-booking input:not([type='radio'], [type='checkbox']) { min-height: 48px; border-color: var(--input); }
 .public-booking :focus-visible, .site-header a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .public-booking h1:focus { outline: none; }
 .booking-summary { border: 1px solid var(--border); background: var(--secondary); border-radius: 10px; padding: 8px 20px; }
@@ -266,26 +239,15 @@ body {
 .booking-summary > div:last-child { border: 0; }
 .booking-summary dt { color: var(--muted-foreground); font-size: .875rem; }
 .booking-summary dd { text-align: right; font-weight: 550; overflow-wrap: anywhere; min-width: 0; }
-.booking-result { display: grid; gap: 18px; }
 .site-footer { max-width: 75rem; padding: var(--space-4) 1.75rem var(--space-6); margin: auto; display: flex; justify-content: space-between; gap: var(--space-4); color: var(--muted-foreground); font-size: .8125rem; }
 .footer-brand { color: var(--foreground); font-weight: 600; }
-@media (max-width: 64rem) {
-  .site-shell-public .site-content { display: block; max-width: 44rem; }
-  .booking-intro { display: none; }
-  .booking-panel { padding: var(--space-6); }
-}
 @media (max-width: 480px) {
   .site-header { padding: var(--space-3) var(--space-4); min-height: 4.75rem; gap: var(--space-3); }
   .site-brand { font-size: .8125rem; gap: var(--space-2); }
   .brand-monogram { width: 1.875rem; height: 2.5rem; font-size: 1.5rem; }
   .site-content { padding: 0 14px; margin-top: 0; }
 
-  .booking-panel, .admin-panel { padding: 24px 18px; }
-  .booking-progress { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .booking-progress li { flex: 1 1 max(4.75rem, calc((100% - 1rem) / 3)); min-width: 0; }
-  .booking-progress button { min-height: 3rem; gap: var(--space-1); font-size: var(--text-label); line-height: 1.4; overflow-wrap: normal; }
-  .booking-progress button > span:first-child { width: 1.5rem; height: 1.5rem; }
-  .service-heading { display: grid; gap: var(--space-1); }
+  .admin-panel { padding: 24px 18px; }
   .booking-actions { flex-wrap: wrap; }
   .booking-primary { flex: 1; }
   .booking-summary { padding: 6px 14px; }
@@ -329,9 +291,10 @@ body {
   --done: #1D6B37; --done-surface: #D5F0DC; --done-mark: #23963F;
   position: relative; isolation: isolate; min-height: 100dvh;
 }
+/* Smooth edges: one unit is one pixel tall, the long edge is level, and the gold goes under the navy. */
 .site-shell:has(.admin-app)::before {
   content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 8.75rem; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 862 220' preserveAspectRatio='none'%3E%3Cpath d='M0 0H862V190C815 140 730 110 590 112L130 118C40 121 0 132 0 168Z' fill='%230F2238'/%3E%3Cpath d='M590 112C730 110 815 140 862 190V217C815 155 730 118 590 112Z' fill='%23D9A04A'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 862 140' preserveAspectRatio='none'%3E%3Cpath d='M590 0H862V138C815 98 730 72 590 72Z' fill='%23D9A04A'/%3E%3Cpath d='M0 0H862V121C815 89 730 72 590 72H130C40 72 0 84 0 107Z' fill='%230F2238'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .site-shell:has(.admin-app) > .site-footer { display: none; }
 .site-shell:has(.admin-app) > .site-header { min-height: 4.75rem; }
@@ -374,7 +337,7 @@ body {
 .panel-date:focus-within:has(:focus-visible) { outline: var(--focus-width) solid var(--ring); outline-offset: var(--focus-offset); }
 .panel-date svg { width: 1.125rem; height: 1.125rem; }
 .panel-date > svg:last-of-type { width: 1rem; height: 1rem; }
-.site-shell .panel-date input { position: absolute; inset: 0; width: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+.site-shell .panel-date :is(input, select) { position: absolute; inset: 0; width: 100%; min-height: 0; opacity: 0; cursor: pointer; }
 
 .home-stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .home-stats > li { min-width: 0; }
@@ -455,6 +418,11 @@ body {
 /* Agenda: one day at a time, chosen in a strip that fades out at both ends. */
 .day-agenda { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .day-agenda-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+/* Beside the title, the month starts below the gold curve. Wider screens keep it clear of the curve. */
+@media (min-width: 20.5rem) and (max-width: 89.99rem) {
+  .day-agenda-heading { align-items: flex-start; }
+  .day-agenda-heading .panel-date { margin-top: 2rem; }
+}
 .day-strip { position: relative; display: flex; align-items: center; gap: .375rem; min-width: 0; padding-block: .5rem .75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-behavior: smooth; -webkit-mask-image: linear-gradient(to right, transparent, #000 4rem calc(100% - 4rem), transparent); mask-image: linear-gradient(to right, transparent, #000 4rem calc(100% - 4rem), transparent); }
 .day-strip::-webkit-scrollbar { display: none; }
 .day-strip button { display: grid; flex: 0 0 4.5rem; place-items: center; align-content: center; gap: .125rem; height: 4rem; border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); border-radius: 1rem; background: var(--card); box-shadow: 0 .125rem .5rem -.125rem rgb(15 34 56 / 10%); color: var(--foreground); font-size: var(--text-label); line-height: 1.2; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -910,7 +878,109 @@ body {
 /* Keyboard entry is shared by public, administrative and fallback routes. */
 .skip-link { position: fixed; z-index: 100; top: var(--space-2); left: var(--space-4); width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link:focus { width: auto; height: auto; clip-path: none; overflow: visible; white-space: normal; max-width: calc(100vw - 2rem); min-height: var(--control-compact); display: flex; align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--input); border-radius: var(--radius); background: var(--card); color: var(--foreground); font-size: var(--text-label); font-weight: 600; }
+
+/* Public booking, from the reference image: one warm column with cards. */
+.site-shell-public {
+  --background: #FCF8F5; --booking-gold: #EAA400; --booking-tile: #FEF3E2; --booking-selected: #FDE8C4;
+  --panel-gold-light: #E0A84F; --panel-shadow: 0 .25rem 1rem -.25rem rgb(15 34 56 / 10%);
+  display: flex; flex-direction: column; min-height: 100dvh;
+}
+.site-shell-public > :is(.site-header, .site-content) { width: 100%; max-width: 44rem; margin: 0 auto; padding-inline: 1.75rem; }
+.site-shell-public > .site-content { flex: 1; padding-bottom: max(var(--space-6), env(safe-area-inset-bottom)); }
+.site-shell-public .site-brand { color: var(--primary); font-weight: 700; }
+.site-shell-public .site-brand small { color: var(--booking-gold); }
+.site-shell-public .brand-monogram { width: 2.75rem; height: 2.75rem; border: 2px solid var(--primary); }
+.booking-progress { --dot: 2.25rem; list-style: none; margin: var(--space-6) 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.booking-progress li { position: relative; }
+.booking-progress li + li::before { content: ''; position: absolute; top: calc(var(--dot) / 2 - 1px); left: calc(-50% + var(--dot) / 2); width: calc(100% - var(--dot)); height: 2px; background: var(--border); }
+.booking-progress li:is([data-done], [aria-current]) + li::before { background: var(--primary); }
+.booking-progress button { display: grid; justify-items: center; align-content: start; gap: var(--space-1); width: 100%; min-height: var(--control-compact); color: var(--muted-foreground); font-size: var(--text-label); line-height: 1.4; overflow-wrap: anywhere; cursor: pointer; }
+.booking-progress button > span:first-child { display: grid; place-items: center; width: var(--dot); height: var(--dot); border: 2px solid var(--border); border-radius: 50%; font-size: var(--text-body); font-weight: 650; }
+.booking-progress [aria-current='step'] button { color: var(--primary); font-weight: 700; }
+.booking-progress li:is([data-done], [aria-current]) button > span:first-child { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.site-shell-public :is(.service-option, .slot-option) { background: var(--card); transition: background-color var(--motion-base) var(--motion-ease), border-color var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) {
+  .site-shell-public :is(.service-option, .slot-option):hover:not(:has(:checked, :disabled)) { border-color: var(--booking-tile); background: var(--booking-tile); }
+}
+.site-shell-public :is(.service-option, .slot-option):has(:checked) { border-color: var(--booking-selected); background: var(--booking-selected); }
+.service-options .service-option { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 4.5rem; padding: .5rem 0 .5rem var(--space-4); border-color: color-mix(in srgb, var(--border) 40%, transparent); border-radius: 1rem; box-shadow: 0 .125rem .5rem -.25rem rgb(15 34 56 / 12%); }
+.site-shell-public .service-options .service-option:has(:checked) { border-color: var(--booking-selected); box-shadow: none; }
+/* The whole card is the checkbox or the radio. */
+:is(.service-option, .slot-option) input:is([type='checkbox'], [type='radio']) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.service-options .service-icon { flex-shrink: 0; width: 3.25rem; height: 3.25rem; background: var(--booking-tile); color: var(--booking-gold); transition: background-color var(--motion-base) var(--motion-ease); }
+.service-options .service-icon svg { width: 2.125rem; height: 2.125rem; }
+.service-options :checked ~ .service-icon { background: transparent; }
+/* With a long price or large text, the price moves below instead of squeezing the name. */
+.service-copy { display: grid; flex: 1 1 5.75rem; gap: .125rem; min-width: 0; overflow-wrap: anywhere; }
+.service-copy > strong { color: var(--primary); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
+.service-copy > span { color: var(--muted-foreground); font-size: var(--text-label); line-height: 1.4; }
+.service-copy > .service-duration { display: flex; align-items: center; gap: .375rem; }
+.service-duration svg { width: 1.125rem; height: 1.125rem; }
+.service-price { display: grid; place-items: center; align-self: stretch; min-width: 8.5rem; min-height: 2rem; margin-left: auto; margin-block: .25rem; padding-inline: var(--space-3); border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent); color: var(--primary); font-size: var(--text-lead); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:checked ~ .service-price { border-color: color-mix(in srgb, var(--booking-gold) 35%, transparent); }
+.site-shell-public .booking-actions { margin-top: var(--space-6); padding: 0; border: 0; }
+.site-shell-public :is(.booking-primary, .booking-secondary) { min-height: 3.5rem; border-radius: 1rem; font-size: var(--text-lead); font-weight: 650; transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+.site-shell-public .booking-primary { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.booking-primary svg { width: 1.5rem; height: 1.5rem; }
 @media (max-width: 30rem) {
-  .site-shell-public .site-content { margin-top: var(--space-2); }
-  .booking-panel { padding: var(--space-6) var(--space-4); }
+  .site-shell-public > :is(.site-header, .site-content) { padding-inline: 1rem; }
+  .service-options .service-option { gap: var(--space-1) var(--space-3); padding-left: .625rem; }
+  .service-price { min-width: 6.5rem; padding-inline: var(--space-2); font-size: var(--text-body); }
+}
+@media (max-width: 22rem) {
+  .service-options .service-option { gap: var(--space-1) var(--space-2); padding-left: var(--space-2); }
+  .service-options .service-icon { width: 2.75rem; height: 2.75rem; }
+  .service-copy > strong { font-size: var(--text-body); }
+  .service-price { min-width: 5.75rem; padding-inline: .375rem; font-size: .9375rem; }
+}
+/* Confirmed booking, from the reference images: the message fills the space above the rest. */
+.site-shell-public > .site-content:has(.booking-confirmed), .booking-panel:has(.booking-confirmed) { display: grid; grid-template-columns: minmax(0, 1fr); }
+.booking-confirmed h1 { align-self: center; padding-block: var(--space-4); color: var(--primary); font: 700 clamp(1.75rem, 8vw, 2.5rem) / 1.2 var(--font-editorial); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.site-shell-public .booking-confirmed { display: grid; grid-template: 1fr / minmax(0, 1fr); gap: var(--space-4); }
+.confirmed-summary { margin-bottom: var(--space-4); padding-inline: var(--space-4); border: 1.5px solid var(--panel-gold-light); border-radius: 1rem; background: color-mix(in srgb, var(--booking-tile) 45%, var(--card)); box-shadow: var(--panel-shadow); }
+.confirmed-summary > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); padding-block: .875rem; }
+.confirmed-summary > div + div { border-top: 1px solid color-mix(in srgb, var(--panel-gold-light) 45%, transparent); }
+.confirmed-summary dt { display: flex; align-items: center; gap: var(--space-4); }
+.confirmed-summary dt svg { flex-shrink: 0; width: 1.5rem; height: 1.5rem; color: #B07A24; }
+.confirmed-summary dd { min-width: 0; margin-left: auto; color: var(--primary); font-size: var(--text-lead); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.confirmed-help { display: flex; align-items: center; justify-content: center; gap: var(--space-4); color: var(--primary); font: 700 clamp(1.25rem, 6.5vw, 1.5rem) / 1.25 var(--font-editorial); text-align: center; }
+.confirmed-help::before, .confirmed-help::after { content: ''; flex: 1 1 0; max-width: 3rem; height: 2px; background: var(--panel-gold-light); }
+/* With large text, the words move below the icon instead of breaking apart. */
+.confirmed-contact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); width: 100%; min-height: 5rem; padding: var(--space-3) var(--space-4); border-radius: 1rem; background: var(--primary); color: var(--primary-foreground); text-align: left; text-decoration: none; cursor: pointer; }
+.confirmed-contact > svg { flex-shrink: 0; width: 1.5rem; height: 1.5rem; color: var(--panel-gold-light); }
+.confirmed-contact > svg:first-child { width: 2.25rem; height: 2.25rem; }
+.confirmed-contact > span { display: grid; flex: 1 1 8rem; gap: .125rem; min-width: 0; padding-left: var(--space-4); border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent); overflow-wrap: anywhere; }
+.confirmed-contact strong { font: 700 1.25rem / 1.3 var(--font-editorial); }
+.confirmed-contact small { font-size: var(--text-label); line-height: 1.4; }
+@media (hover: hover) { .confirmed-contact:hover { background: var(--primary-hover); } }
+.site-shell-public .confirmed-home { border: 1.5px solid var(--panel-gold-light); background: transparent; color: var(--primary); font-weight: 700; }
+@media (max-width: 30rem) {
+  .confirmed-contact { column-gap: var(--space-3); padding-inline: var(--space-3); }
+  .confirmed-contact > span { padding-left: var(--space-3); }
+  .confirmed-contact > svg { width: 1.25rem; height: 1.25rem; }
+  .confirmed-contact > svg:first-child { width: 2rem; height: 2rem; }
+  .confirmed-contact small { font-size: .8125rem; }
+}
+@media (max-width: 22rem) {
+  .confirmed-contact { column-gap: var(--space-2); }
+  .confirmed-summary > div, .confirmed-summary dt { column-gap: var(--space-2); }
+  .confirmed-summary dd { font-size: var(--text-body); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booking-confirmed { animation: confirmed-in 320ms var(--motion-ease); }
+  .confirmed-contact { transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease); }
+  .confirmed-contact:active { transform: scale(.975); }
+}
+@keyframes confirmed-in { from { opacity: 0; transform: translateY(.5rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .site-shell-public :is(.service-option, .slot-option):active:not(:has(:disabled)), .site-shell-public :is(.booking-primary, .booking-secondary):active:not(:disabled) { transform: scale(.975); }
+  .service-options :checked ~ .service-icon svg { animation: service-pop 320ms var(--motion-ease); }
+}
+@keyframes service-pop { 40% { transform: scale(1.22) rotate(-8deg); } }
+@media (forced-colors: active) {
+  .booking-progress li + li::before { background: GrayText; }
+  .booking-progress li:is([data-done], [aria-current]) + li::before { background: Highlight; }
+  .site-shell-public :is(.service-option, .slot-option):has(:checked) { border-color: Highlight; outline: 2px solid Highlight; }
+  .confirmed-contact { border: 1px solid; }
+  .confirmed-help::before, .confirmed-help::after { background: CanvasText; }
 }

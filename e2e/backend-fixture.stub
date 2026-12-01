@@ -135,11 +135,17 @@ export default class RealE2eFixture extends BaseCommand {
       const creation = new BookingCreationService()
       for (let offset = 0; offset <= 14 && created < 51; offset++) {
         const localDate = future.plus({ days: offset }).toISODate()!
-        const result = await availability.calculate(localDate)
+        const result = await availability.calculate(localDate, {
+          serviceMinutes: service.durationMinutes,
+        })
+        let free = 0
         for (const slot of result.slots) {
           if (created >= 51) break
+          // The offered times overlap; each booking leaves the next one free.
+          if (slot.startsAtMinute < free) continue
+          free = slot.endsAtMinute
           await creation.create({
-            serviceId: service.id,
+            serviceIds: [service.id],
             localDate,
             startsAtMinute: slot.startsAtMinute,
             name: 'Cliente Paginação E2E',

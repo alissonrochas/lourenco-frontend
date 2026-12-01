@@ -25,26 +25,28 @@ export const confirmation: BookingConfirmation = {
   startsAtLocal: `${date}T09:00:00.000-03:00`,
   endsAtLocal: `${date}T10:00:00.000-03:00`,
   timezone: 'America/Sao_Paulo',
-  slotDurationMinutes: 60,
+  durationMinutes: 60,
   status: 'confirmed',
 }
 export function availability(
   localDate = date,
   starts = [540, 600],
+  durationMinutes = 60,
 ): Availability {
   return {
     localDate,
     weekday: 1,
     timezone: 'America/Sao_Paulo',
-    slotDurationMinutes: 60,
+    slotDurationMinutes: 30,
+    durationMinutes,
     policy,
     slots: starts.map((minute) => ({
       startsAtMinute: minute,
-      endsAtMinute: minute + 60,
+      endsAtMinute: minute + durationMinutes,
       startsAtLocal: `${localDate}T${formatTime(minute)}:00.000`,
-      endsAtLocal: `${localDate}T${formatTime(minute + 60)}:00.000`,
+      endsAtLocal: `${localDate}T${formatTime(minute + durationMinutes)}:00.000`,
       startsAtUtc: `${localDate}T${formatTime(minute + 180)}:00.000Z`,
-      endsAtUtc: `${localDate}T${formatTime(minute + 240)}:00.000Z`,
+      endsAtUtc: `${localDate}T${formatTime(minute + 180 + durationMinutes)}:00.000Z`,
       startOffsetMinutes: -180,
       endOffsetMinutes: -180,
     })),

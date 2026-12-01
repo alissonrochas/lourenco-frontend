@@ -9,7 +9,7 @@ import { suggestIcon } from '@/lib/serviceIcon'
 import { plain } from '@/lib/text'
 import { DeleteServiceDialog } from './DeleteServiceDialog'
 import { ServiceEditor } from './ServiceEditor'
-import { ServiceIcon } from './ServiceIcon'
+import { ServiceIcon } from '@/components/ServiceIcon'
 
 export function ServicesDashboard({
   onDenied,

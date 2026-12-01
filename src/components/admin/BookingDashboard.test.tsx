@@ -458,7 +458,7 @@ it('ignores private results after navigating away from admin', async () => {
   await open()
   await screen.findByRole('heading', { name: longDate(day) })
   fireEvent.click(screen.getByRole('link', { name: 'Lourenço Barbearia, início' }))
-  await screen.findByRole('heading', { name: 'Agende seu horário' })
+  await screen.findByRole('heading', { name: 'Escolha seu cuidado.' })
   await act(async () => pending.resolve(json(list([booking()]))))
   expect(screen.queryByText('Cliente privado 11')).toBeNull()
 })

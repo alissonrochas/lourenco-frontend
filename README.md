@@ -4,7 +4,7 @@ React 19 + TypeScript + Vite 8. Nesta fase, a experiência pública e a gestão 
 
 ## Rotas e arquitetura
 
-- `/`: agendamento público em cinco etapas, consumindo serviços e disponibilidade reais; confirmação somente após POST /api/bookings com resposta 201 válida. Consulte [o contrato e roteiro completo](docs/public-booking-flow.md).
+- `/`: agendamento público em três etapas (um ou mais serviços, data e agendamento), consumindo serviços e disponibilidade reais; confirmação somente após POST /api/bookings com resposta 201 válida. Consulte [o contrato e roteiro completo](docs/public-booking-flow.md).
 - `/admin`: verifica a sessão com `GET /api/admin/me`. Sem sessão válida, mostra login; com sessão administrativa, oferece agenda por data/período, paginação, histórico e cancelamento futuro com motivo, além de logout. Consulte [o painel administrativo](docs/admin-booking-dashboard.md).
 - Outros caminhos: página não encontrada, sem redirecionamento silencioso para a área pública.
 
@@ -110,7 +110,7 @@ Veja [docs/admin-service-management.md](docs/admin-service-management.md) para c
 
 **O painel não abre este editor no momento:** em **Config.**, "Horário de funcionamento" mostra "Em desenvolvimento". O código e a API continuam no projeto e permitem editar o funcionamento semanal, intervalos, bloqueios semanais e exceções por data. Toda escrita exige confirmação, CSRF e revisão ETag/If-Match. Reservas confirmadas conflitantes impedem a alteração inteira; nenhuma reserva é modificada automaticamente.
 
-Esta seção depende da [PR #15 do backend](https://github.com/alissonrochas/lourenco-backend/pull/15). Leia [docs/admin-schedule-management.md](docs/admin-schedule-management.md) para contratos, precedência de fechamentos, blocos de 60 minutos, revisões concorrentes, recuperação de falhas e testes reais.
+Esta seção depende da [PR #15 do backend](https://github.com/alissonrochas/lourenco-backend/pull/15). Leia [docs/admin-schedule-management.md](docs/admin-schedule-management.md) para contratos, precedência de fechamentos, bloqueios de 60 minutos, revisões concorrentes, recuperação de falhas e testes reais.
 
 
 ## Política pública de reservas — R04

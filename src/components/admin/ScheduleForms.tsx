@@ -99,7 +99,7 @@ export function WeeklyScheduleForm({
           />
         </div>
         <p className="booking-note">
-          Abertura, encerramento e intervalos de 10 em 10 minutos; os atendimentos de 60 minutos são
+          Abertura, encerramento e intervalos de 10 em 10 minutos; os horários de 30 em 30 minutos são
           contados a partir da abertura. Intervalos e bloqueios retiram todos os atendimentos que
           tocam. 24:00 é o encerramento no início do dia seguinte. Fechar preserva a
           configuração; nenhum horário é inventado.

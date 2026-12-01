@@ -33,7 +33,7 @@ beforeEach(() => {
 it('keeps the public form separate and navigates using real URLs, back and forward', async () => {
   const fetchMock = mockApi((path) => path === '/api/services' ? json({ data: [] }) : json({}, 401))
   openPage()
-  expect(screen.getByRole('heading', { name: 'Agende seu horário' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Escolha seu cuidado.' })).toBeTruthy()
   expect(fetchMock.mock.calls.every(([url]) => url.endsWith('/api/services'))).toBe(true)
   expect(screen.queryByRole('link', { name: 'Gestão' })).toBeNull()
   act(() => {
@@ -44,7 +44,7 @@ it('keeps the public form separate and navigates using real URLs, back and forwa
   expect(window.location.pathname).toBe('/admin')
   expect(screen.queryByLabelText('Nome completo')).toBeNull()
   window.history.back()
-  await screen.findByRole('heading', { name: 'Agende seu horário' })
+  await screen.findByRole('heading', { name: 'Escolha seu cuidado.' })
   expect(window.location.pathname).toBe('/')
   window.history.forward()
   await screen.findByRole('heading', { name: 'Login do administrador' })

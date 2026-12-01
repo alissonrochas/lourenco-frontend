@@ -48,7 +48,7 @@ export function ScheduleDashboard({
             Horários
           </h3>
           <p className="booking-note">
-            America/Sao_Paulo · atendimentos de 60 minutos a partir da abertura
+            America/Sao_Paulo · horários de 30 em 30 minutos a partir da abertura
           </p>
         </div>
         <button

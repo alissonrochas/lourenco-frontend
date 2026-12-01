@@ -18,7 +18,7 @@ import { plain } from '@/lib/text'
 import { CustomerBookingForm } from './CustomerBookingForm'
 import { CustomerForm } from './CustomerForm'
 import { CustomerIdentity } from './CustomerIdentity'
-import { WhatsAppIcon } from './WhatsAppIcon'
+import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 
 export function CustomersDashboard({
   onDenied,

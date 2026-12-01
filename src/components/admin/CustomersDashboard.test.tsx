@@ -48,7 +48,8 @@ function open(handler?: Handler) {
           localDate,
           weekday: 1,
           timezone: 'America/Sao_Paulo',
-          slotDurationMinutes: 60,
+          slotDurationMinutes: 30,
+          durationMinutes: 60,
           policy: { minDate: today, maxDate: tomorrow, timezone: 'America/Sao_Paulo' },
           slots: localDate === tomorrow ? [slot(540), slot(600)] : [],
         },
@@ -80,7 +81,7 @@ async function openBooking() {
   await screen.findByText('Carlos Ferreira')
   click('Novo agendamento para Carlos Ferreira')
   await screen.findByRole('option', { name: /Corte/ })
-  await screen.findByText(/nenhum horário disponível/)
+  await screen.findByText(/selecione um serviço para ver os horários/)
 }
 async function chooseAll() {
   fill('Serviço', '1')
@@ -235,9 +236,36 @@ it('books for the chosen customer with a service, a day and a free time', async 
   expect(posts(mock)).toEqual([
     [
       '/api/admin/bookings',
-      { customerId: 5, serviceId: 1, localDate: tomorrow, startsAtMinute: 600 },
+      { customerId: 5, serviceIds: [1], localDate: tomorrow, startsAtMinute: 600 },
     ],
   ])
+})
+
+it('shows only the times of the chosen service, and asks again when it is gone', async () => {
+  let gone = false
+  const message = 'Um dos serviços escolhidos não está mais disponível. Escolha novamente.'
+  const { mock } = open((url) => {
+    if (url.pathname === '/api/admin/services')
+      return json({ data: [service, { ...service, id: 3, name: 'Barba' }] })
+    return gone && url.searchParams.get('serviceIds') === '3'
+      ? json({ code: 'BOOKING_SERVICE_UNAVAILABLE', message }, 422)
+      : undefined
+  })
+  await openBooking()
+  click(longDate(tomorrow))
+  expect(screen.queryByRole('radio')).toBeNull()
+  fill('Serviço', '1')
+  fireEvent.click(await screen.findByRole('radio', { name: '10:00' }))
+  expect(mock.mock.calls.at(-1)![0]).toContain(`date=${tomorrow}&serviceIds=1`)
+  gone = true
+  fill('Serviço', '3')
+  expect(screen.queryByRole('radio')).toBeNull()
+  expect((await screen.findByRole('alert')).textContent).toBe(message)
+  click('Atualizar serviços')
+  await screen.findByRole('option', { name: /Barba/ })
+  fill('Serviço', '1')
+  const time = await screen.findByRole<HTMLInputElement>('radio', { name: '10:00' })
+  expect(time.checked).toBe(false)
 })
 
 it('reads the free times again when the chosen one was taken', async () => {
@@ -289,7 +317,7 @@ it('recovers when the services and the times cannot be read', async () => {
   click('Atualizar serviços')
   click('Atualizar horários')
   await screen.findByRole('option', { name: /Corte/ })
-  await screen.findByText(/nenhum horário disponível/)
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
