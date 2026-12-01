@@ -1,7 +1,11 @@
 import { useState, useId, type FormEvent } from 'react'
 import { Feedback } from '@/components/Feedback'
 import {
+  breakEndTimes,
+  breakStartTimes,
+  closingTimes,
   hours,
+  openingTimes,
   weekdays,
   weeklyDraft,
   weeklyPatch,
@@ -12,15 +16,15 @@ import {
 } from '@/lib/adminSchedule'
 import { formatDate, formatTime, todayInSaoPaulo } from '@/lib/booking'
 
-export function HourSelect({
+function TimeSelect({
   label,
   value,
-  end = false,
+  times,
   onChange,
 }: {
   label: string
   value: string
-  end?: boolean
+  times: number[]
   onChange: (value: string) => void
 }) {
   const id = useId()
@@ -29,7 +33,7 @@ export function HourSelect({
       <label htmlFor={id}>{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">Não definido</option>
-        {(end ? [...hours.slice(1), 1440] : hours).map((m) => (
+        {times.map((m) => (
           <option key={m} value={m}>
             {formatTime(m)}
           </option>
@@ -81,20 +85,23 @@ export function WeeklyScheduleForm({
           Atendimento ativo neste dia
         </label>
         <div className="service-numbers">
-          <HourSelect
+          <TimeSelect
             label="Abertura"
             value={draft.opens}
+            times={openingTimes}
             onChange={(opens) => setDraft({ ...draft, opens })}
           />
-          <HourSelect
+          <TimeSelect
             label="Encerramento"
             value={draft.closes}
-            end
+            times={closingTimes}
             onChange={(closes) => setDraft({ ...draft, closes })}
           />
         </div>
         <p className="booking-note">
-          Horas cheias. 24:00 é o encerramento no início do dia seguinte. Fechar preserva a
+          Abertura, encerramento e intervalos de 10 em 10 minutos; os horários de 30 em 30 minutos são
+          contados a partir da abertura. Intervalos e bloqueios retiram todos os atendimentos que
+          tocam. 24:00 é o encerramento no início do dia seguinte. Fechar preserva a
           configuração; nenhum horário é inventado.
         </p>
         <h5>Intervalos sem atendimento</h5>
@@ -103,9 +110,10 @@ export function WeeklyScheduleForm({
         )}
         {draft.breaks.map((pause, i) => (
           <div className="schedule-pause" key={i}>
-            <HourSelect
+            <TimeSelect
               label={`Início do intervalo ${i + 1}`}
               value={pause.start}
+              times={breakStartTimes}
               onChange={(start) =>
                 setDraft({
                   ...draft,
@@ -113,10 +121,10 @@ export function WeeklyScheduleForm({
                 })
               }
             />
-            <HourSelect
+            <TimeSelect
               label={`Fim do intervalo ${i + 1}`}
               value={pause.end}
-              end
+              times={breakEndTimes}
               onChange={(end) =>
                 setDraft({
                   ...draft,

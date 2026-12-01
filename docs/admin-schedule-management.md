@@ -1,5 +1,7 @@
 # Horários e bloqueios da agenda — Etapa 8
 
+> **Sem acesso pelo painel:** Config. agora abre a tela Configurações, em que "Horário de funcionamento" mostra "Em desenvolvimento". O código deste editor (`ScheduleDashboard`) e a API continuam no projeto. Os cenários E2E que dependem dessa tela (T1–T6) ficam pulados. A configuração inicial não mudou.
+
 ## Diagnóstico e contratos
 
 O backend existente já possui agenda única, funcionamento semanal, múltiplos intervalos, bloqueios semanais de uma hora e exceções por data. O motor de disponibilidade lê esses dados em snapshot consistente e exclui ocupação por reservas confirmadas. O frontend público continua usando exclusivamente a resposta da API, sem reproduzir suas regras.
@@ -25,10 +27,10 @@ O contrato legado aceita escritores sem precondição para manter compatibilidad
 
 ## Funcionamento semanal
 
-Em `/admin`, escolher **Horários**, selecionar o dia da semana e editar os valores carregados. Nenhum horário de exemplo é aplicado como padrão da barbearia. Dias ausentes vêm do backend como fechados e não configurados.
+Em `/admin`, escolher **Config.**, selecionar o dia da semana e editar os valores carregados. Nenhum horário de exemplo é aplicado como padrão da barbearia. Dias ausentes vêm do backend como fechados e não configurados.
 
-- Atendimento ativo/inativo; abertura e encerramento em horas cheias.
-- Abertura entre 00:00 e 23:00, encerramento até 24:00; início anterior ao fim. Não há expediente atravessando a meia-noite.
+- Atendimento ativo/inativo; abertura e encerramento de 10 em 10 minutos.
+- Abertura entre 00:00 e 23:00, encerramento até 24:00 (incluindo 23:59); pelo menos 60 minutos entre os dois. Os horários são oferecidos de 30 em 30 minutos, contados a partir da abertura. Não há expediente atravessando a meia-noite.
 - Um ou vários intervalos ativos, dentro do expediente, sem sobreposição. Intervalos adjacentes são permitidos. Os intervalos históricos inativos ficam preservados pelo backend e não são reenviados fora do expediente atual.
 - Bloqueios semanais de uma hora podem ser selecionados dentro do expediente. Ao reduzir o expediente, remover/desmarcar intervalos e bloqueios ativos que ficarem fora dele; a UI não os apaga silenciosamente.
 - Fechar um dia preserva seus horários configurados. Um dia não configurado pode continuar fechado com limites nulos e sem intervalos/bloqueios ativos.
@@ -57,7 +59,7 @@ Liberar usa a mesma chave de negócio e `isBlocked:false`, sem excluir o registr
 
 ## Precedência, duração e reservas
 
-O MVP mantém **60 minutos efetivos**, independentemente da duração descritiva dos serviços. Somente horas cheias são configuráveis. Faixas como 10:30–11:30 são rejeitadas, não arredondadas. O motor existente usa interseção de intervalos e não oferece bloco que atravesse almoço ou encerramento.
+Cada reserva ocupa a soma dos serviços, arredondada para cima em **blocos de 30 minutos**. `slotDurationMinutes: 60` descreve apenas os bloqueios manuais. Intervalos usam passos de 10 minutos e bloqueios usam somente horas cheias. Bloqueios como 10:30–11:30 são rejeitados, não arredondados. O motor existente usa interseção de intervalos e não oferece bloco que atravesse almoço ou encerramento.
 
 Fechamento semanal ou excepcional prevalece. Liberar uma exceção não abre dia fechado, não ignora intervalos, bloqueios semanais, outras exceções ou reservas confirmadas. Alterações aparecem após nova consulta da API pública; não foi implementado polling nem regra paralela no frontend público.
 
@@ -67,7 +69,7 @@ ETag resolve edições desatualizadas entre escritores participantes; a trava e 
 
 ## Interface, acessibilidade e segurança
 
-Agenda, Serviços e Horários compartilham sessão e navegação. A seção só monta depois da confirmação administrativa. Logout ou 401/403 de autorização desmonta os dados privados. 403 CSRF é distinguido pelo código `E_BAD_CSRF_TOKEN`, sem afirmar logout.
+Início, Agenda, Serviços, Clientes e Config. compartilham sessão e navegação. A seção só monta depois da confirmação administrativa. Logout ou 401/403 de autorização desmonta os dados privados. 403 CSRF é distinguido pelo código `E_BAD_CSRF_TOKEN`, sem afirmar logout.
 
 Toda escrita exige revisão e confirmação explícita. O diálogo nativo contém o foco, inicia na opção de voltar, fecha por Escape antes do envio e devolve foco ao controle de origem; quando ele não existe mais, usa o título da seção. Labels estão explicitamente associados aos controles. A lista de horas, formulários e navegação se adaptam ao mobile.
 
@@ -113,4 +115,4 @@ O primeiro recorte encontrou uma ambiguidade entre rótulos e opções dos selec
 
 Os hashes de ambientes, lockfiles, shim local e banco original são comparados com a inspeção inicial; o runner gera `test-results/preservation.json`. Banco de desenvolvimento preservado: SHA-256 `cea95f27de3c157bff456a5aab8152c26b88de8ead86008c4edf2bea74ffdbe6`. Capturas fictícias, traces e logs ficam ignorados pelo Git. Nenhuma branch antiga é removida.
 
-Limites: consulta visual por uma data, sem agenda mensal; horas cheias/blocos de 60 minutos; versões globais da semana podem gerar conflitos conservadores; escritores legados sem If-Match não têm proteção otimista; a configuração de produção deve preservar ETag/If-Match no proxy. Permanecem HTTPS/Secure, TRUST_PROXY, navegadores/dispositivos físicos e rate limiting distribuído como validações/evoluções separadas. Não foram implementados reagendamento, duração variável, profissionais ou notificações.
+Limites: consulta visual por uma data, sem agenda mensal; bloqueios em horas cheias, intervalos de 10 em 10 minutos, horários de atendimento de 30 em 30 minutos; versões globais da semana podem gerar conflitos conservadores; escritores legados sem If-Match não têm proteção otimista; a configuração de produção deve preservar ETag/If-Match no proxy. Permanecem HTTPS/Secure, TRUST_PROXY, navegadores/dispositivos físicos e rate limiting distribuído como validações/evoluções separadas. Não foram implementados reagendamento, duração variável, profissionais ou notificações.

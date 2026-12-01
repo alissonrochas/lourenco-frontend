@@ -10,6 +10,7 @@ import {
   stop,
   type FixtureInfo,
 } from './environment.mjs'
+import { pickDay } from './booking-day.ts'
 
 const env = integrationContext()
 const password = 'E2eOnly!Password123'
@@ -42,7 +43,7 @@ const test = base.extend<{ integration: FixtureInfo; mode: string }>({
     { auto: true },
   ],
 })
-async function atTitle(page: Page, name = 'Agende seu horário') {
+async function atTitle(page: Page, name = 'Escolha seu cuidado.') {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
 }
@@ -58,13 +59,11 @@ async function tabTo(page: Page, target: ReturnType<Page['locator']>) {
 }
 async function prepare(page: Page, date: string, time = '09:00') {
   await page.goto('/')
-  await page.getByRole('radio', { name: /Corte E2E/ }).check()
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-  await expect(page.getByLabel('Data do atendimento')).toBeEnabled()
-  await page.getByLabel('Data do atendimento').fill(date)
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await pickDay(page, date)
   await page.getByRole('radio', { name: time, exact: true }).check()
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
   await page.getByLabel('Nome completo').fill('Cliente sintético público')
   await page.getByLabel('Telefone', { exact: true }).fill('71999999999')
   await page.getByRole('button', { name: 'Revisar agendamento' }).click()
@@ -78,7 +77,7 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    const first = page.getByRole('radio', { name: /Corte E2E/ })
+    const first = page.getByRole('checkbox', { name: /Corte E2E/ })
     await expect(first).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }))
@@ -95,7 +94,7 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
     const title = page.getByRole('heading', { level: 1 })
     await expect(title).toBeFocused()
     // The existing flow focuses its title. Walk backwards through the shared header.
-    for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Tab')
+    for (let i = 0; i < 2; i++) await page.keyboard.press('Shift+Tab')
     const skip = page.getByRole('link', { name: 'Ir para o conteúdo principal' })
     await expect(skip).toBeFocused()
     await expect(skip).toBeInViewport()
@@ -112,38 +111,41 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
     if (width === 320) {
       await page.keyboard.press('Space')
       await expect(first).toBeChecked()
-      const continueButton = page.getByRole('button', { name: 'Continuar', exact: true })
+      const continueButton = page.getByRole('button', { name: 'Próximo', exact: true })
       await tabTo(page, continueButton)
       await page.keyboard.press('Enter')
-      const date = page.getByLabel('Data do atendimento')
-      await expect(date).toBeEnabled()
-      await tabTo(page, date)
-      await date.fill(integration.date)
-      await tabTo(page, continueButton)
+      const month = page.getByLabel('Mês do atendimento')
+      await expect(month).toBeEnabled()
+      await tabTo(page, month)
+      const chosen = page.getByRole('group', { name: 'Escolher dia' }).locator('[aria-pressed="true"]')
+      await tabTo(page, chosen)
+      // The fixture's day is a week after the first one.
+      for (let day = 0; day < 7; day++) await page.keyboard.press('ArrowRight')
       await page.keyboard.press('Enter')
+      await expect(chosen).toContainText(integration.date.slice(8))
       const slot = page.getByRole('radio', { name: '09:00', exact: true })
       await expect(slot).toBeVisible()
       await tabTo(page, slot)
       await page.keyboard.press('Space')
       await tabTo(page, continueButton)
       await page.keyboard.press('Enter')
-      const name = page.getByLabel('Nome completo')
-      await tabTo(page, name)
-      await name.fill('Cliente de teclado')
       const phone = page.getByLabel('Telefone', { exact: true })
       await tabTo(page, phone)
       await phone.fill('71999999999')
+      const name = page.getByLabel('Nome completo')
+      await tabTo(page, name)
+      await name.fill('Cliente de teclado')
       await tabTo(page, page.getByRole('button', { name: 'Revisar agendamento' }))
       await page.keyboard.press('Enter')
       await expect(page.getByRole('button', { name: 'Confirmar agendamento' })).toBeVisible()
-      await atTitle(page)
-      await expect(page.getByRole('list', { name: 'Etapas do agendamento' }).locator('[aria-current="step"]')).toContainText('Revisão')
+      await atTitle(page, 'Agende seu horário.')
+      await expect(page.getByRole('list', { name: 'Etapas do agendamento' }).locator('[aria-current="step"]')).toContainText('Agendamento')
     }
     await page.goto('/')
-    await expect(page.getByRole('radio', { name: /Corte E2E/ })).toBeVisible()
+    await expect(page.getByRole('checkbox', { name: /Corte E2E/ })).toBeVisible()
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     await noOverflow(page)
-    await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeVisible()
     await page.evaluate(() => { document.documentElement.style.fontSize = '' })
   }
   await page.goto('/admin')
@@ -157,7 +159,7 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
   await page.getByLabel('E-mail', { exact: true }).fill('admin@e2e.example.test')
   await page.getByLabel('Senha', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Entrar na gestão' }).click()
-  await expect(page.getByRole('heading', { name: 'Reservas', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Olá, / })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Seções administrativas' })).toBeVisible()
   await page.goto('/pagina-desconhecida')
   await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible()
@@ -171,7 +173,7 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
   await testInfo.attach('public-entry-positions', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
 })
 
-test('public shell keeps loading, empty, long text, HTTP errors, real confirmation and uncertain result readable', async ({ page, integration }) => {
+test('public shell keeps loading, empty, long text, HTTP errors, real confirmation and unanswered confirmation readable', async ({ page, integration }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   let release!: () => void
   const gate = new Promise<void>(resolve => { release = resolve })
@@ -180,14 +182,14 @@ test('public shell keeps loading, empty, long text, HTTP errors, real confirmati
   await expect(page.getByText('Carregando serviços…', { exact: true })).toBeVisible()
   await atTitle(page)
   release()
-  await expect(page.getByRole('radio', { name: /Corte E2E/ })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /Corte E2E/ })).toBeVisible()
   await page.unroute('**/api/services')
   for (const status of [503, 429]) {
     await page.route('**/api/services', route => route.fulfill({ status, contentType: 'application/json', headers: status === 429 ? { 'Retry-After': '30' } : {}, body: JSON.stringify({ message: 'Indisponibilidade sintética.' }) }))
     await page.reload()
     await expect(page.getByRole('alert')).toBeVisible()
     await atTitle(page)
-    await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeDisabled()
     if (status === 429) await expect(page.getByRole('button', { name: /Aguarde.*atualizar serviços/ })).toBeDisabled()
     await page.unroute('**/api/services')
   }
@@ -214,7 +216,7 @@ test('public shell keeps loading, empty, long text, HTTP errors, real confirmati
   await page.setViewportSize({ width: 390, height: 900 })
   await prepare(page, integration.date)
   await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
-  await atTitle(page, 'Agendamento confirmado')
+  await atTitle(page, 'Seu agendamento foi realizado com sucesso!')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   expect(rows("SELECT COUNT(*) AS count FROM bookings WHERE status='confirmed'")[0].count).toBe(1)
   await prepare(page, integration.date, '11:00')
@@ -224,10 +226,9 @@ test('public shell keeps loading, empty, long text, HTTP errors, real confirmati
     await route.abort('failed')
   })
   await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
-  await atTitle(page, 'Confirmação não recebida')
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-  await expect(page.getByRole('alert')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Confirmar agendamento' })).toHaveCount(0)
+  await expect(page.getByRole('alert')).toContainText('Não envie novamente')
+  await expect(page.getByRole('heading', { level: 1, name: 'Agende seu horário.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Confirmar agendamento' })).toBeDisabled()
   expect(rows("SELECT COUNT(*) AS count FROM bookings WHERE status='confirmed'")[0].count).toBe(2)
   await noOverflow(page)
 })

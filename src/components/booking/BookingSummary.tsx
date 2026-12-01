@@ -2,24 +2,29 @@ import { formatDate, formatPrice, formatTime } from '@/lib/booking'
 
 type Props = {
   serviceName: string
+  /** How many services the name above lists. */
+  serviceCount: number
   priceCents: number
   localDate: string
   startsAtMinute: number
+  durationMinutes: number
   name?: string
   phone?: string
 }
 export function BookingSummary({
   serviceName,
+  serviceCount,
   priceCents,
   localDate,
   startsAtMinute,
+  durationMinutes,
   name,
   phone,
 }: Props) {
   return (
     <dl className="booking-summary">
       <div>
-        <dt>Serviço</dt>
+        <dt>{serviceCount > 1 ? 'Serviços' : 'Serviço'}</dt>
         <dd>{serviceName}</dd>
       </div>
       <div>
@@ -35,8 +40,8 @@ export function BookingSummary({
         <dd>{formatTime(startsAtMinute)}</dd>
       </div>
       <div>
-        <dt>Duração do bloco</dt>
-        <dd>60 minutos</dd>
+        <dt>Tempo reservado</dt>
+        <dd>{durationMinutes} minutos</dd>
       </div>
       {name && (
         <div>

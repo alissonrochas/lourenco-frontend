@@ -23,8 +23,9 @@ export function booking(
     startsAtLocal: `${localDate}T${formatTime(minute)}:00.000-03:00`,
     endsAtLocal: `${localDate}T${formatTime(minute + 60)}:00.000-03:00`,
     timezone: 'America/Sao_Paulo',
-    slotDurationMinutes: 60,
+    durationMinutes: 60,
     status,
+    completedAtUtc: null,
     cancellation:
       status === 'cancelled'
         ? {

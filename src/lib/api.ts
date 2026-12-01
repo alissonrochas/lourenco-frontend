@@ -1,7 +1,7 @@
-import { validWeekly, validExceptions, type DayPatch, type ExceptionInput } from './adminSchedule'
+import { validWeekly, validExceptions, type DayPatch, type ExceptionInput, type WeeklySchedule } from './adminSchedule'
 import { isAdminService, type ServiceInput } from './adminService'
-import { isAdminBooking, type BookingFilters, type AdminBookingList } from './adminBooking'
-import { readBookingPolicy, dateWithinPolicy, type BookingPolicy, BOOKING_TIMEZONE, isLocalDate, type PublicService, type Availability, type BookingInput, type BookingConfirmation } from './booking'
+import { bookingState, isAdminBooking, type AdminBooking, type BookingFilters, type BookingState, type AdminBookingList } from './adminBooking'
+import { readBookingPolicy, dateWithinPolicy, type BookingPolicy, BOOKING_TIMEZONE, isBookingDuration, isLocalDate, isStartMinute, type PublicService, type Availability, type BookingInput, type BookingConfirmation } from './booking'
 
 const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
 
@@ -17,6 +17,18 @@ export type AdminUser = {
   fullName: string | null
   email: string
   role: 'admin'
+  setupCompleted?: boolean
+}
+
+export type AdminCustomer = { id: number; name: string; phone: string }
+function isAdminCustomer(value: unknown): value is AdminCustomer {
+  if (!value || typeof value !== 'object') return false
+  const customer = value as AdminCustomer
+  return (
+    Number.isSafeInteger(customer.id) &&
+    typeof customer.name === 'string' &&
+    typeof customer.phone === 'string'
+  )
 }
 
 export class ApiError extends Error {
@@ -49,7 +61,7 @@ function publicBookingError(response: Response, payload: ApiPayload, date: strin
   if (payload.code === 'BOOKING_DATE_OUT_OF_RANGE' && response.status === 422) {
     const policy = readBookingPolicy(payload.policy)
     if (validMessage && policy && !dateWithinPolicy(date, policy)) return new BookingDateOutOfRangeError(policy)
-    return new ApiError('Não foi possível validar os limites de datas. Atualize os limites antes de continuar.', 422, 'INVALID_BOOKING_POLICY')
+    return new ApiError('Não foi possível validar os limites de datas. Atualize os horários antes de continuar.', 422, 'INVALID_BOOKING_POLICY')
   }
   if (payload.code === 'PUBLIC_BOOKING_NOT_ACCEPTED' && response.status === 422) {
     if (validMessage) return new PublicBookingNotAcceptedError()
@@ -172,6 +184,15 @@ export async function submitCustomer(name: string, phone: string) {
   return payload.message || 'Solicitação recebida.'
 }
 
+/** The name registered with this whole phone number, or null. */
+export async function findCustomerName(phone: string, signal?: AbortSignal) {
+  const payload = await requestJson<{ data?: { name?: unknown } }>(
+    '/api/customers/lookup', 'Não foi possível buscar o nome.', { ...jsonBody({ phone }), signal },
+  )
+  const name = payload.data?.name
+  return typeof name === 'string' && name.trim() ? name.trim() : null
+}
+
 function adminUser(payload: { user?: AdminUser }) {
   if (!payload.user || payload.user.role !== 'admin') {
     throw new Error('Não foi possível confirmar a sessão administrativa.')
@@ -195,6 +216,13 @@ export async function loginAdmin(email: string, password: string) {
 
 export async function logoutAdmin() {
   await requestJson('/api/admin/logout', 'Não foi possível sair da gestão.', { method: 'POST' })
+}
+
+export async function completeAdminSetup(signal?: AbortSignal) {
+  const payload = await requestJson<{ user?: AdminUser }>(
+    '/api/admin/setup/complete', 'Não foi possível concluir a configuração.', { method: 'POST', signal },
+  )
+  return adminUser(payload)
 }
 
 export async function getPublicServices(signal?: AbortSignal) {
@@ -222,9 +250,12 @@ export async function getPublicServices(signal?: AbortSignal) {
 }
 export async function getPublicAvailability(
   date: string,
+  /** Only times where all of these fit are returned. One 30-minute slot when empty. */
+  serviceIds: number[] = [],
   signal?: AbortSignal,
 ) {
-  const response = await apiFetch(`/api/availability?date=${encodeURIComponent(date)}`, { signal, cache: 'no-store' })
+  const services = serviceIds.length ? `&serviceIds=${serviceIds.join(',')}` : ''
+  const response = await apiFetch(`/api/availability?date=${encodeURIComponent(date)}${services}`, { signal, cache: 'no-store' })
   const payload = await readPayload(response)
   if (!response.ok) throw publicBookingError(response, payload, date, 'Não foi possível consultar os horários.')
   const data = (payload as { data?: Availability }).data
@@ -234,18 +265,16 @@ export async function getPublicAvailability(
     data.localDate !== date ||
     !policy || !dateWithinPolicy(date, policy) ||
     data.timezone !== BOOKING_TIMEZONE ||
-    data.slotDurationMinutes !== 60 ||
+    data.slotDurationMinutes !== 30 ||
+    !isBookingDuration(data.durationMinutes) ||
     !Array.isArray(data.slots) ||
-    data.slots.length > 24 ||
+    data.slots.length > 48 ||
     !data.slots.every(
       (slot) =>
         slot &&
         typeof slot === 'object' &&
-        Number.isInteger(slot.startsAtMinute) &&
-        slot.startsAtMinute >= 0 &&
-        slot.startsAtMinute <= 1380 &&
-        slot.startsAtMinute % 60 === 0 &&
-        slot.endsAtMinute === slot.startsAtMinute + 60 &&
+        isStartMinute(slot.startsAtMinute) &&
+        slot.endsAtMinute === slot.startsAtMinute + data.durationMinutes &&
         typeof slot.startsAtLocal === 'string' &&
         typeof slot.endsAtLocal === 'string' &&
         typeof slot.startsAtUtc === 'string' &&
@@ -260,7 +289,7 @@ export async function getPublicAvailability(
       'Resposta de horários inválida. Atualize a disponibilidade.',
     )
   return { localDate: data.localDate, weekday: data.weekday, timezone: data.timezone,
-    slotDurationMinutes: data.slotDurationMinutes, policy: policy!, slots: data.slots.map(slot => ({
+    slotDurationMinutes: data.slotDurationMinutes, durationMinutes: data.durationMinutes, policy: policy!, slots: data.slots.map(slot => ({
       startsAtMinute: slot.startsAtMinute, endsAtMinute: slot.endsAtMinute, startsAtLocal: slot.startsAtLocal,
       endsAtLocal: slot.endsAtLocal, startsAtUtc: slot.startsAtUtc, endsAtUtc: slot.endsAtUtc,
       startOffsetMinutes: slot.startOffsetMinutes, endOffsetMinutes: slot.endOffsetMinutes,
@@ -286,7 +315,7 @@ export async function createPublicBooking(
       '/api/bookings',
       {
         ...jsonBody({
-          serviceId: input.serviceId,
+          serviceIds: input.serviceIds,
           localDate: input.localDate,
           startsAtMinute: input.startsAtMinute,
           name: input.name,
@@ -311,12 +340,9 @@ export async function createPublicBooking(
       data.id < 1 ||
       data.status !== 'confirmed' ||
       data.timezone !== BOOKING_TIMEZONE ||
-      data.slotDurationMinutes !== 60 ||
+      !isBookingDuration(data.durationMinutes) ||
       !isLocalDate(data.localDate) ||
-      !Number.isInteger(data.startsAtMinute) ||
-      data.startsAtMinute < 0 ||
-      data.startsAtMinute > 1380 ||
-      data.startsAtMinute % 60 !== 0 ||
+      !isStartMinute(data.startsAtMinute) ||
       typeof data.serviceName !== 'string' ||
       data.serviceName.trim().length < 2 ||
       !Number.isSafeInteger(data.priceCents) ||
@@ -325,7 +351,8 @@ export async function createPublicBooking(
       !data.startsAtLocal.startsWith(`${data.localDate}T`) ||
       typeof data.endsAtLocal !== 'string' ||
       !Number.isFinite(Date.parse(data.startsAtLocal)) ||
-      Date.parse(data.endsAtLocal) - Date.parse(data.startsAtLocal) !== 3600000
+      Date.parse(data.endsAtLocal) - Date.parse(data.startsAtLocal) !==
+        data.durationMinutes * 60000
     )
       throw new BookingOutcomeUnknownError()
     return data
@@ -375,17 +402,41 @@ export async function getAdminBookings(
     throw new Error('Resposta de reservas inválida. Atualize a consulta.')
   return payload
 }
-export class CancellationOutcomeUnknownError extends Error {
-  constructor() {
-    super(
-      'Não foi possível confirmar o resultado do cancelamento. Atualize a lista antes de tentar novamente.',
-    )
-    this.name = 'CancellationOutcomeUnknownError'
+/** Reads every page of a period as one list. */
+export async function getAllAdminBookings(
+  filters: BookingFilters,
+  signal?: AbortSignal,
+): Promise<AdminBookingList> {
+  const bookings = new Map<number, AdminBooking>()
+  for (let page = 1, lastPage = 1; page <= lastPage; page++) {
+    const result = await getAdminBookings({ ...filters, page }, signal)
+    for (const booking of result.data) bookings.set(booking.id, booking)
+    lastPage = result.meta.lastPage
+  }
+  const data = [...bookings.values()]
+  return {
+    data,
+    meta: { page: 1, perPage: filters.perPage, total: data.length, lastPage: 1 },
   }
 }
-export async function cancelAdminBooking(
+export class BookingActionUnknownError extends Error {
+  constructor() {
+    super(
+      'Não foi possível confirmar o resultado da ação. Atualize a lista antes de tentar novamente.',
+    )
+    this.name = 'BookingActionUnknownError'
+  }
+}
+export type BookingAction = 'cancel' | 'complete' | 'reopen'
+const resultingState: Record<BookingAction, BookingState> = {
+  cancel: 'cancelled',
+  complete: 'completed',
+  reopen: 'pending',
+}
+export async function changeAdminBooking(
   id: number,
-  reason: string,
+  action: BookingAction,
+  body: { reason?: string } = {},
   signal?: AbortSignal,
 ) {
   const timeout = new AbortController()
@@ -393,9 +444,9 @@ export async function cancelAdminBooking(
   let dispatched = false
   try {
     const response = await apiFetch(
-      `/api/admin/bookings/${id}/cancel`,
+      `/api/admin/bookings/${id}/${action}`,
       {
-        ...jsonBody({ reason: reason.trim() }),
+        ...jsonBody(body),
         signal: signal
           ? AbortSignal.any([signal, timeout.signal])
           : timeout.signal,
@@ -406,26 +457,120 @@ export async function cancelAdminBooking(
     )
     const payload = await readPayload(response)
     if (!response.ok)
-      throw apiError(response, payload, 'Não foi possível cancelar a reserva.')
+      throw apiError(response, payload, 'Não foi possível alterar a reserva.')
     const booking = (payload as { data?: unknown }).data
     if (
       response.status !== 200 ||
       !isAdminBooking(booking) ||
       booking.id !== id ||
-      booking.status !== 'cancelled'
+      bookingState(booking) !== resultingState[action]
     )
-      throw new CancellationOutcomeUnknownError()
+      throw new BookingActionUnknownError()
     return booking
   } catch (error) {
     if (error instanceof ApiError) throw error
     if (!dispatched)
       throw new Error(
-        'Não foi possível preparar o envio do cancelamento. Atualize a página e tente novamente.',
+        'Não foi possível preparar o envio. Atualize a página e tente novamente.',
       )
-    throw new CancellationOutcomeUnknownError()
+    throw new BookingActionUnknownError()
   } finally {
     clearTimeout(timer)
   }
+}
+
+export async function getAdminCustomers(signal?: AbortSignal) {
+  const response = await apiFetch('/api/customers', { signal, cache: 'no-store' })
+  if (!response.ok)
+    throw apiError(
+      response,
+      await readPayload(response),
+      'Não foi possível consultar os clientes.',
+    )
+  // This endpoint answers with a plain array.
+  const customers: unknown = await response.json().catch(() => null)
+  if (!Array.isArray(customers) || !customers.every(isAdminCustomer))
+    throw new Error('Resposta de clientes inválida. Atualize a lista.')
+  return customers.map(({ id, name, phone }) => ({ id, name, phone }))
+}
+
+/** The server may have saved it, so sending it again could repeat it. */
+export class AdminCreateUnknownError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'AdminCreateUnknownError'
+  }
+}
+async function createAdminRecord<T>(
+  path: string,
+  body: object,
+  messages: { failed: string; unknown: string },
+  isValid: (value: unknown) => value is T,
+  signal?: AbortSignal,
+) {
+  const timeout = new AbortController()
+  const timer = setTimeout(() => timeout.abort(), 20000)
+  let dispatched = false
+  try {
+    const response = await apiFetch(
+      path,
+      {
+        ...jsonBody(body),
+        signal: signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal,
+      },
+      () => {
+        dispatched = true
+      },
+    )
+    const payload = await readPayload(response)
+    if (response.status >= 500) throw new AdminCreateUnknownError(messages.unknown)
+    if (!response.ok) throw apiError(response, payload, messages.failed)
+    const saved = (payload as { data?: unknown }).data
+    if (response.status !== 201 || !isValid(saved))
+      throw new AdminCreateUnknownError(messages.unknown)
+    return saved
+  } catch (failure) {
+    if (failure instanceof ApiError) throw failure
+    if (dispatched) throw new AdminCreateUnknownError(messages.unknown)
+    throw new Error('Não foi possível preparar o envio. Nada foi salvo. Tente novamente.')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+export function createAdminCustomer(
+  { name, phone }: { name: string; phone: string },
+  signal?: AbortSignal,
+) {
+  return createAdminRecord(
+    '/api/admin/customers',
+    { name, phone },
+    {
+      failed: 'Não foi possível cadastrar o cliente.',
+      unknown:
+        'Resultado não confirmado. O cliente pode ter sido cadastrado. Volte e confira a lista antes de tentar de novo.',
+    },
+    isAdminCustomer,
+    signal,
+  )
+}
+export function createAdminBooking(
+  input: { customerId: number; serviceIds: number[]; localDate: string; startsAtMinute: number },
+  signal?: AbortSignal,
+) {
+  return createAdminRecord(
+    '/api/admin/bookings',
+    input,
+    {
+      failed: 'Não foi possível criar o agendamento.',
+      unknown:
+        'Resultado não confirmado. O agendamento pode ter sido criado. Confira a Agenda antes de tentar de novo.',
+    },
+    (value): value is AdminBooking =>
+      isAdminBooking(value) &&
+      value.localDate === input.localDate &&
+      value.startsAtMinute === input.startsAtMinute,
+    signal,
+  )
 }
 
 export async function getAdminServices(signal?: AbortSignal) {
@@ -443,9 +588,9 @@ export async function getAdminServices(signal?: AbortSignal) {
   return payload.data
 }
 export class ServiceOutcomeUnknownError extends Error {
-  constructor() {
+  constructor(action = 'salvo') {
     super(
-      'Resultado não confirmado. O serviço pode ter sido salvo. Atualize a lista e confira os dados antes de uma nova operação; não há reenvio automático.',
+      `Resultado não confirmado. O serviço pode ter sido ${action}. Atualize a lista e confira os dados antes de uma nova operação; não há reenvio automático.`,
     )
     this.name = 'ServiceOutcomeUnknownError'
   }
@@ -457,7 +602,14 @@ export async function saveAdminService(
 ) {
   const body: Partial<ServiceInput> = {}
   // Never serialize the model, ID, timestamps or arbitrary caller fields.
-  for (const key of ['name', 'description', 'priceCents', 'durationMinutes', 'isActive'] as const) {
+  for (const key of [
+    'name',
+    'icon',
+    'description',
+    'priceCents',
+    'durationMinutes',
+    'isActive',
+  ] as const) {
     if (Object.hasOwn(input, key)) Object.assign(body, { [key]: input[key] })
   }
   const timeout = new AbortController(),
@@ -495,7 +647,36 @@ export async function saveAdminService(
     clearTimeout(timer)
   }
 }
-
+/** The server refuses with 409 when the service has bookings. */
+export async function deleteAdminService(id: number, signal?: AbortSignal) {
+  const timeout = new AbortController(),
+    timer = setTimeout(() => timeout.abort(), 20000)
+  let dispatched = false
+  try {
+    const response = await apiFetch(
+      `/api/admin/services/${id}`,
+      {
+        method: 'DELETE',
+        signal: signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal,
+        headers: { Accept: 'application/json' },
+      },
+      () => {
+        dispatched = true
+      },
+    )
+    if (!response.ok)
+      throw apiError(response, await readPayload(response), 'Não foi possível excluir o serviço.')
+    if (response.status !== 204) throw new ServiceOutcomeUnknownError('excluído')
+  } catch (failure) {
+    if (failure instanceof ApiError) throw failure
+    if (dispatched) throw new ServiceOutcomeUnknownError('excluído')
+    throw new Error(
+      'Não foi possível preparar o envio. Nada foi excluído. Atualize a página e tente novamente.',
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 export class ScheduleOutcomeUnknownError extends Error {
   constructor() {
@@ -532,7 +713,7 @@ export const getDateExceptions = (date: string, signal?: AbortSignal) =>
   )
 export async function saveSchedule(
   kind: 'weekly' | 'date',
-  input: DayPatch | ExceptionInput,
+  input: DayPatch | DayPatch[] | ExceptionInput,
   tag: string,
   signal?: AbortSignal,
 ) {
@@ -544,7 +725,7 @@ export async function saveSchedule(
     const response = await apiFetch(
       kind === 'weekly' ? '/api/admin/booking-settings' : '/api/admin/calendar-exceptions',
       {
-        ...jsonBody(kind === 'weekly' ? { days: [input] } : input),
+        ...jsonBody(kind === 'weekly' ? { days: Array.isArray(input) ? input : [input] } : input),
         method: kind === 'weekly' ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json', 'If-Match': tag },
         signal: signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal,
@@ -555,15 +736,17 @@ export async function saveSchedule(
     )
     const payload = await readPayload(response)
     if (!response.ok) throw apiError(response, payload, 'Não foi possível salvar o calendário.')
-    const data = (payload as { data?: unknown }).data
+    const data = (payload as { data?: unknown }).data,
+      nextTag = response.headers.get('ETag')
     if (
       response.status !== 200 ||
-      !validTag(response.headers.get('ETag')) ||
+      !validTag(nextTag) ||
       (kind === 'weekly'
         ? !validWeekly(data)
         : !validExceptions(data, (input as ExceptionInput).localDate))
     )
       throw new ScheduleOutcomeUnknownError()
+    return { data, tag: nextTag }
   } catch (failure) {
     if (failure instanceof ApiError) throw failure
     if (dispatched) throw new ScheduleOutcomeUnknownError()
@@ -571,4 +754,10 @@ export async function saveSchedule(
   } finally {
     clearTimeout(timer)
   }
+}
+
+/** Saves several weekdays atomically and returns the revision for the next write. */
+export async function saveWeeklyDays(days: DayPatch[], tag: string, signal?: AbortSignal) {
+  // saveSchedule already validated the weekly response.
+  return (await saveSchedule('weekly', days, tag, signal)) as { data: WeeklySchedule; tag: string }
 }

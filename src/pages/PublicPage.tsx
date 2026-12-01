@@ -1,12 +1,30 @@
 import { useEffect, useRef, type FormEvent } from 'react'
+import { ArrowRight, Clock } from 'lucide-react'
+import { DayStrip } from '@/components/DayStrip'
 import { FormField } from '@/components/FormField'
+import { MonthPicker } from '@/components/MonthPicker'
 import { Feedback } from '@/components/Feedback'
+import { BookingConfirmed } from '@/components/booking/BookingConfirmed'
 import { BookingSummary } from '@/components/booking/BookingSummary'
+import { ServiceIcon } from '@/components/ServiceIcon'
 import { usePublicBooking } from '@/hooks/usePublicBooking'
 import { useRetryCountdown } from '@/hooks/useRetryCountdown'
-import { formatDate, formatPrice, formatTime } from '@/lib/booking'
+import {
+  MAX_BOOKING_SERVICES,
+  formatPrice,
+  formatTime,
+} from '@/lib/booking'
+import { playClick } from '@/lib/clickSound'
+import { suggestIcon } from '@/lib/serviceIcon'
 
-const steps = ['Serviço', 'Data', 'Horário', 'Seus dados', 'Revisão']
+const stages = ['Serviços', 'Data e horário', 'Seus dados', 'Revisão']
+/** The steps shown to the customer, with the first and last stage of each one. */
+const steps = [
+  { label: 'Serviço', first: 0, last: 0 },
+  { label: 'Data', first: 1, last: 1 },
+  { label: 'Agendamento', first: 2, last: 3 },
+]
+
 export function PublicPage() {
   const flow = usePublicBooking()
   const servicesWait = useRetryCountdown(flow.servicesRetryAt)
@@ -15,83 +33,61 @@ export function PublicPage() {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     title.current?.focus()
-  }, [flow.step, flow.confirmation, flow.uncertain])
+  }, [flow.step, flow.confirmation])
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (flow.step === 4) void flow.confirm()
+    if (flow.step === 3) void flow.confirm()
     else flow.next()
   }
 
-  if (flow.confirmation) {
-    const result = flow.confirmation
+  if (flow.confirmation)
     return (
-      <div className="public-booking booking-result">
-        <p className="booking-eyebrow">Tudo certo por aqui</p>
-        <h1 id="public-booking-title" ref={title} tabIndex={-1}>
-          Agendamento confirmado
-        </h1>
-        <p role="status">
-          Sua reserva é a <strong>#{result.id}</strong>. Guarde esse número.
-        </p>
-        <BookingSummary
-          serviceName={result.serviceName}
-          priceCents={result.priceCents}
-          localDate={result.localDate}
-          startsAtMinute={result.startsAtMinute}
-        />
-        <p>
-          Das {result.startsAtLocal.slice(11, 16)} às{' '}
-          {result.endsAtLocal.slice(11, 16)} · horário de São Paulo.
-        </p>
-        <p className="booking-note">
-          Será um prazer receber você na Lourenço Barbearia.
-        </p>
-      </div>
+      <BookingConfirmed
+        booking={flow.confirmation}
+        title={title}
+        onRestart={flow.restart}
+      />
     )
-  }
-  if (flow.uncertain)
-    return (
-      <div className="public-booking booking-result">
-        <p className="booking-eyebrow">Precisamos verificar</p>
-        <h1 id="public-booking-title" ref={title} tabIndex={-1}>
-          Confirmação não recebida
-        </h1>
-        <Feedback message={flow.error} error />
-        <p>
-          Fale com a barbearia pelo canal que você já utiliza. Informe a data e
-          o horário escolhidos antes de tentar uma nova reserva.
-        </p>
-      </div>
-    )
+
+  // Reading the catalogue again only helps when it is empty, failed or was refused.
+  const needsServices =
+    !flow.servicesLoading &&
+    (flow.services.length === 0 || !!flow.servicesError || !!flow.error || servicesWait > 0)
+
+  const full = flow.chosen.length >= MAX_BOOKING_SERVICES
 
   return (
     <div className="public-booking">
       <header className="booking-heading">
-        <p className="booking-eyebrow">Seu tempo, bem cuidado</p>
         <h1 id="public-booking-title" ref={title} tabIndex={-1}>
-          Agende seu horário
+          {flow.step === 0 ? 'Escolha seu cuidado.' : 'Agende seu horário.'}
         </h1>
-        <p id="public-booking-description">Escolha seu cuidado. Nós preparamos o resto.</p>
+        <p id="public-booking-description">Nós preparamos o resto.</p>
       </header>
       <ol className="booking-progress" aria-label="Etapas do agendamento">
-        {steps.map((label, index) => (
-          <li
-            key={label}
-            aria-current={flow.step === index ? 'step' : undefined}
-          >
-            <button
-              type="button"
-              disabled={index >= flow.step || flow.pending}
-              onClick={() => flow.back(index)}
-              aria-label={`${label}${index < flow.step ? ', etapa concluída, voltar' : ''}`}
+        {steps.map(({ label, first, last }, index) => {
+          const done = flow.step > last
+          return (
+            <li
+              key={label}
+              data-done={done || undefined}
+              aria-current={!done && flow.step >= first ? 'step' : undefined}
             >
-              <span aria-hidden="true">
-                {index < flow.step ? '✓' : index + 1}
-              </span>
-              <span>{label}</span>
-            </button>
-          </li>
-        ))}
+              <button
+                type="button"
+                disabled={!done || flow.pending || flow.uncertain}
+                onClick={() => {
+                  playClick()
+                  flow.back(first)
+                }}
+                aria-label={`${label}${done ? ', etapa concluída, voltar' : ''}`}
+              >
+                <span aria-hidden="true">{done ? '✓' : index + 1}</span>
+                <span>{label}</span>
+              </button>
+            </li>
+          )
+        })}
       </ol>
       <form
         aria-label="Agendamento público"
@@ -100,9 +96,7 @@ export function PublicPage() {
         aria-busy={flow.pending}
       >
         <fieldset disabled={flow.pending} className="booking-stage">
-          <legend>
-            {flow.step + 1}. {steps[flow.step]}
-          </legend>
+          <legend className={flow.step <= 1 ? 'sr-only' : undefined}>{stages[flow.step]}</legend>
           {flow.step === 0 && (
             <>
               {flow.servicesLoading && (
@@ -119,32 +113,46 @@ export function PublicPage() {
                 )}
               <div
                 className="service-options"
-                role="radiogroup"
-                aria-label="Serviço desejado"
+                role="group"
+                aria-label="Serviços desejados"
+                aria-describedby={
+                  flow.services.length > 1 ? 'booking-services-hint' : undefined
+                }
               >
                 {flow.services.map((service) => (
                   <label className="service-option" key={service.id}>
                     <input
-                      type="radio"
-                      name="service"
-                      checked={flow.service?.id === service.id}
-                      onChange={() => flow.chooseService(service)}
+                      type="checkbox"
+                      checked={flow.chosen.includes(service)}
+                      disabled={full && !flow.chosen.includes(service)}
+                      onClick={playClick}
+                      onChange={() => flow.toggleService(service)}
                     />
+                    <ServiceIcon icon={service.icon ?? suggestIcon(service.name)} />
                     <span className="service-copy">
-                      <span className="service-heading">
-                        <strong>{service.name}</strong>
-                        <strong className="service-price">
-                          {formatPrice(service.priceCents)}
-                        </strong>
-                      </span>
+                      <strong>{service.name}</strong>
                       {service.description && (
                         <span>{service.description}</span>
                       )}
+                      <span className="service-duration">
+                        <Clock aria-hidden="true" />
+                        {service.durationMinutes} min
+                      </span>
                     </span>
+                    <strong className="service-price">
+                      {formatPrice(service.priceCents)}
+                    </strong>
                   </label>
                 ))}
               </div>
-              {!flow.servicesLoading && (
+              {flow.services.length > 1 && (
+                <p id="booking-services-hint" className="booking-note">
+                  {full
+                    ? `Você já escolheu o máximo de ${MAX_BOOKING_SERVICES} serviços.`
+                    : 'Você pode escolher mais de um serviço.'}
+                </p>
+              )}
+              {needsServices && (
                 <button
                   className="booking-text-button"
                   type="button"
@@ -160,51 +168,33 @@ export function PublicPage() {
           )}
           {flow.step === 1 && (
             <>
-              <p>Em qual dia podemos receber você?</p>
-              <div className="booking-date-field">
-                <FormField
-                  id="booking-date"
-                  label="Data do atendimento"
-                  type="date"
-                  min={flow.policy?.minDate}
-                  max={flow.policy?.maxDate}
-                  disabled={!flow.policy || flow.policyLoading}
-                  value={flow.date}
-                  onChange={(event) => flow.chooseDate(event.target.value)}
-                  required
-                  aria-describedby="booking-date-context booking-timezone"
-                  hint={flow.policy ? `Agendamentos de ${formatDate(flow.policy.minDate)} a ${formatDate(flow.policy.maxDate)}.` : undefined}
-                />
-                <p id="booking-date-context" className="booking-date-context">
-                  {flow.date ? <>Data escolhida: <strong>{formatDate(flow.date)}</strong></> : 'Selecione uma data dentro do período disponível.'}
-                </p>
-              </div>
-              {flow.policyLoading && (
-                <p role="status">Consultando os limites de datas…</p>
+              {flow.policy && flow.date && (
+                <div className="booking-days">
+                  <MonthPicker
+                    date={flow.date}
+                    min={flow.policy.minDate}
+                    max={flow.policy.maxDate}
+                    disabled={slotsWait > 0}
+                    onChoose={flow.chooseDate}
+                  />
+                  <DayStrip
+                    date={flow.date}
+                    min={flow.policy.minDate}
+                    max={flow.policy.maxDate}
+                    disabled={slotsWait > 0}
+                    onChoose={(day) => {
+                      playClick()
+                      flow.chooseDate(day)
+                    }}
+                  />
+                </div>
               )}
               <Feedback message={flow.policyError} error />
-              <button
-                type="button"
-                className="booking-text-button"
-                disabled={flow.policyLoading || slotsWait > 0}
-                onClick={() => void flow.refreshPolicy()}
-              >
-                {slotsWait
-                  ? `Aguarde ${slotsWait}s para atualizar limites`
-                  : 'Atualizar limites de datas'}
-              </button>
-              <p id="booking-timezone" className="booking-note">
-                Datas e horários da barbearia em America/Sao_Paulo.
-              </p>
-            </>
-          )}
-          {flow.step === 2 && (
-            <>
-              <p>Horários em {formatDate(flow.date)} · São Paulo</p>
               {flow.slotsLoading && <p role="status">Consultando horários…</p>}
               {flow.availability?.slots.length === 0 && (
                 <p role="status" className="booking-empty">
-                  Não há horários disponíveis nesta data. Escolha outro dia.
+                  Não há horários em que o atendimento caiba nesta data. Escolha
+                  outro dia.
                 </p>
               )}
               <div
@@ -220,43 +210,37 @@ export function PublicPage() {
                       checked={
                         flow.slot?.startsAtMinute === slot.startsAtMinute
                       }
+                      onClick={playClick}
                       onChange={() => flow.setSlot(slot)}
                     />
                     <span>{formatTime(slot.startsAtMinute)}</span>
                   </label>
                 ))}
               </div>
-              <button
-                type="button"
-                className="booking-text-button"
-                disabled={flow.slotsLoading || slotsWait > 0}
-                onClick={() => void flow.loadSlots()}
-              >
-                {slotsWait
-                  ? `Aguarde ${slotsWait}s para atualizar horários`
-                  : 'Atualizar horários'}
-              </button>
+              {/* Only to recover from a failed reading or a time that was taken. */}
+              {!flow.slotsLoading && !flow.availability && (
+                <button
+                  type="button"
+                  className="booking-text-button"
+                  disabled={slotsWait > 0}
+                  onClick={() => void flow.loadSlots(undefined, true)}
+                >
+                  {slotsWait
+                    ? `Aguarde ${slotsWait}s para atualizar horários`
+                    : 'Atualizar horários'}
+                </button>
+              )}
               <p className="booking-note">
                 O horário é reservado somente após a confirmação.
               </p>
             </>
           )}
-          {flow.step === 3 && (
+          {flow.step === 2 && (
             <>
               <p>
                 Como podemos identificar seu atendimento? Você não precisa criar
                 uma conta.
               </p>
-              <FormField
-                id="booking-name"
-                label="Nome completo"
-                value={flow.name}
-                onChange={(event) => flow.setName(event.target.value)}
-                autoComplete="name"
-                minLength={2}
-                maxLength={120}
-                required
-              />
               <FormField
                 id="booking-phone"
                 label="Telefone"
@@ -268,26 +252,39 @@ export function PublicPage() {
                 maxLength={30}
                 required
               />
-              <p className="booking-note">
-                Seus dados são usados para identificar a reserva.
+              <FormField
+                id="booking-name"
+                label="Nome completo"
+                value={flow.name}
+                onChange={(event) => flow.setName(event.target.value)}
+                autoComplete="name"
+                minLength={2}
+                maxLength={120}
+                required
+              />
+              <p className="sr-only" role="status">
+                {flow.nameFound && 'Nome preenchido pelo telefone.'}
               </p>
             </>
           )}
-          {flow.step === 4 && flow.service && flow.slot && (
+          {flow.step === 3 && flow.slot && (
             <>
               <p>Confira os detalhes antes de reservar.</p>
               <BookingSummary
-                serviceName={flow.service.name}
-                priceCents={flow.service.priceCents}
+                serviceName={flow.chosen.map(({ name }) => name).join(' + ')}
+                serviceCount={flow.chosen.length}
+                priceCents={flow.chosen.reduce(
+                  (total, { priceCents }) => total + priceCents,
+                  0,
+                )}
                 localDate={flow.date}
                 startsAtMinute={flow.slot.startsAtMinute}
+                durationMinutes={
+                  flow.slot.endsAtMinute - flow.slot.startsAtMinute
+                }
                 name={flow.name.trim()}
                 phone={flow.phone.trim()}
               />
-              <p className="booking-note">
-                Horário de São Paulo. Aguarde a resposta após confirmar. Se a
-                conexão cair, fale com a barbearia antes de enviar novamente.
-              </p>
             </>
           )}
         </fieldset>
@@ -297,8 +294,11 @@ export function PublicPage() {
             <button
               type="button"
               className="booking-secondary"
-              disabled={flow.pending}
-              onClick={() => flow.back()}
+              disabled={flow.pending || flow.uncertain}
+              onClick={() => {
+                playClick()
+                flow.back()
+              }}
             >
               Voltar
             </button>
@@ -306,28 +306,27 @@ export function PublicPage() {
           <button
             className="booking-primary"
             type="submit"
+            onClick={playClick}
             disabled={
               flow.pending ||
+              flow.uncertain ||
               ((postWait > 0 || slotsWait > 0 || flow.policyRejected) &&
-                flow.step === 4) ||
-              (flow.step === 0 && (!flow.service || flow.servicesLoading)) ||
-              (flow.step === 2 && (!flow.slot || flow.slotsLoading)) ||
-              (flow.step === 1 &&
-                (slotsWait > 0 ||
-                  !flow.policy ||
-                  flow.policyLoading ||
-                  flow.slotsLoading))
+                flow.step === 3) ||
+              (flow.step === 0 &&
+                (flow.chosen.length === 0 || flow.servicesLoading)) ||
+              (flow.step === 1 && (!flow.slot || flow.slotsLoading))
             }
           >
             {flow.pending
               ? 'Confirmando…'
-              : flow.step === 4
+              : flow.step === 3
                 ? postWait || slotsWait
                   ? `Aguarde ${postWait || slotsWait}s para confirmar`
                   : 'Confirmar agendamento'
-                : flow.step === 3
+                : flow.step === 2
                   ? 'Revisar agendamento'
-                  : 'Continuar'}
+                  : 'Próximo'}
+            {flow.step < 2 && <ArrowRight aria-hidden="true" />}
           </button>
         </div>
       </form>

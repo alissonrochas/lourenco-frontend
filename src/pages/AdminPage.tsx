@@ -1,7 +1,7 @@
-import { ScheduleDashboard } from '@/components/admin/ScheduleDashboard'
-import { ServicesDashboard } from '@/components/admin/ServicesDashboard'
-import { BookingDashboard } from '@/components/admin/BookingDashboard'
-import { useState, type FormEvent } from 'react'
+import { AdminPanel } from '@/components/admin/AdminPanel'
+import { SetupWizard } from '@/components/admin/SetupWizard'
+import { useRef, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { FormField } from '@/components/FormField'
 import { Feedback } from '@/components/Feedback'
@@ -9,10 +9,9 @@ import { useAdminSession } from '@/hooks/useAdminSession'
 
 export function AdminPage() {
   const session = useAdminSession()
-  const [section, setSection] = useState<'agenda' | 'services' | 'schedule'>('agenda')
-  const [servicesBusy, setServicesBusy] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const title = useRef<HTMLHeadingElement>(null)
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,28 +35,23 @@ export function AdminPage() {
     )
   }
 
-  if (session.status === 'authenticated' && session.user) {
+  if (session.status === 'authenticated' && session.user?.setupCompleted === false) {
     return (
-      <div className="space-y-5">
-        <p className="text-sm font-medium uppercase tracking-[0.25em] text-slate-500">Acesso da gestão</p>
-        <h2 className="text-3xl font-semibold">Área administrativa</h2>
-        <p>Olá, {session.user.fullName || session.user.email}.</p>
-
-        <Feedback message={session.notice} />
-        <Feedback message={session.error} error />
-        <Button type="button" variant="secondary" className="w-full" onClick={session.logout} disabled={session.pending}>
-          {session.pending ? 'Saindo…' : 'Sair da gestão'}
-        </Button>
-        {!session.pending && <>
-          <nav className="admin-sections" aria-label="Seções administrativas">
-            <button type="button" aria-current={section === 'agenda' ? 'page' : undefined} disabled={servicesBusy} onClick={() => setSection('agenda')}>Agenda</button>
-            <button type="button" aria-current={section === 'services' ? 'page' : undefined} disabled={servicesBusy} onClick={() => setSection('services')}>Serviços</button>
-            <button type="button" aria-current={section === 'schedule' ? 'page' : undefined} disabled={servicesBusy} onClick={() => setSection('schedule')}>Horários</button>
-          </nav>
-          {section === 'agenda' ? <BookingDashboard onDenied={session.deny} /> : section === 'services' ? <ServicesDashboard onDenied={session.deny} onBusy={setServicesBusy} /> : <ScheduleDashboard onDenied={session.deny} onBusy={setServicesBusy} />}
-        </>}
+      <div className="admin-setup">
+        <SetupWizard
+          onDenied={session.deny}
+          onCompleted={(user) => {
+            // Commit the panel first so keyboard focus lands on its title.
+            flushSync(() => session.finishSetup(user))
+            title.current?.focus()
+          }}
+        />
       </div>
     )
+  }
+
+  if (session.status === 'authenticated' && session.user) {
+    return <AdminPanel session={session} user={session.user} titleRef={title} />
   }
 
   return (

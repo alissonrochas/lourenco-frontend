@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ApiError,
   ServiceOutcomeUnknownError,
+  deleteAdminService,
   getAdminServices,
   isSessionDenied,
   saveAdminService,
@@ -40,13 +41,13 @@ export function useAdminServices(
       setRetryAt(Date.now() + (failure.retryAfterSeconds ?? 60) * 1000)
     setError(errorMessage(failure))
   }
-  async function load() {
+  async function load(keepItems = false) {
     read.current?.abort()
     const controller = new AbortController(),
       current = ++generation.current
     read.current = controller
     setLoading(true)
-    setItems(null)
+    if (!keepItems) setItems(null)
     setError(null)
     try {
       const data = await getAdminServices(controller.signal)
@@ -75,9 +76,15 @@ export function useAdminServices(
   function refresh() {
     if (!writing.current && Date.now() >= retryAt) void load()
   }
-  async function save(
-    id: number | null,
-    input: Partial<ServiceInput>,
+  function dismiss() {
+    setError(null)
+    setNotice(null)
+  }
+  /** Sends one change and then reconciles the list with the server. */
+  async function change<T>(
+    send: (signal: AbortSignal) => Promise<T>,
+    apply: (result: T) => void,
+    needsReview: number[],
   ): Promise<'saved' | 'review' | 'failed'> {
     if (writing.current || loading || !items || needsRefresh || Date.now() < retryAt)
       return 'failed'
@@ -91,18 +98,19 @@ export function useAdminServices(
     const controller = new AbortController()
     write.current = controller
     try {
-      const service = await saveAdminService(id, input, controller.signal)
+      const result = await send(controller.signal)
       if (!alive.current) return 'failed'
-      setNotice(`Serviço “${service.name}” salvo. Histórico das reservas preservado.`)
+      // The server confirmed this change: show it while the full list is reconciled.
+      apply(result)
       setNeedsRefresh(true)
-      await load()
+      await load(true)
       return 'saved'
     } catch (failure) {
       if (!alive.current) return 'failed'
       failed(failure)
       if (
         failure instanceof ServiceOutcomeUnknownError ||
-        (failure instanceof ApiError && [404, 409].includes(failure.status)) ||
+        (failure instanceof ApiError && needsReview.includes(failure.status)) ||
         (failure instanceof ApiError && failure.status >= 500)
       ) {
         setItems(null)
@@ -118,5 +126,42 @@ export function useAdminServices(
       if (alive.current) setPending(false)
     }
   }
-  return { items, loading, pending, needsRefresh, error, notice, retryAt, refresh, save }
+  function save(id: number | null, input: Partial<ServiceInput>) {
+    return change(
+      (signal) => saveAdminService(id, input, signal),
+      (service) => {
+        setNotice(`Serviço “${service.name}” salvo. Histórico das reservas preservado.`)
+        setItems((current) =>
+          current?.some((item) => item.id === service.id)
+            ? current.map((item) => (item.id === service.id ? service : item))
+            : [...(current ?? []), service],
+        )
+      },
+      [404, 409],
+    )
+  }
+  /** A service with bookings is refused with 409, which explains what to do instead. */
+  function remove({ id, name }: AdminService) {
+    return change(
+      (signal) => deleteAdminService(id, signal),
+      () => {
+        setNotice(`Serviço “${name}” excluído.`)
+        setItems((current) => current?.filter((item) => item.id !== id) ?? null)
+      },
+      [404],
+    )
+  }
+  return {
+    items,
+    loading,
+    pending,
+    needsRefresh,
+    error,
+    notice,
+    retryAt,
+    refresh,
+    dismiss,
+    save,
+    remove,
+  }
 }

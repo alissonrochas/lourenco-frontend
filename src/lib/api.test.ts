@@ -228,7 +228,7 @@ describe('public booking contracts', () => {
       )
       await expect(
         createPublicBooking({
-          serviceId: 1,
+          serviceIds: [1],
           localDate: '2099-12-28',
           startsAtMinute: 540,
           name: 'Cliente',
@@ -247,7 +247,7 @@ describe('booking dispatch boundary', () => {
     const mock = vi.fn().mockRejectedValue(new TypeError('Offline'))
     vi.stubGlobal('fetch', mock)
     const input = {
-      serviceId: 1,
+      serviceIds: [1],
       localDate: '2099-12-28',
       startsAtMinute: 540,
       name: 'Cliente',
