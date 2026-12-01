@@ -61,27 +61,27 @@ it('keeps one public H1, a named main and five steps with their fieldset', async
   expect(requests.mock.calls.every(([url]) => url.endsWith('/api/services'))).toBe(true)
 })
 
-it.each(['/', '/admin', '/pagina-inexistente'])('skip target and shared navigation are preserved on %s', async (path) => {
+it.each(['/', '/admin', '/pagina-inexistente'])('keeps the skip target and only the brand link in the header on %s', async (path) => {
   api(); open(path)
   if (path === '/admin') await screen.findByRole('heading', { name: 'Login do administrador' })
   const skip = screen.getByRole('link', { name: 'Ir para o conteúdo principal' })
   expect(skip.getAttribute('href')).toBe('#main-content')
   expect(document.querySelector('a')).toBe(skip)
   expect(document.getElementById('main-content')?.tagName).toBe('MAIN')
-  const nav = screen.getByRole('navigation', { name: 'Navegação principal' })
-  expect(within(nav).getByRole('link', { name: 'Agendar' }).getAttribute('href')).toBe('/')
-  expect(within(nav).getByRole('link', { name: 'Gestão' }).getAttribute('href')).toBe('/admin')
+  const links = within(document.querySelector<HTMLElement>('.site-header')!).getAllByRole('link')
+  expect(links.map(link => [link.getAttribute('aria-label'), link.getAttribute('href')])).toEqual([['Lourenço Barbearia, início', '/']])
   if (path !== '/') expect(screen.queryByRole('complementary')).toBeNull()
 })
 
-it('navigates public/admin/fallback without adding a landing step or a client login', async () => {
-  api(); open('/desconhecida')
+it('navigates from fallback and admin to public without adding a landing step or a client login', async () => {
+  api(); const fallback = open('/desconhecida')
   fireEvent.click(screen.getByRole('link', { name: 'Voltar para a página pública' }))
   await screen.findByRole('radio', { name: /Corte clássico/ })
   oneTitle('Agende seu horário')
-  fireEvent.click(screen.getByRole('link', { name: 'Gestão' }))
+  fallback.unmount()
+  open('/admin')
   await screen.findByRole('heading', { name: 'Login do administrador' })
-  fireEvent.click(screen.getByRole('link', { name: 'Agendar' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Lourenço Barbearia, início' }))
   await screen.findByRole('radio', { name: /Corte clássico/ })
   oneTitle('Agende seu horário')
   expect(screen.queryByLabelText('Senha')).toBeNull()

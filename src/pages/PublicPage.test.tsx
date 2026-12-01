@@ -124,7 +124,7 @@ it.each(['empty', 'error'])(
     expect(
       screen.getByRole('button', { name: 'Atualizar serviços' }),
     ).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Gestão' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Lourenço Barbearia, início' })).toBeTruthy()
   },
 )
 

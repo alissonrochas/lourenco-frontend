@@ -15,17 +15,25 @@ import {
   day,
   deferred,
   json,
-  list,
+  list as fixtureList,
 } from '@/test/adminBookingFixtures'
-import { adjacentDate } from '@/lib/adminBooking'
+import { adjacentDate, type AdminBooking } from '@/lib/adminBooking'
+import { longDate, monthLabel } from '@/lib/dateLabels'
 
+const list = (data: AdminBooking[], page = 1, total = data.length) =>
+  fixtureList(data, page, 100, total)
 type Handler = (
   url: URL,
   init?: RequestInit,
 ) => Response | Promise<Response> | undefined
+/** Início opens first and reads two days; these tests are about Agenda. */
+const isHomeRead = (url: URL) =>
+  url.searchParams.get('perPage') === '100' &&
+  url.searchParams.get('from') === adjacentDate(day, -1)
 function mockApi(handler?: Handler) {
   const mock = vi.fn(async (input: string, init?: RequestInit) => {
     const url = new URL(input, window.location.origin)
+    if (isHomeRead(url)) return json(list([]))
     const custom = handler?.(url, init)
     if (custom) return custom
     if (url.pathname === '/api/admin/me') return json({ user: admin })
@@ -43,7 +51,7 @@ function mockApi(handler?: Handler) {
   vi.stubGlobal('fetch', mock)
   return mock
 }
-function open() {
+function start() {
   window.history.replaceState(null, '', '/admin')
   return render(
     <BrowserRouter>
@@ -51,12 +59,18 @@ function open() {
     </BrowserRouter>,
   )
 }
+async function open() {
+  start()
+  fireEvent.click(await screen.findByRole('button', { name: 'Agenda' }))
+}
+const chooseDay = (date: string) =>
+  fireEvent.click(screen.getByRole('button', { name: longDate(date) }))
+const menu = (id = 11) =>
+  screen.getByRole('button', { name: new RegExp(`^Ações da reserva #${id},`) })
 async function showDialog() {
-  const trigger = await screen.findByRole('button', {
-    name: 'Cancelar reserva #11',
-  })
-  trigger.focus()
-  fireEvent.click(trigger)
+  await screen.findByText('Cliente privado 11')
+  fireEvent.click(menu())
+  fireEvent.click(screen.getByRole('button', { name: 'Cancelar reserva' }))
   return screen.getByRole('dialog')
 }
 function reason(value = 'Solicitado pelo cliente') {
@@ -73,8 +87,10 @@ const cancelCalls = (mock: ReturnType<typeof mockApi>) =>
   mock.mock.calls.filter(([url]) => url.endsWith('/cancel'))
 const readCalls = (mock: ReturnType<typeof mockApi>) =>
   mock.mock.calls.filter(
-    ([url]) =>
-      new URL(url, window.location.origin).pathname === '/api/admin/bookings',
+    ([input]) => {
+      const url = new URL(input, window.location.origin)
+      return url.pathname === '/api/admin/bookings' && !isHomeRead(url)
+    },
   )
 beforeEach(() => {
   document.cookie = 'XSRF-TOKEN=test%3Dtoken; path=/'
@@ -87,17 +103,18 @@ it('waits for session confirmation before requesting or rendering private record
   const mock = mockApi((url) =>
     url.pathname === '/api/admin/me' ? pending.promise : undefined,
   )
-  open()
-  expect(readCalls(mock)).toHaveLength(0)
+  start()
+  expect(mock.mock.calls.every(([url]) => url.endsWith('/api/admin/me'))).toBe(true)
   expect(screen.queryByText('Cliente privado 11')).toBeNull()
   await act(async () => pending.resolve(json({ user: admin })))
+  fireEvent.click(screen.getByRole('button', { name: 'Agenda' }))
   await screen.findByText('Cliente privado 11')
   const url = new URL(readCalls(mock)[0][0], window.location.origin)
   expect(Object.fromEntries(url.searchParams)).toEqual({
     from: day,
     to: day,
     page: '1',
-    perPage: '50',
+    perPage: '100',
   })
 })
 
@@ -109,14 +126,14 @@ it.each([401, 403])(
         ? json({ message: 'Acesso negado.' }, status)
         : undefined,
     )
-    open()
+    start()
     await screen.findByRole('heading', { name: 'Login do administrador' })
-    expect(readCalls(mock)).toHaveLength(0)
+    expect(mock.mock.calls.every(([url]) => url.endsWith('/api/admin/me'))).toBe(true)
     expect(screen.queryByText('Cliente privado 11')).toBeNull()
   },
 )
 
-it('loads the agenda after login and displays an empty result without invented metrics', async () => {
+it('loads the agenda after login and displays an empty result', async () => {
   let authenticated = false
   mockApi((url) => {
     if (url.pathname === '/api/admin/me')
@@ -130,7 +147,7 @@ it('loads the agenda after login and displays an empty result without invented m
     }
     if (url.pathname === '/api/admin/bookings') return json(list([]))
   })
-  open()
+  start()
   await screen.findByRole('heading', { name: 'Login do administrador' })
   fireEvent.change(screen.getByLabelText('E-mail'), {
     target: { value: 'admin@example.test' },
@@ -139,9 +156,8 @@ it('loads the agenda after login and displays an empty result without invented m
     target: { value: 'Password123' },
   })
   fireEvent.submit(screen.getByRole('form', { name: 'Login do administrador' }))
-  await screen.findByText('Nenhuma reserva nesta página do período consultado.')
-  expect(screen.getByText(/0 reservas no período/)).toBeTruthy()
-  expect(screen.queryByText(/faturamento|comparecimento/i)).toBeNull()
+  fireEvent.click(await screen.findByRole('button', { name: 'Agenda' }))
+  await screen.findByText('Nenhuma reserva neste dia.')
 })
 
 it('preserves API ordering, historical price and cancelled audit alongside customer contact', async () => {
@@ -150,102 +166,89 @@ it('preserves API ordering, historical price and cancelled audit alongside custo
       ? json(list([booking(12, 'cancelled'), booking()]))
       : undefined,
   )
-  open()
+  await open()
   await screen.findByText('Cliente privado 11')
   const cards = within(
-    screen.getByRole('list', { name: 'Reservas do período' }),
+    screen.getByRole('list', { name: 'Reservas do dia' }),
   ).getAllByRole('listitem')
-  expect(cards[0].textContent).toContain('#12')
-  expect(cards[1].textContent).toContain('#11')
-  expect(screen.getByText('Cancelada')).toBeTruthy()
-  expect(screen.getByText('Confirmada')).toBeTruthy()
-  expect(screen.getAllByText('71999999999')).toHaveLength(2)
-  expect(screen.getAllByText('Corte histórico')).toHaveLength(2)
-  expect(screen.getAllByText(/45,00/)).toHaveLength(2)
-  fireEvent.click(screen.getByText('Detalhes do cancelamento da reserva #12'))
-  expect(screen.getByText('Primeiro motivo preservado')).toBeTruthy()
-  expect(
-    screen.queryByRole('button', { name: 'Cancelar reserva #12' }),
-  ).toBeNull()
+  expect(cards.map((card) => card.textContent)).toEqual([
+    expect.stringMatching(/Cliente privado 12.*Corte histórico.*Cancelada/),
+    expect.stringMatching(/Cliente privado 11.*Corte histórico.*Pendente/),
+  ])
+  fireEvent.click(menu(12))
+  const details = within(screen.getByRole('dialog', { name: 'Cliente privado 12' }))
+  for (const text of ['71999999999', 'Corte histórico', '#12', 'Primeiro motivo preservado'])
+    expect(details.getByText(text)).toBeTruthy()
+  expect(details.getByText(/45,00/)).toBeTruthy()
+  expect(details.queryByRole('button', { name: 'Cancelar reserva' })).toBeNull()
+  fireEvent.click(details.getByRole('button', { name: 'Fechar' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(menu(12))
 })
 
-it('validates local intervals, accepts 31 inclusive days and resets pagination on applied filters', async () => {
+it('chooses days in the strip or by date, and updates the same day, one request each', async () => {
   const mock = mockApi()
-  open()
+  await open()
   await screen.findByText('Cliente privado 11')
-  fireEvent.change(screen.getByLabelText('De'), {
-    target: { value: '2028-02-29' },
-  })
-  fireEvent.change(screen.getByLabelText('Até'), {
-    target: { value: '2028-03-31' },
-  })
-  fireEvent.click(screen.getByRole('button', { name: 'Consultar período' }))
-  expect(screen.getByRole('alert').textContent).toContain('31 dias')
+  const next = adjacentDate(day, 1)!
+  const chosen = () =>
+    within(screen.getByRole('group', { name: 'Escolher dia' }))
+      .getAllByRole('button', { pressed: true })
+      .map((button) => button.getAttribute('aria-label'))
+  const last = () => {
+    const { searchParams } = new URL(readCalls(mock).at(-1)![0], window.location.origin)
+    return [searchParams.get('from'), searchParams.get('to')]
+  }
+  expect(chosen()).toEqual([longDate(day)])
+  chooseDay(next)
+  expect(screen.queryByText('Cliente privado 11')).toBeNull()
+  await screen.findByText('Cliente privado 11')
+  expect(chosen()).toEqual([longDate(next)])
+  expect(screen.getByRole('heading', { name: longDate(next) })).toBeTruthy()
+  expect(last()).toEqual([next, next])
+  chooseDay(next)
+  await screen.findByText('Cliente privado 11')
+  expect(readCalls(mock)).toHaveLength(3)
+
+  const picker = screen.getByLabelText('Escolher data')
+  fireEvent.change(picker, { target: { value: '0202-02-28' } })
+  expect(readCalls(mock)).toHaveLength(3)
+  fireEvent.change(picker, { target: { value: '2028-02-29' } })
+  await screen.findByText('Cliente privado 11')
+  expect(chosen()).toEqual([longDate('2028-02-29')])
+  expect(screen.getByText(monthLabel('2028-02-29'))).toBeTruthy()
+  expect(last()).toEqual(['2028-02-29', '2028-02-29'])
+  expect(readCalls(mock)).toHaveLength(4)
+})
+
+it('moves between days with the arrow keys and only Tab stops at the chosen one', async () => {
+  const mock = mockApi()
+  await open()
+  await screen.findByText('Cliente privado 11')
+  const today = screen.getByRole('button', { name: longDate(day) })
+  const next = screen.getByRole('button', { name: longDate(adjacentDate(day, 1)!) })
+  expect([today.tabIndex, next.tabIndex]).toEqual([0, -1])
+  expect(today.getAttribute('aria-current')).toBe('date')
+  today.focus()
+  fireEvent.keyDown(today, { key: 'ArrowRight' })
+  expect(document.activeElement).toBe(next)
+  fireEvent.keyDown(next, { key: 'ArrowLeft' })
+  expect(document.activeElement).toBe(today)
   expect(readCalls(mock)).toHaveLength(1)
-  fireEvent.change(screen.getByLabelText('Até'), {
-    target: { value: '2028-03-30' },
-  })
-  fireEvent.change(screen.getByLabelText('Por página'), {
-    target: { value: '100' },
-  })
-  fireEvent.click(screen.getByRole('button', { name: 'Consultar período' }))
-  await waitFor(() => expect(readCalls(mock)).toHaveLength(2))
-  const query = new URL(readCalls(mock)[1][0], window.location.origin)
-    .searchParams
-  expect(Object.fromEntries(query)).toEqual({
-    from: '2028-02-29',
-    to: '2028-03-30',
-    page: '1',
-    perPage: '100',
-  })
 })
 
-it('navigates between days and returns to today without UTC date shifting', async () => {
-  const mock = mockApi()
-  open()
-  await screen.findByText('Cliente privado 11')
-  fireEvent.click(screen.getByRole('button', { name: 'Dia seguinte' }))
-  await waitFor(() => expect(readCalls(mock)).toHaveLength(2))
+it('shows every booking of the day and counts cancelled ones on their own', async () => {
+  const mock = mockApi((url) => {
+    if (url.pathname !== '/api/admin/bookings') return
+    const page = Number(url.searchParams.get('page'))
+    return json(list(page === 1 ? [booking(1), booking(2)] : [booking(3, 'cancelled')], page, 101))
+  })
+  await open()
+  await screen.findByText('2 reservas · 1 cancelada')
   expect(
-    new URL(readCalls(mock)[1][0], window.location.origin).searchParams.get(
-      'from',
-    ),
-  ).toBe(adjacentDate(day, 1))
-  fireEvent.click(screen.getByRole('button', { name: 'Dia anterior' }))
-  await waitFor(() => expect(readCalls(mock)).toHaveLength(3))
-  fireEvent.click(screen.getByRole('button', { name: 'Hoje' }))
-  await waitFor(() => expect(readCalls(mock)).toHaveLength(4))
-  expect(
-    new URL(readCalls(mock)[3][0], window.location.origin).searchParams.get(
-      'to',
-    ),
-  ).toBe(day)
-})
-
-it('uses server pagination metadata and honours page boundaries', async () => {
-  const mock = mockApi((url) =>
-    url.pathname === '/api/admin/bookings'
-      ? json(list([booking()], Number(url.searchParams.get('page')), 50, 51))
-      : undefined,
-  )
-  open()
-  await screen.findByText('Página 1 de 2')
-  fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
-  await screen.findByText('Página 2 de 2')
-  expect(
-    (
-      screen.getByRole('button', {
-        name: 'Próxima página',
-      }) as HTMLButtonElement
-    ).disabled,
-  ).toBe(true)
-  expect(
-    new URL(readCalls(mock)[1][0], window.location.origin).searchParams.get(
-      'page',
-    ),
-  ).toBe('2')
-  fireEvent.click(screen.getByRole('button', { name: 'Página anterior' }))
-  await screen.findByText('Página 1 de 2')
+    within(screen.getByRole('list', { name: 'Reservas do dia' })).getAllByRole('listitem'),
+  ).toHaveLength(3)
+  expect(readCalls(mock)).toHaveLength(2)
 })
 
 it('ignores stale filter responses even when transport ignores AbortSignal', async () => {
@@ -256,24 +259,19 @@ it('ignores stale filter responses even when transport ignores AbortSignal', asy
       ? stale.promise
       : undefined,
   )
-  open()
-  await screen.findByRole('heading', { name: 'Reservas' })
-  fireEvent.click(screen.getByRole('button', { name: 'Dia seguinte' }))
+  await open()
+  await screen.findByRole('heading', { name: longDate(day) })
+  chooseDay(adjacentDate(day, 1)!)
   await screen.findByText('Cliente privado 11')
   await act(async () => stale.resolve(json(list([booking(99)]))))
   expect(screen.queryByText('Cliente privado 99')).toBeNull()
   expect(readCalls(mock)).toHaveLength(2)
 })
 
-it('requires explicit reason, prevents duplicate sends, and refreshes server history after 200', async () => {
+it('requires explicit reason, prevents duplicate sends, and shows the server record after 200', async () => {
   const pending = deferred<Response>()
-  let cancelled = false
-  const mock = mockApi((url) => {
-    if (url.pathname === '/api/admin/bookings')
-      return json(list([booking(11, cancelled ? 'cancelled' : 'confirmed')]))
-    if (url.pathname.endsWith('/cancel')) return pending.promise
-  })
-  open()
+  const mock = mockApi((url) => (url.pathname.endsWith('/cancel') ? pending.promise : undefined))
+  await open()
   await showDialog()
   expect(document.activeElement).toBe(
     screen.getByLabelText('Motivo do cancelamento'),
@@ -296,47 +294,50 @@ it('requires explicit reason, prevents duplicate sends, and refreshes server his
   expect(init?.credentials).toBe('include')
   expect(new Headers(init?.headers).get('X-XSRF-TOKEN')).toBe('test=token')
   expect(screen.queryByText(/Histórico preservado/)).toBeNull()
-  cancelled = true
   await act(async () =>
     pending.resolve(json({ data: booking(11, 'cancelled') })),
   )
   await screen.findByText('Cancelada')
   expect(screen.getByText('Cliente privado 11')).toBeTruthy()
-  expect(screen.getByText('Primeiro motivo preservado')).toBeTruthy()
-  expect(readCalls(mock)).toHaveLength(2)
+  expect(screen.getByText(/Histórico preservado/)).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull()
+  expect(readCalls(mock)).toHaveLength(1)
   expect(cancelCalls(mock)).toHaveLength(1)
-  expect(document.activeElement).toBe(
-    screen.getByRole('heading', { name: 'Reservas' }),
-  )
+  expect(document.activeElement).toBe(menu())
 })
 
 it('closes the keyboard dialog without a request and restores focus to its trigger', async () => {
   const mock = mockApi()
-  open()
+  await open()
   const dialog = await showDialog()
   fireEvent(dialog, new Event('cancel', { bubbles: false, cancelable: true }))
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(document.activeElement).toBe(
-    screen.getByRole('button', { name: 'Cancelar reserva #11' }),
-  )
+  expect(document.activeElement).toBe(menu())
   expect(cancelCalls(mock)).toHaveLength(0)
 })
 
-it('does not offer cancellation for started, ended or cancelled reservations', async () => {
+it('offers each state only its own actions, before and after the start', async () => {
+  const completed = { ...booking(3, 'confirmed', day, 540), completedAtUtc: Date.now() }
   mockApi((url) =>
     url.pathname === '/api/admin/bookings'
       ? json(
-          list([
-            booking(1, 'confirmed', day, 600),
-            booking(2, 'confirmed', day, 720),
-            booking(3, 'cancelled'),
-          ]),
+          list([completed, booking(1, 'confirmed', day, 720), booking(2), booking(4, 'cancelled')]),
         )
       : undefined,
   )
-  open()
+  await open()
   await screen.findByText('Cliente privado 1')
-  expect(screen.queryByRole('button', { name: /^Cancelar reserva/ })).toBeNull()
+  const actions = (id: number) => {
+    fireEvent.click(menu(id))
+    const buttons = within(screen.getByRole('dialog')).getAllByRole<HTMLButtonElement>('button')
+    const names = buttons.filter((item) => !item.disabled).map((item) => item.textContent)
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    return names
+  }
+  expect(actions(1)).toEqual(['Concluir atendimento', 'Cancelar reserva', 'Fechar'])
+  expect(actions(2)).toEqual(['Concluir atendimento', 'Cancelar reserva', 'Fechar'])
+  expect(actions(3)).toEqual(['Desfazer conclusão', 'Fechar'])
+  expect(actions(4)).toEqual(['Fechar'])
 })
 
 it.each([401, 403])(
@@ -348,10 +349,10 @@ it.each([401, 403])(
         ? json({ message: 'Sessão negada.' }, status)
         : undefined,
     )
-    open()
+    await open()
     await screen.findByText('Cliente privado 11')
     denied = true
-    fireEvent.click(screen.getByRole('button', { name: 'Atualizar lista' }))
+    chooseDay(day)
     await screen.findByRole('heading', { name: 'Login do administrador' })
     expect(screen.queryByText('Cliente privado 11')).toBeNull()
     expect(screen.queryByText('71999999999')).toBeNull()
@@ -366,7 +367,7 @@ it.each([403, 419])(
         ? json({ code: 'E_BAD_CSRF_TOKEN' }, status)
         : undefined,
     )
-    open()
+    await open()
     await showDialog()
     reason()
     confirm()
@@ -396,7 +397,7 @@ it.each([404, 409, 503, 500, 'network', 'malformed'])(
             ? json({ data: {} })
             : json({}, failure as number)
     })
-    open()
+    await open()
     await showDialog()
     reason()
     confirm()
@@ -408,9 +409,8 @@ it.each([404, 409, 503, 500, 'network', 'malformed'])(
     reconciled = true
     fireEvent.click(screen.getByRole('button', { name: 'Atualizar lista' }))
     await screen.findByText('Cancelada')
-    expect(
-      screen.queryByRole('button', { name: 'Cancelar reserva #11' }),
-    ).toBeNull()
+    fireEvent.click(menu())
+    expect(screen.queryByRole('button', { name: 'Cancelar reserva' })).toBeNull()
     expect(cancelCalls(mock)).toHaveLength(1)
   },
 )
@@ -421,7 +421,7 @@ it('allows correcting a rejected reason after 422 without discarding the session
       ? json({ message: 'Motivo inválido.' }, 422)
       : undefined,
   )
-  open()
+  await open()
   await showDialog()
   reason()
   confirm()
@@ -438,7 +438,7 @@ it('removes private state immediately during logout and does not persist it in s
   mockApi((url) =>
     url.pathname === '/api/admin/logout' ? pending.promise : undefined,
   )
-  open()
+  await open()
   await screen.findByText('Cliente privado 11')
   fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
   expect(screen.queryByText('Cliente privado 11')).toBeNull()
@@ -455,9 +455,9 @@ it('ignores private results after navigating away from admin', async () => {
     if (url.pathname === '/api/admin/bookings') return pending.promise
     if (url.pathname === '/api/services') return json({ data: [] })
   })
-  open()
-  await screen.findByRole('heading', { name: 'Reservas' })
-  fireEvent.click(screen.getByRole('link', { name: 'Agendar' }))
+  await open()
+  await screen.findByRole('heading', { name: longDate(day) })
+  fireEvent.click(screen.getByRole('link', { name: 'Lourenço Barbearia, início' }))
   await screen.findByRole('heading', { name: 'Agende seu horário' })
   await act(async () => pending.resolve(json(list([booking()]))))
   expect(screen.queryByText('Cliente privado 11')).toBeNull()
@@ -472,7 +472,7 @@ it.each(['list', 'cancel'])(
       if (operation === 'cancel' && url.pathname.endsWith('/cancel'))
         return json({}, 429, { 'Retry-After': '15' })
     })
-    open()
+    await open()
     if (operation === 'cancel') {
       await showDialog()
       reason()
@@ -495,7 +495,7 @@ it('denial during cancellation clears the dialog, its reason and all client data
       ? json({ message: 'Permissão revogada.' }, 403)
       : undefined,
   )
-  open()
+  await open()
   await showDialog()
   reason('Motivo privado')
   confirm()
@@ -514,58 +514,31 @@ it('a failed reconciliation keeps cancellation blocked instead of reusing stale 
     }
     if (url.pathname === '/api/admin/bookings' && failed) return json({}, 503)
   })
-  open()
+  await open()
   await showDialog()
   reason()
   confirm()
   await screen.findByRole('alert')
   fireEvent.click(screen.getByRole('button', { name: 'Atualizar lista' }))
   await screen.findByRole('alert')
-  expect(
-    screen.queryByRole('button', { name: 'Cancelar reserva #11' }),
-  ).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Ações da reserva/ })).toBeNull()
   expect(cancelCalls(mock)).toHaveLength(1)
 })
 
-it('a reservation reaching its start while the dialog is open cannot be submitted', async () => {
-  const mock = mockApi()
-  open()
-  await showDialog()
-  reason()
-  vi.mocked(Date.now).mockReturnValue(Date.parse(`${day}T15:00:00-03:00`))
-  confirm()
-  expect((await screen.findByRole('alert')).textContent).toContain('já começou')
-  expect(cancelCalls(mock)).toHaveLength(0)
+it('allows completing from the details before the start time', async () => {
+  mockApi()
+  await open()
+  await screen.findByText('Cliente privado 11')
+  fireEvent.click(menu())
+  const complete = screen.getByRole<HTMLButtonElement>('button', { name: 'Concluir atendimento' })
+  expect(complete.disabled).toBe(false)
+  expect(screen.queryByText(/concluir a partir/)).toBeNull()
 })
 
 it('returns focus to the opener even when a pointer activation did not focus it first', async () => {
   mockApi()
-  open()
-  const trigger = await screen.findByRole('button', {
-    name: 'Cancelar reserva #11',
-  })
-  fireEvent.click(trigger)
-  fireEvent.click(screen.getByRole('button', { name: 'Manter reserva' }))
-  expect(document.activeElement).toBe(trigger)
-})
-
-it('disables the open dialog when its reservation reaches the start time', async () => {
-  const mock = mockApi()
-  open()
+  await open()
   await showDialog()
-  reason()
-  vi.mocked(Date.now).mockReturnValue(Date.parse(`${day}T15:00:00-03:00`))
-  await waitFor(
-    () =>
-      expect(
-        (
-          screen.getByRole('button', {
-            name: 'Confirmar cancelamento',
-          }) as HTMLButtonElement
-        ).disabled,
-      ).toBe(true),
-    { timeout: 2000 },
-  )
-  expect(screen.getByRole('alert').textContent).toContain('já começou')
-  expect(cancelCalls(mock)).toHaveLength(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Manter reserva' }))
+  expect(document.activeElement).toBe(menu())
 })

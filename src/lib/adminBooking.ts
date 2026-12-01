@@ -1,7 +1,8 @@
-import { isLocalDate, type BookingConfirmation } from './booking'
+import { isLocalDate, isStartMinute, type BookingConfirmation } from './booking'
 
 export type AdminBooking = Omit<BookingConfirmation, 'status'> & {
   status: 'confirmed' | 'cancelled'
+  completedAtUtc: number | null
   customer: { name: string; phone: string }
   cancellation: {
     cancelledAtUtc: number
@@ -35,30 +36,6 @@ function monthDays(year: number) {
     31,
   ]
 }
-function ordinal(value: string) {
-  const [year, month, day] = value.split('-').map(Number)
-  const previous = year - 1
-  return (
-    previous * 365 +
-    Math.floor(previous / 4) -
-    Math.floor(previous / 100) +
-    Math.floor(previous / 400) +
-    monthDays(year)
-      .slice(0, month - 1)
-      .reduce((sum, length) => sum + length, 0) +
-    day
-  )
-}
-export function rangeError(from: string, to: string) {
-  if (
-    !isLocalDate(from) ||
-    !isLocalDate(to) ||
-    to < from ||
-    ordinal(to) - ordinal(from) >= 31
-  )
-    return 'Escolha datas válidas em um intervalo de até 31 dias, incluindo início e fim.'
-  return null
-}
 export function adjacentDate(value: string, direction: -1 | 1) {
   if (!isLocalDate(value)) return null
   let [year, month, day] = value.split('-').map(Number)
@@ -84,10 +61,39 @@ export function adjacentDate(value: string, direction: -1 | 1) {
     ? null
     : `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
-export function canCancel(booking: AdminBooking, now: number) {
-  return (
-    booking.status === 'confirmed' && Date.parse(booking.startsAtLocal) > now
-  )
+/** Every day of the month of a date, with ten more on each side when they exist. */
+export function daysAroundMonth(date: string) {
+  const month = date.slice(0, 7)
+  let first = `${month}-01`
+  for (let before = 0; before < 10; before++) first = adjacentDate(first, -1) ?? first
+  const days: string[] = []
+  let day: string | null = first
+  for (let after = 0; day && after < 10; day = adjacentDate(day, 1)) {
+    days.push(day)
+    if (day.slice(0, 7) > month) after++
+  }
+  return days
+}
+/** The whole month of a date, as one query. */
+export function monthPeriod(date: string): BookingFilters {
+  const month = date.slice(0, 7)
+  const last = monthDays(Number(date.slice(0, 4)))[Number(date.slice(5, 7)) - 1]
+  return { from: `${month}-01`, to: `${month}-${last}`, page: 1, perPage: 100 }
+}
+export type BookingState = 'pending' | 'completed' | 'cancelled'
+export function bookingState(booking: AdminBooking): BookingState {
+  if (booking.status === 'cancelled') return 'cancelled'
+  return booking.completedAtUtc === null ? 'pending' : 'completed'
+}
+/** Cancelled bookings are only counted on their own; revenue comes from completed ones. */
+export function summarizeBookings(bookings: AdminBooking[]) {
+  const summary = { pending: 0, completed: 0, cancelled: 0, revenueCents: 0 }
+  for (const booking of bookings) {
+    const state = bookingState(booking)
+    summary[state]++
+    if (state === 'completed') summary.revenueCents += booking.priceCents
+  }
+  return summary
 }
 export function isAdminBooking(value: unknown): value is AdminBooking {
   if (!value || typeof value !== 'object') return false
@@ -103,10 +109,7 @@ export function isAdminBooking(value: unknown): value is AdminBooking {
     b.priceCents >= 0 &&
     typeof b.localDate === 'string' &&
     isLocalDate(b.localDate) &&
-    Number.isInteger(b.startsAtMinute) &&
-    b.startsAtMinute >= 0 &&
-    b.startsAtMinute <= 1380 &&
-    b.startsAtMinute % 60 === 0 &&
+    isStartMinute(b.startsAtMinute) &&
     typeof b.startsAtLocal === 'string' &&
     b.startsAtLocal.startsWith(`${b.localDate}T`) &&
     Number.isFinite(Date.parse(b.startsAtLocal)) &&
@@ -114,8 +117,13 @@ export function isAdminBooking(value: unknown): value is AdminBooking {
     Date.parse(b.endsAtLocal) - Date.parse(b.startsAtLocal) === 3600000 &&
     b.timezone === 'America/Sao_Paulo' &&
     b.slotDurationMinutes === 60 &&
-    ((b.status === 'confirmed' && b.cancellation === null) ||
+    ((b.status === 'confirmed' &&
+      b.cancellation === null &&
+      (b.completedAtUtc === null ||
+        (Number.isSafeInteger(b.completedAtUtc) &&
+          Number.isFinite(new Date(b.completedAtUtc).getTime())))) ||
       (b.status === 'cancelled' &&
+        b.completedAtUtc === null &&
         !!b.cancellation &&
         Number.isSafeInteger(b.cancellation.cancelledAtUtc) &&
         Number.isFinite(new Date(b.cancellation.cancelledAtUtc).getTime()) &&

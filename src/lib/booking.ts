@@ -1,8 +1,12 @@
+import type { ServiceIconName } from './serviceIcon'
+
 export const BOOKING_TIMEZONE = 'America/Sao_Paulo'
 export type PublicService = {
   id: number
   name: string
   description: string | null
+  /** Missing or null when no icon was chosen. */
+  icon?: ServiceIconName | null
   priceCents: number
   durationMinutes: number
   isActive: boolean
@@ -83,6 +87,9 @@ export function isLocalDate(value: unknown): value is string {
 }
 export const formatDate = (value: string) =>
   value.split('-').reverse().join('/')
+/** Bookings last 60 minutes and start on a ten-minute grid that follows the opening time. */
+export const isStartMinute = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 1380 && Number(value) % 10 === 0
 export const formatTime = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 export const formatPrice = (cents: number) =>

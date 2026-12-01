@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { BrowserRouter } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import App from './App'
 
 const admin = { id: 1, fullName: 'Gerente', email: 'admin@example.test', role: 'admin' }
@@ -35,7 +35,11 @@ it('keeps the public form separate and navigates using real URLs, back and forwa
   openPage()
   expect(screen.getByRole('heading', { name: 'Agende seu horário' })).toBeTruthy()
   expect(fetchMock.mock.calls.every(([url]) => url.endsWith('/api/services'))).toBe(true)
-  fireEvent.click(screen.getByRole('link', { name: 'Gestão' }))
+  expect(screen.queryByRole('link', { name: 'Gestão' })).toBeNull()
+  act(() => {
+    window.history.pushState(null, '', '/admin')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
   await screen.findByRole('heading', { name: 'Login do administrador' })
   expect(window.location.pathname).toBe('/admin')
   expect(screen.queryByLabelText('Nome completo')).toBeNull()
@@ -57,11 +61,10 @@ it('restores a valid server session on direct /admin access and on remount witho
   const fetchMock = mockApi(() => json({ ok: true, user: admin }))
   const first = openPage('/admin')
   expect(screen.queryByRole('heading', { name: 'Login do administrador' })).toBeNull()
-  await screen.findByRole('heading', { name: 'Área administrativa' })
-  expect(screen.getByText('Olá, Gerente.')).toBeTruthy()
+  await screen.findByRole('heading', { name: 'Olá, Gerente.' })
   first.unmount()
   openPage('/admin')
-  await screen.findByRole('heading', { name: 'Área administrativa' })
+  await screen.findByRole('heading', { name: 'Olá, Gerente.' })
   expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2)
   expect(fetchMock.mock.calls.every(([url, init]) => (url.includes('/api/admin/bookings?') || url.endsWith('/api/admin/me')) && init?.credentials === 'include')).toBe(true)
   expect(document.cookie).not.toContain('XSRF-TOKEN=')
@@ -72,7 +75,7 @@ it.each([401, 403])('shows login for a denied session (%s)', async (status) => {
   mockApi(() => json({ message: status === 403 ? 'Acesso permitido apenas para administradores.' : 'Não autenticado.' }, status))
   openPage('/admin')
   await screen.findByRole('heading', { name: 'Login do administrador' })
-  expect(screen.queryByRole('heading', { name: 'Área administrativa' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Olá, Gerente.' })).toBeNull()
 })
 
 it('keeps a transient session-check failure separate from logout and lets the user retry', async () => {
@@ -83,7 +86,7 @@ it('keeps a transient session-check failure separate from logout and lets the us
   expect(screen.queryByRole('heading', { name: 'Login do administrador' })).toBeNull()
   unavailable = false
   fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
-  await screen.findByRole('heading', { name: 'Área administrativa' })
+  await screen.findByRole('heading', { name: 'Olá, Gerente.' })
 })
 
 it('logs in and logs out through the API, updating the visible screen', async () => {
@@ -103,7 +106,7 @@ it('logs in and logs out through the API, updating the visible screen', async ()
   openPage('/admin')
   await screen.findByRole('heading', { name: 'Login do administrador' })
   fillLogin()
-  await screen.findByRole('heading', { name: 'Área administrativa' })
+  await screen.findByRole('heading', { name: 'Olá, Gerente.' })
   expect(screen.queryByLabelText('Senha')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
   await screen.findByRole('heading', { name: 'Login do administrador' })
@@ -118,7 +121,7 @@ it('keeps the login form and shows the error for invalid credentials', async () 
   await screen.findByRole('heading', { name: 'Login do administrador' })
   fillLogin()
   expect((await screen.findByRole('alert')).textContent).toBe('Credenciais inválidas.')
-  expect(screen.queryByRole('heading', { name: 'Área administrativa' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Olá, Gerente.' })).toBeNull()
 })
 
 it.each([
@@ -129,10 +132,10 @@ it.each([
 ])('keeps the authenticated screen when logout fails with %s', async (status, payload, headers) => {
   mockApi((path) => path.endsWith('/logout') ? json(payload, status as number, headers) : json({ user: admin }))
   openPage('/admin')
-  await screen.findByRole('heading', { name: 'Área administrativa' })
+  await screen.findByRole('heading', { name: 'Olá, Gerente.' })
   fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
   await screen.findByRole('alert')
-  expect(screen.getByRole('heading', { name: 'Área administrativa' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Olá, Gerente.' })).toBeTruthy()
   expect(screen.queryByText('Sessão encerrada com sucesso.')).toBeNull()
   await waitFor(() => expect(screen.getByRole('button', { name: 'Sair da gestão' }).hasAttribute('disabled')).toBe(false))
 })
@@ -140,8 +143,8 @@ it.each([
 it('returns to login if the API reports that the session has already expired at logout', async () => {
   mockApi((path) => path.endsWith('/logout') ? json({}, 401) : json({ user: admin }))
   openPage('/admin')
-  await screen.findByRole('heading', { name: 'Área administrativa' })
+  await screen.findByRole('heading', { name: 'Olá, Gerente.' })
   fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
   await screen.findByRole('heading', { name: 'Login do administrador' })
-  expect(screen.queryByRole('heading', { name: 'Área administrativa' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Olá, Gerente.' })).toBeNull()
 })

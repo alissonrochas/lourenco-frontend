@@ -18,12 +18,6 @@ export function SiteLayout() {
             LOURENÇO<small>BARBEARIA</small>
           </span>
         </NavLink>
-        <nav aria-label="Navegação principal">
-          <NavLink to="/" end>
-            Agendar
-          </NavLink>
-          <NavLink to="/admin">Gestão</NavLink>
-        </nav>
       </header>
       <main className="site-content" id="main-content" tabIndex={-1} aria-label="Conteúdo principal">
         {publicRoute && (

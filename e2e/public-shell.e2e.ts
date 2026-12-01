@@ -95,7 +95,7 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
     const title = page.getByRole('heading', { level: 1 })
     await expect(title).toBeFocused()
     // The existing flow focuses its title. Walk backwards through the shared header.
-    for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Tab')
+    for (let i = 0; i < 2; i++) await page.keyboard.press('Shift+Tab')
     const skip = page.getByRole('link', { name: 'Ir para o conteúdo principal' })
     await expect(skip).toBeFocused()
     await expect(skip).toBeInViewport()
@@ -157,7 +157,7 @@ test('public entry is compact at five widths with one H1, real skip navigation, 
   await page.getByLabel('E-mail', { exact: true }).fill('admin@e2e.example.test')
   await page.getByLabel('Senha', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Entrar na gestão' }).click()
-  await expect(page.getByRole('heading', { name: 'Reservas', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Olá, / })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Seções administrativas' })).toBeVisible()
   await page.goto('/pagina-desconhecida')
   await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible()

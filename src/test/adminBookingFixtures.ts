@@ -25,6 +25,7 @@ export function booking(
     timezone: 'America/Sao_Paulo',
     slotDurationMinutes: 60,
     status,
+    completedAtUtc: null,
     cancellation:
       status === 'cancelled'
         ? {

@@ -6,6 +6,7 @@ import {
   validWeekly,
   validExceptions,
   type ScheduleDay,
+  suggestBreak,
 } from './adminSchedule'
 const day: ScheduleDay = {
   weekday: 1,
@@ -54,6 +55,9 @@ it.each([
   },
   { breaks: [{ start: '480', end: '600' }] },
   { breaks: [{ start: '720', end: '720' }] },
+  { breaks: [{ start: '725', end: '780' }] },
+  { breaks: [{ start: '720', end: '775' }] },
+  { breaks: [{ start: '', end: '' }] },
   { slots: [600, 600] },
   { slots: [1080] },
 ])('rejects invalid weekly changes %j', (change) =>
@@ -71,6 +75,21 @@ it('allows adjacent pauses, midnight, and closing at 24:00', () => {
     slots: [1380],
   })
   expect(result.closesAtMinute).toBe(1440)
+})
+it('keeps ten-minute breaks exactly, up to 23:59', () => {
+  const breaks = [
+    { startsAtMinute: 730, endsAtMinute: 740, isActive: true },
+    { startsAtMinute: 1420, endsAtMinute: 1439, isActive: true },
+  ]
+  const draft = weeklyDraft({ ...day, closesAtMinute: 1439, breaks, slotBlocks: [] })
+  expect(weeklyPatch(1, draft).breaks).toEqual(breaks)
+})
+it('suggests lunch, then the earliest free time, shorter when no hour is left', () => {
+  const open = { ...weeklyDraft(day), opens: '700', closes: '800' }
+  expect(suggestBreak([open], [])).toEqual({ start: '720', end: '780' })
+  expect(suggestBreak([open], [{ start: '730', end: '800' }])).toEqual({ start: '700', end: '730' })
+  expect(suggestBreak([open], [{ start: '710', end: '790' }])).toEqual({ start: '700', end: '710' })
+  expect(suggestBreak([open], [{ start: '700', end: '800' }])).toBeNull()
 })
 it('creates date operations without IDs, normalizes reason and preserves omitted reasons', () => {
   expect(exceptionInput('2099-12-25', true, true, [], ' Folga ')).toEqual({
