@@ -262,9 +262,6 @@ export function PublicPage() {
                 maxLength={120}
                 required
               />
-              <p className="sr-only" role="status">
-                {flow.nameFound && 'Nome preenchido pelo telefone.'}
-              </p>
             </>
           )}
           {flow.step === 3 && flow.slot && (

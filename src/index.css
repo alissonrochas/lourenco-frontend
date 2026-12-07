@@ -200,7 +200,8 @@ body {
 /* Shared shell and public booking controls. */
 .site-shell { min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-body); }
 .site-header { min-height: 5.25rem; max-width: 75rem; margin: auto; padding: var(--space-4) 1.75rem; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-.site-brand { display: flex; gap: var(--space-3); align-items: center; min-height: var(--control-compact); font-size: .9375rem; letter-spacing: .14em; font-weight: 650; color: var(--foreground); text-decoration: none; }
+.site-brand { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; min-height: var(--control-compact); font-size: .9375rem; letter-spacing: .14em; font-weight: 650; color: var(--foreground); text-decoration: none; }
+.site-brand > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .site-brand small { display: block; margin-top: 4px; letter-spacing: .22em; font-size: .75rem; color: var(--accent-foreground); }
 .brand-monogram { font-family: var(--font-editorial); border: 1px solid var(--gold); width: 2.25rem; height: 2.75rem; flex-shrink: 0; display: grid; place-items: center; font-size: 1.75rem; font-weight: 400; }
 .site-content { max-width: 1200px; margin: 12px auto 32px; padding: 0 28px; }
@@ -213,7 +214,7 @@ body {
 .booking-stage legend { font-size: 1.125rem; font-weight: 600; margin-bottom: 18px; }
 .booking-stage > p { line-height: 1.65; }
 .service-options { display: grid; gap: 12px; }
-.service-option { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); min-height: 5.5rem; cursor: pointer; }
+.service-option { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); min-height: 5.5rem; cursor: pointer; }
 .service-option:has(input:focus-visible), .slot-option:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 4px; }
 .service-option:has(input:disabled), .slot-option:has(input:disabled) { cursor: default; opacity: var(--disabled-opacity); }
 .slot-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: var(--space-3); }

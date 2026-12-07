@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { CircleUserRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { AdminUser } from '@/lib/api'
@@ -13,7 +13,8 @@ export function ProfileMenu({
   onLogout: () => void
 }) {
   const menu = useRef<HTMLDetailsElement>(null)
-  useEffect(() => {
+  // Be ready for the first interaction as soon as the menu is painted.
+  useLayoutEffect(() => {
     function close(event: PointerEvent) {
       if (!menu.current?.contains(event.target as Node)) menu.current?.removeAttribute('open')
     }

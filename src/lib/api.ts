@@ -184,15 +184,6 @@ export async function submitCustomer(name: string, phone: string) {
   return payload.message || 'Solicitação recebida.'
 }
 
-/** The name registered with this whole phone number, or null. */
-export async function findCustomerName(phone: string, signal?: AbortSignal) {
-  const payload = await requestJson<{ data?: { name?: unknown } }>(
-    '/api/customers/lookup', 'Não foi possível buscar o nome.', { ...jsonBody({ phone }), signal },
-  )
-  const name = payload.data?.name
-  return typeof name === 'string' && name.trim() ? name.trim() : null
-}
-
 function adminUser(payload: { user?: AdminUser }) {
   if (!payload.user || payload.user.role !== 'admin') {
     throw new Error('Não foi possível confirmar a sessão administrativa.')
@@ -242,7 +233,8 @@ export async function getPublicServices(signal?: AbortSignal) {
         (item.description === null || typeof item.description === 'string') &&
         Number.isSafeInteger(item.priceCents) &&
         item.priceCents >= 0 &&
-        typeof item.isActive === 'boolean',
+        typeof item.isActive === 'boolean' &&
+        Number.isInteger(item.durationMinutes) && item.durationMinutes >= 5 && item.durationMinutes <= 480,
     )
   )
     throw new Error('Resposta de serviços inválida. Tente atualizar a lista.')
@@ -316,6 +308,7 @@ export async function createPublicBooking(
       {
         ...jsonBody({
           serviceIds: input.serviceIds,
+          reviewedServices: input.reviewedServices,
           localDate: input.localDate,
           startsAtMinute: input.startsAtMinute,
           name: input.name,
@@ -339,6 +332,11 @@ export async function createPublicBooking(
       !Number.isSafeInteger(data.id) ||
       data.id < 1 ||
       data.status !== 'confirmed' ||
+      data.localDate !== input.localDate ||
+      data.startsAtMinute !== input.startsAtMinute ||
+      data.serviceName !== input.reviewedServices.map(item => item.name).join(' + ') ||
+      data.priceCents !== input.reviewedServices.reduce((total, item) => total + item.priceCents, 0) ||
+      data.durationMinutes !== Math.ceil(input.reviewedServices.reduce((total, item) => total + item.durationMinutes, 0) / 30) * 30 ||
       data.timezone !== BOOKING_TIMEZONE ||
       !isBookingDuration(data.durationMinutes) ||
       !isLocalDate(data.localDate) ||

@@ -218,7 +218,7 @@ it('validates contact, preserves it when going back and shows a full review with
   expect(storage).not.toHaveBeenCalled()
 })
 
-it('sends the exact booking payload with CSRF/cookies once and uses only server data for the 201 confirmation', async () => {
+it('sends the exact booking payload with CSRF/cookies once and uses a server confirmation consistent with the reviewed offer', async () => {
   document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
   const pending = deferred<Response>()
   const mock = mockApi((url) =>
@@ -237,6 +237,7 @@ it('sends the exact booking payload with CSRF/cookies once and uses only server 
   expect(new Headers(init?.headers).get('X-XSRF-TOKEN')).toBe('fresh')
   expect(JSON.parse(init?.body as string)).toEqual({
     serviceIds: [7],
+    reviewedServices: [{ id: 7, name: service.name, priceCents: service.priceCents, durationMinutes: service.durationMinutes }],
     localDate: date,
     startsAtMinute: 540,
     name: 'Cliente Exemplo',
@@ -254,7 +255,7 @@ it('sends the exact booking payload with CSRF/cookies once and uses only server 
   expect(
     [...document.querySelectorAll('dl > div')].map((row) => row.textContent),
   ).toEqual([
-    'ServiçoCorte confirmado pelo servidor',
+    'ServiçoCorte clássico',
     'DataSeg, 28 de Dezembro',
     'Horário09:00',
   ])
@@ -325,101 +326,31 @@ const lookups = (mock: ReturnType<typeof mockApi>) =>
     .map(([, init]) => JSON.parse(init?.body as string).phone)
 const pause = () => act(() => vi.advanceTimersByTimeAsync(500))
 
-it('fills in the name of a registered phone once it is complete, and never a typed name', async () => {
-  const mock = mockApi((url, init) =>
+it('keeps names private: typing a phone never queries customer records or fills a name', async () => {
+  const mock = mockApi((url) =>
     url.pathname === '/api/customers/lookup'
-      ? json({
-          data: {
-            name: String(init?.body).includes('71999999999')
-              ? 'Ana Prado'
-              : null,
-          },
-        })
+      ? json({ data: { name: 'Nome privado que nunca deve ser consultado' } })
       : undefined,
   )
   open()
   await details()
   vi.useFakeTimers()
-  typePhone('(71) 9999')
+  typePhone('71999999999')
   await pause()
   expect(lookups(mock)).toEqual([])
-  typePhone('(71) 99999-999')
-  typePhone('(71) 99999-9999')
-  await pause()
-  expect(lookups(mock)).toEqual(['71999999999'])
-  expect(nameField().value).toBe('Ana Prado')
-  expect(screen.getByRole('status').textContent).toBe(
-    'Nome preenchido pelo telefone.',
-  )
-  // The same number in another format is not another phone.
-  typePhone('71999999999')
-  fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
-  await pause()
-  expect(lookups(mock)).toHaveLength(1)
-  expect(nameField().value).toBe('Ana Prado')
-  // Another phone must not keep the name of the first one.
-  typePhone('71988888888')
   expect(nameField().value).toBe('')
-  await pause()
-  expect(nameField().value).toBe('')
+  fireEvent.submit(screen.getByRole('form', { name: 'Agendamento público' }))
+  expect(screen.getByRole('alert')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Confirmar agendamento' })).toBeNull()
   fireEvent.change(nameField(), { target: { value: 'Nome digitado' } })
-  typePhone('71999999999')
-  await pause()
-  expect(nameField().value).toBe('Nome digitado')
-  typePhone('71977777777')
-  expect(nameField().value).toBe('Nome digitado')
-})
-
-it('ignores the name of a previous phone and a name that arrives during the review', async () => {
-  const answers: ReturnType<typeof deferred<Response>>[] = []
-  mockApi((url) => {
-    if (url.pathname !== '/api/customers/lookup') return
-    answers.push(deferred<Response>())
-    return answers.at(-1)!.promise
-  })
-  open()
-  await details()
-  vi.useFakeTimers()
-  typePhone('71999999999')
-  await pause()
   typePhone('71988888888')
   await pause()
-  await act(async () =>
-    answers[0].resolve(json({ data: { name: 'Ana Prado' } })),
-  )
-  expect(nameField().value).toBe('')
-  fireEvent.change(nameField(), { target: { value: 'Rui Melo' } })
+  expect(nameField().value).toBe('Nome digitado')
+  expect(lookups(mock)).toEqual([])
   fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
-  await act(async () =>
-    answers[1].resolve(json({ data: { name: 'Outra pessoa' } })),
-  )
-  expect(screen.getByText('Rui Melo')).toBeTruthy()
-  expect(screen.queryByText('Outra pessoa')).toBeNull()
+  expect(screen.getByText('Nome digitado')).toBeTruthy()
+  expect(screen.queryByText('Nome privado que nunca deve ser consultado')).toBeNull()
 })
-
-it.each([429, 500])(
-  'lets the customer type the name when the lookup answers %s',
-  async (status) => {
-    const mock = mockApi((url) =>
-      url.pathname === '/api/customers/lookup'
-        ? json({}, status, { 'Retry-After': '300' })
-        : undefined,
-    )
-    open()
-    await details()
-    vi.useFakeTimers()
-    typePhone('71999999999')
-    await pause()
-    expect(screen.queryByRole('alert')).toBeNull()
-    typePhone('71988888888')
-    await pause()
-    expect(lookups(mock)).toHaveLength(status === 429 ? 1 : 2)
-    fireEvent.change(nameField(), { target: { value: 'Rui Melo' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
-    expect(screen.getByText('Rui Melo')).toBeTruthy()
-  },
-)
 
 it('409 invalidates the slot, preserves contact, and refreshes availability only on explicit request', async () => {
   const mock = mockApi((url) =>
@@ -589,4 +520,119 @@ it('aborts reads on unmount without applying stale results', async () => {
   expect(signal?.aborted).toBe(true)
   await act(async () => pending.resolve(json({ data: [service] })))
   expect(screen.queryByText('Corte clássico')).toBeNull()
+})
+
+
+it.each([
+  ['price', { priceCents: 5000 }, 'preço'],
+  ['name', { name: 'Corte atualizado' }, 'nome'],
+  ['duration', { durationMinutes: 65 }, 'duração'],
+] as const)('requires a new explicit review when the %s changes, preserving contacts', async (_kind, patch, word) => {
+  let changed = false
+  const current = () => changed ? { ...service, ...patch } : service
+  const mock = mockApi(url => {
+    if (url.pathname === '/api/services') return json({ data: [current()] })
+    if (url.pathname === '/api/availability') {
+      const selected = url.searchParams.get('date')!
+      if (!dateWithinPolicy(selected, policy)) return json({ code: 'BOOKING_DATE_OUT_OF_RANGE', message: 'Escolha outra data.', policy }, 422)
+      return json({ data: availability(selected, [540, 600], Math.ceil(current().durationMinutes / 30) * 30) })
+    }
+    if (url.pathname === '/api/bookings') return json({ data: {
+      ...confirmation, serviceName: current().name, priceCents: current().priceCents,
+      durationMinutes: Math.ceil(current().durationMinutes / 30) * 30,
+      endsAtLocal: `${date}T${current().durationMinutes === 65 ? '10:30' : '10:00'}:00.000-03:00`,
+    } }, 201)
+  })
+  open()
+  await review()
+  changed = true
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  expect((await screen.findByRole('alert')).textContent).toContain(word)
+  expect(screen.getByRole('alert').textContent).toContain('Seus dados foram mantidos')
+  expect(postCount(mock)).toBe(0)
+  expect(screen.queryByRole('button', { name: 'Confirmar agendamento' })).toBeNull()
+  continueStep()
+  fireEvent.click(await screen.findByRole('radio', { name: '09:00' }))
+  continueStep()
+  expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Cliente Exemplo')
+  expect((screen.getByLabelText('Telefone') as HTMLInputElement).value).toBe('(71) 99999-9999')
+  fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
+  expect(postCount(mock)).toBe(0)
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  await screen.findByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })
+  expect(postCount(mock)).toBe(1)
+  const sent = JSON.parse(String(mock.mock.calls.find(([url]) => url.endsWith('/api/bookings'))![1]!.body))
+  expect(sent.reviewedServices).toEqual([{ id: service.id, name: current().name, priceCents: current().priceCents, durationMinutes: current().durationMinutes }])
+})
+
+it('removes an unavailable service and requires another selection instead of reporting an occupied slot', async () => {
+  let changed = false
+  const mock = mockApi(url => url.pathname === '/api/services' ? json({ data: changed ? [] : [service] }) : undefined)
+  open()
+  await review()
+  changed = true
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  expect((await screen.findByRole('alert')).textContent).toContain('não está mais disponível')
+  expect(screen.getByRole('alert').textContent).not.toContain('horário acabou')
+  expect((screen.getByRole('button', { name: 'Próximo' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(postCount(mock)).toBe(0)
+})
+
+it('handles a transactional offer rejection without resending, then sends only the newly reviewed values', async () => {
+  let changed = false
+  const updated = { ...service, priceCents: 5000 }
+  const mock = mockApi(url => {
+    if (url.pathname === '/api/services') return json({ data: [changed ? updated : service] })
+    if (url.pathname === '/api/bookings') {
+      if (!changed) {
+        changed = true
+        return json({ code: 'BOOKING_OFFER_CHANGED', message: 'Revise a oferta.' }, 409)
+      }
+      return json({ data: { ...confirmation, serviceName: service.name, priceCents: 5000 } }, 201)
+    }
+  })
+  open()
+  await review()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  expect((await screen.findByRole('alert')).textContent).toContain('preço de')
+  expect(postCount(mock)).toBe(1)
+  continueStep()
+  fireEvent.click(await screen.findByRole('radio', { name: '09:00' }))
+  continueStep()
+  expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Cliente Exemplo')
+  fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  await screen.findByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })
+  const sent = mock.mock.calls.filter(([url]) => url.endsWith('/api/bookings')).map(([, init]) => JSON.parse(String(init!.body)))
+  expect(sent.map(input => input.reviewedServices[0].priceCents)).toEqual([4500, 5000])
+})
+
+it('never resends after an offer rejection followed by a failed catalogue reload', async () => {
+  let rejected = false
+  const mock = mockApi(url => {
+    if (url.pathname === '/api/services' && rejected) throw new TypeError('network')
+    if (url.pathname === '/api/bookings') {
+      rejected = true
+      return json({ code: 'BOOKING_OFFER_CHANGED' }, 409)
+    }
+  })
+  open()
+  await review()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  await screen.findByRole('button', { name: 'Atualizar serviços' })
+  expect(postCount(mock)).toBe(1)
+  expect(screen.queryByRole('button', { name: 'Confirmar agendamento' })).toBeNull()
+  expect((screen.getByRole('button', { name: 'Próximo' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+
+it('treats an inconsistent 201 offer as an uncertain outcome instead of accepting a different price', async () => {
+  const mock = mockApi(url => url.pathname === '/api/bookings' ? json({ data: { ...confirmation, priceCents: 5000 } }, 201) : undefined)
+  open()
+  await review()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  expect((await screen.findByRole('alert')).textContent).toContain('pode ter sido criada')
+  expect(postCount(mock)).toBe(1)
+  expect((screen.getByRole('button', { name: 'Confirmar agendamento' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.queryByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeNull()
 })

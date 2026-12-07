@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CalendarCheck, CalendarPlus, Plus, Search, Star, UserPlus, Users } from 'lucide-react'
 import { Feedback } from '@/components/Feedback'
 import { Button } from '@/components/ui/button'
@@ -68,7 +68,8 @@ export function CustomersDashboard({
     return () => controller.abort()
   }, [attempt, onDenied])
 
-  useEffect(() => {
+  // Commit focus before paint, rather than leaving it on the removed form control.
+  useLayoutEffect(() => {
     if (shown.current === form) return
     shown.current = form
     // The list and the forms replace each other, so each one starts at its title.

@@ -43,6 +43,8 @@ const test = base.extend<{ integration: FixtureInfo; mode: string }>({
   ],
 })
 async function noOverflow(page: Page) {
+  // Font swapping changes the intrinsic width of the brand; measure the final font too.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
 }
 async function selectDate(page: Page, date: string) {

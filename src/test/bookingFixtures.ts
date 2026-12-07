@@ -18,8 +18,8 @@ export const service: PublicService = {
 }
 export const confirmation: BookingConfirmation = {
   id: 321,
-  serviceName: 'Corte confirmado pelo servidor',
-  priceCents: 5000,
+  serviceName: service.name,
+  priceCents: service.priceCents,
   localDate: date,
   startsAtMinute: 540,
   startsAtLocal: `${date}T09:00:00.000-03:00`,

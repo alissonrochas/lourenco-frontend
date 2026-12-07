@@ -115,6 +115,17 @@ async function csrf(context: BrowserContext) {
 }
 async function post(context: BrowserContext, path: string, data: unknown) {
   const token = await csrf(context)
+  if (path === '/api/bookings') {
+    const input = data as { serviceIds: number[]; reviewedServices?: unknown }
+    if (!input.reviewedServices) {
+      const response = await context.request.get(`${env.backendURL}/api/services`)
+      const catalogue = (await response.json()).data as { id: number; name: string; priceCents: number; durationMinutes: number }[]
+      data = { ...input, reviewedServices: input.serviceIds.map(id => {
+        const item = catalogue.find(service => service.id === id)!
+        return { id, name: item.name, priceCents: item.priceCents, durationMinutes: item.durationMinutes }
+      }) }
+    }
+  }
   return context.request.post(`${env.backendURL}${path}`, {
     data,
     headers: { 'X-XSRF-TOKEN': token },
@@ -178,7 +189,7 @@ test('A2 — several services reserve whole 30-minute slots together', async ({
   await page.getByRole('button', { name: 'Revisar agendamento' }).click()
   await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
   await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
-  // The same phone now brings the registered name.
+  // A known phone must not disclose its registered name on a new public booking.
   await page.getByRole('button', { name: 'Voltar ao início' }).click()
   await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
   await page.getByRole('button', { name: 'Próximo', exact: true }).click()
@@ -186,7 +197,8 @@ test('A2 — several services reserve whole 30-minute slots together', async ({
   await page.getByRole('radio', { name: '09:00', exact: true }).check()
   await page.getByRole('button', { name: 'Próximo', exact: true }).click()
   await page.getByLabel('Telefone', { exact: true }).fill('(71) 99999-9999')
-  await expect(page.getByLabel('Nome completo')).toHaveValue('Cliente E2E')
+  await expect(page.getByLabel('Nome completo')).toHaveValue('')
+  await page.getByLabel('Nome completo').fill('Nome informado novamente')
   const booked = rows('SELECT * FROM bookings')[0]
   expect(Number(booked.ends_at_utc) - Number(booked.starts_at_utc)).toBe(90 * 60000)
   expect(booked.service_price_cents_snapshot).toBe(7500)
@@ -719,9 +731,46 @@ test('S4 — lost real creation response blocks writes until server reconciliati
   expect(sent).toBe(1)
 })
 
+test('N1 — customer registration returns keyboard focus and public phones never reveal names', async ({ page, integration }) => {
+  await login(page)
+  await page.getByRole('button', { name: 'Clientes', exact: true }).click()
+  await page.getByRole('button', { name: 'Adicionar cliente', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Novo cliente', exact: true })).toBeFocused()
+  await page.getByLabel('Nome do cliente', { exact: true }).fill('Cliente Privado E2E')
+  await page.getByLabel('Telefone com DDD', { exact: true }).fill('71987654321')
+  const saved = page.waitForResponse(r => new URL(r.url()).pathname === '/api/admin/customers' && r.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Salvar cliente', exact: true }).click()
+  expect((await saved).status()).toBe(201)
+  await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeFocused()
+  await expect(page.getByRole('list', { name: 'Clientes', exact: true })).toContainText('Cliente Privado E2E')
+  const customer = rows('SELECT * FROM customers WHERE phone_normalized=?', ['71987654321'])[0]
+  const lookups: string[] = []
+  page.on('request', r => { if (new URL(r.url()).pathname === '/api/customers/lookup') lookups.push(r.method()) })
+  await page.goto('/')
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await pickDay(page, integration.date)
+  await page.getByRole('radio', { name: '09:00', exact: true }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await page.getByLabel('Telefone', { exact: true }).fill('71987654321')
+  await expect(page.getByLabel('Nome completo')).toHaveValue('')
+  await expect(page.getByText('Cliente Privado E2E', { exact: true })).toHaveCount(0)
+  await page.getByLabel('Nome completo').fill('Nome informado pelo visitante')
+  await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+  const response = page.waitForResponse(r => new URL(r.url()).pathname === '/api/bookings' && r.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
+  const created = await response
+  expect(created.status()).toBe(201)
+  expect(JSON.stringify(await created.json())).not.toContain('Cliente Privado E2E')
+  await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
+  expect(lookups).toEqual([])
+  expect(rows('SELECT * FROM customers WHERE id=?', [customer.id])[0]).toEqual(customer)
+})
+
 async function schedule(page: Page, info: FixtureInfo) {
-  test.skip(true, 'Config. shows "Em desenvolvimento": no screen opens the hours editor for now.')
-  await page.getByRole('button', { name: 'Config.', exact: true }).click()
+  // Exercise the retained editor without adding an unapproved production navigation entry.
+  // This dev-only fixture verifies the real session before rendering the editor.
+  await page.goto('/e2e/fixtures/calendar-integration.html')
   await expect(page.getByLabel('Dia da semana')).toBeVisible()
   const response = await page.request.get(`${env.backendURL}/api/availability?date=${info.date}`)
   const body = await response.json()
@@ -1034,4 +1083,105 @@ test.describe('first-access setup', () => {
     await expect(page.getByRole('heading', { name: /^Olá/ })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Progresso da configuração' })).toHaveCount(0)
   })
+})
+
+
+for (const kind of ['price', 'name', 'duration', 'disabled', 'removed'] as const) {
+  test(`O1 — ${kind} changed after review requires a new agreement without losing contacts`, async ({ page, browser, integration }) => {
+    await prepareBooking(page, integration)
+    const admin = await browser.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' })
+    try {
+      expect((await post(admin, '/api/admin/login', { email: 'admin@e2e.example.test', password })).status()).toBe(200)
+      const token = await csrf(admin)
+      const url = `${env.backendURL}/api/admin/services/${integration.serviceId}`
+      const patch = kind === 'price' ? { priceCents: 5000 } : kind === 'name' ? { name: 'Corte E2E atualizado' } : kind === 'duration' ? { durationMinutes: 75 } : { isActive: false }
+      const result = kind === 'removed'
+        ? await admin.request.delete(url, { headers: { 'X-XSRF-TOKEN': token } })
+        : await admin.request.patch(url, { data: patch, headers: { 'X-XSRF-TOKEN': token } })
+      expect(result.status()).toBe(kind === 'removed' ? 204 : 200)
+      let writes = 0
+      page.on('request', request => { if (new URL(request.url()).pathname === '/api/bookings' && request.method() === 'POST') writes++ })
+      await page.getByRole('button', { name: 'Confirmar agendamento', exact: true }).click()
+      await expect(page.getByRole('alert')).toContainText('A oferta foi alterada')
+      expect(writes).toBe(0)
+      expect(rows('SELECT * FROM bookings')).toEqual([])
+      expect(rows('SELECT * FROM customers')).toEqual([])
+      if (kind === 'removed' || kind === 'disabled') {
+        await expect(page.getByRole('alert')).toContainText('não está mais disponível')
+        await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeDisabled()
+      } else {
+        await expect(page.getByRole('alert')).toContainText(kind === 'price' ? 'preço de' : kind === 'name' ? 'nome de' : 'duração de')
+        await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+        await pickDay(page, integration.date)
+        await page.getByRole('radio', { name: '13:00', exact: true }).check()
+        await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+        await expect(page.getByLabel('Nome completo')).toHaveValue('Cliente E2E')
+        await expect(page.getByLabel('Telefone', { exact: true })).toHaveValue('71999999999')
+        await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+        expect(writes).toBe(0)
+        const response = page.waitForResponse(r => new URL(r.url()).pathname === '/api/bookings' && r.request().method() === 'POST')
+        await page.getByRole('button', { name: 'Confirmar agendamento', exact: true }).click()
+        expect((await response).status()).toBe(201)
+        await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
+        expect(writes).toBe(1)
+        const booked = rows('SELECT * FROM bookings')[0]
+        expect(booked.service_price_cents_snapshot).toBe(kind === 'price' ? 5000 : 4500)
+        expect(Number(booked.ends_at_utc) - Number(booked.starts_at_utc)).toBe((kind === 'duration' ? 90 : 60) * 60000)
+      }
+    } finally { await admin.close() }
+  })
+}
+
+test('O2 — a service edit after preflight rejects a multi-service POST atomically and needs explicit reconfirmation', async ({ page, browser, integration }) => {
+  const admin = await browser.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' })
+  try {
+    expect((await post(admin, '/api/admin/login', { email: 'admin@e2e.example.test', password })).status()).toBe(200)
+    const created = await post(admin, '/api/admin/services', { name: 'Barba oferta E2E', priceCents: 2000, durationMinutes: 15 })
+    expect(created.status()).toBe(201)
+    const beard = (await created.json()).data as { id: number }
+    await page.goto('/')
+    await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+    await page.getByRole('checkbox', { name: /Barba oferta E2E/ }).check()
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+    await pickDay(page, integration.date)
+    await page.getByRole('radio', { name: '09:00', exact: true }).check()
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+    await page.getByLabel('Nome completo').fill('Contato oferta E2E')
+    await page.getByLabel('Telefone', { exact: true }).fill('71999999999')
+    await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+    let writes = 0
+    await page.route(`${env.backendURL}/api/bookings`, async route => {
+      if (route.request().method() === 'POST' && ++writes === 1) {
+        const token = await csrf(admin)
+        const edit = await admin.request.patch(`${env.backendURL}/api/admin/services/${beard.id}`, { data: { priceCents: 3000 }, headers: { 'X-XSRF-TOKEN': token } })
+        expect(edit.status()).toBe(200)
+      }
+      await route.continue()
+    })
+    const rejected = page.waitForResponse(r => new URL(r.url()).pathname === '/api/bookings' && r.request().method() === 'POST')
+    await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
+    const conflict = await rejected
+    expect(conflict.status()).toBe(409)
+    const error = await conflict.json()
+    expect(error.code).toBe('BOOKING_OFFER_CHANGED')
+    expect(JSON.stringify(error)).not.toMatch(/71999999999|Contato oferta|customerId|sqlite/i)
+    await expect(page.getByRole('alert')).toContainText('Barba oferta E2E: preço de')
+    expect(writes).toBe(1)
+    expect(rows('SELECT * FROM bookings')).toEqual([])
+    expect(rows('SELECT * FROM booking_services')).toEqual([])
+    expect(rows('SELECT * FROM customers')).toEqual([])
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+    await pickDay(page, integration.date)
+    await page.getByRole('radio', { name: '13:00', exact: true }).check()
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+    await expect(page.getByLabel('Nome completo')).toHaveValue('Contato oferta E2E')
+    await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+    const accepted = page.waitForResponse(r => new URL(r.url()).pathname === '/api/bookings' && r.request().method() === 'POST')
+    await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
+    expect((await accepted).status()).toBe(201)
+    await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
+    expect(writes).toBe(2)
+    expect(rows('SELECT service_price_cents_snapshot FROM bookings')[0].service_price_cents_snapshot).toBe(7500)
+    expect(rows('SELECT * FROM booking_services')).toHaveLength(2)
+  } finally { await admin.close() }
 })

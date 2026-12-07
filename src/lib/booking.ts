@@ -48,7 +48,9 @@ export type Availability = {
   policy: BookingPolicy
   slots: AvailabilitySlot[]
 }
+export type ReviewedService = Pick<PublicService, 'id' | 'name' | 'priceCents' | 'durationMinutes'>
 export type BookingInput = {
+  reviewedServices: ReviewedService[]
   serviceIds: number[]
   localDate: string
   startsAtMinute: number

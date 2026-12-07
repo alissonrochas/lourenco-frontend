@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { changedOfferMessage, sameOffer, snapshotOffer } from '@/lib/bookingOffer'
 import {
   ApiError,
   BookingDateOutOfRangeError,
@@ -7,15 +8,12 @@ import {
   BookingOutcomeUnknownError,
   createPublicBooking,
   errorMessage,
-  findCustomerName,
   getPublicAvailability,
   getPublicServices,
 } from '@/lib/api'
 import {
   contactError,
   dateWithinPolicy,
-  isValidPhone,
-  phoneDigits,
   todayInSaoPaulo,
   MAX_BOOKING_SERVICES,
   type BookingPolicy,
@@ -31,8 +29,6 @@ const INVALID_DATE =
   'Escolha uma data válida dentro do período informado pela barbearia.'
 const SLOT_CHANGED =
   'Este horário acabou de ficar indisponível. Atualize os horários e escolha outro. Seus dados foram mantidos.'
-/** Waits for a pause in typing before looking for the name. */
-const LOOKUP_DELAY = 400
 const retryAt = (error: unknown) =>
   error instanceof ApiError && error.status === 429
     ? Date.now() + (error.retryAfterSeconds ?? 60) * 1000
@@ -41,6 +37,7 @@ const retryAt = (error: unknown) =>
 export function usePublicBooking() {
   const [step, setStep] = useState(0)
   const [services, setServices] = useState<PublicService[]>([])
+  const [reviewed, setReviewed] = useState<PublicService[] | null>(null)
   const [serviceIds, setServiceIds] = useState<number[]>([])
   const [servicesLoading, setServicesLoading] = useState(true)
   const [servicesError, setServicesError] = useState<string | null>(null)
@@ -55,8 +52,6 @@ export function usePublicBooking() {
   const [slotsRetryAt, setSlotsRetryAt] = useState(0)
   const [name, setNameValue] = useState('')
   const [phone, setPhoneValue] = useState('')
-  // The name that came from the phone, until the customer changes it.
-  const [foundName, setFoundName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [postRetryAt, setPostRetryAt] = useState(0)
@@ -71,8 +66,6 @@ export function usePublicBooking() {
   const slotsRequest = useRef<AbortController | null>(null)
   const serviceRequest = useRef<AbortController | null>(null)
   const postRequest = useRef<AbortController | null>(null)
-  const lookedUp = useRef('')
-  const lookupRetryAt = useRef(0)
   const generation = useRef(0)
   const currentPolicy = useRef<BookingPolicy | null>(null)
   const currentDate = useRef('')
@@ -99,6 +92,7 @@ export function usePublicBooking() {
     setPolicyError(null)
   }
   function invalidateSlot() {
+    setReviewed(null)
     generation.current++
     slotsRequest.current?.abort()
     setSlot(null)
@@ -209,30 +203,6 @@ export function usePublicBooking() {
     // Initial catalogue and lifecycle listeners only; callbacks read current refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const digits = isValidPhone(phone) ? phoneDigits(phone) : ''
-  useEffect(() => {
-    // Only on the contact stage, so the name never changes during the review.
-    if (step !== 2 || !digits || digits === lookedUp.current) return
-    const controller = new AbortController()
-    const timer = setTimeout(async () => {
-      if (Date.now() < lookupRetryAt.current) return
-      try {
-        const found = await findCustomerName(digits, controller.signal)
-        if (controller.signal.aborted) return
-        lookedUp.current = digits
-        if (!found) return
-        setFoundName(found)
-        setNameValue((current) => (current.trim() ? current : found))
-      } catch (failure) {
-        // This only saves typing: without an answer, the customer types the name.
-        if (!controller.signal.aborted) lookupRetryAt.current = retryAt(failure)
-      }
-    }, LOOKUP_DELAY)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [step, digits])
   resume.current = () => {
     if (
       step < 1 ||
@@ -251,17 +221,10 @@ export function usePublicBooking() {
   }
   function setName(value: string) {
     setNameValue(value)
-    setFoundName('')
     clearRefusal()
   }
   function setPhone(value: string) {
     setPhoneValue(value)
-    if (phoneDigits(value) !== phoneDigits(phone)) {
-      lookedUp.current = ''
-      // Another phone may be another person's. A typed name stays.
-      if (foundName && name === foundName) setNameValue('')
-      setFoundName('')
-    }
     clearRefusal()
   }
   function toggleService({ id }: PublicService) {
@@ -357,7 +320,10 @@ export function usePublicBooking() {
     else if (step === 2) {
       const message = contactError(name, phone)
       if (message) setError(message)
-      else setStep(3)
+      else {
+        setReviewed(chosen.map(item => ({ ...item })))
+        setStep(3)
+      }
     }
   }
   function back(target = step - 1) {
@@ -376,6 +342,28 @@ export function usePublicBooking() {
     setConfirmation(null)
     setStep(0)
   }
+  async function recoverOffer(previous: PublicService[], latest?: PublicService[]) {
+    invalidateSlot()
+    setStep(0)
+    setServicesLoading(true)
+    setServicesError(null)
+    try {
+      const current = latest ?? await getPublicServices(AbortSignal.any([postRequest.current!.signal, AbortSignal.timeout(20_000)]))
+      if (!alive.current) return
+      setServices(current)
+      setServiceIds(ids => ids.filter(id => current.some(item => item.id === id)))
+      setError(changedOfferMessage(previous, current))
+    } catch (failure) {
+      if (!alive.current) return
+      // A rejected offer is safe to reread, but never safe to submit again automatically.
+      setServices([])
+      setServicesError(errorMessage(failure))
+      setServicesRetryAt(retryAt(failure))
+      setError('A oferta foi alterada. Não foi possível atualizar os serviços. Atualize a lista e revise antes de confirmar novamente. Seus dados foram mantidos.')
+    } finally {
+      if (alive.current) setServicesLoading(false)
+    }
+  }
   async function confirm() {
     if (
       submitting.current ||
@@ -385,7 +373,8 @@ export function usePublicBooking() {
       Date.now() < postRetryAt ||
       Date.now() < slotsRetryAt ||
       chosen.length === 0 ||
-      !slot
+      !slot ||
+      !reviewed
     )
       return
     const invalid = contactError(name, phone)
@@ -403,7 +392,8 @@ export function usePublicBooking() {
       setError(INVALID_DATE)
       return
     }
-    const ids = chosen.map((item) => item.id)
+    const previous = reviewed
+    const ids = previous.map((item) => item.id)
     submitting.current = true
     setPending(true)
     setError(null)
@@ -416,6 +406,13 @@ export function usePublicBooking() {
     try {
       // Fresh server read before every POST: handles real midnight/config changes even
       // when the device clock is wrong. It never resends or retries a write.
+      const catalogue = await getPublicServices(controller.signal)
+      if (!alive.current) return
+      controller.signal.throwIfAborted()
+      if (!sameOffer(previous, catalogue)) {
+        await recoverOffer(previous, catalogue)
+        return
+      }
       const fresh = await getPublicAvailability(date, ids, controller.signal)
       clearTimeout(readTimeout)
       if (!alive.current) return
@@ -429,15 +426,20 @@ export function usePublicBooking() {
             item.endsAtMinute === slot.endsAtMinute,
         )
       ) {
-        invalidateSlot()
-        setStep(1)
-        setError(SLOT_CHANGED)
+        const current = await getPublicServices(controller.signal)
+        if (!sameOffer(previous, current)) await recoverOffer(previous, current)
+        else {
+          invalidateSlot()
+          setStep(1)
+          setError(SLOT_CHANGED)
+        }
         return
       }
       attemptedWrite = true
       const result = await createPublicBooking(
         {
           serviceIds: ids,
+          reviewedServices: snapshotOffer(previous),
           localDate: date,
           startsAtMinute: slot.startsAtMinute,
           name: name.trim(),
@@ -449,12 +451,14 @@ export function usePublicBooking() {
         setConfirmation(result)
         setNameValue('')
         setPhoneValue('')
-        setFoundName('')
-        lookedUp.current = ''
       }
     } catch (failure) {
       if (!alive.current) return
-      if (failure instanceof BookingDateOutOfRangeError)
+      if (failure instanceof ApiError && (
+        (failure.status === 409 && failure.code === 'BOOKING_OFFER_CHANGED') ||
+        (failure.status === 422 && failure.code === 'BOOKING_SERVICE_UNAVAILABLE')
+      )) await recoverOffer(previous)
+      else if (failure instanceof BookingDateOutOfRangeError)
         recoverDate(failure, ticket, clientDay)
       else if (failure instanceof PublicBookingNotAcceptedError) {
         setPolicyRejected(true)
@@ -505,7 +509,7 @@ export function usePublicBooking() {
   return {
     step,
     services,
-    chosen,
+    chosen: step === 3 && reviewed ? reviewed : chosen,
     servicesLoading,
     servicesError,
     servicesRetryAt,
@@ -519,7 +523,6 @@ export function usePublicBooking() {
     slotsRetryAt,
     name,
     phone,
-    nameFound: !!foundName && name === foundName,
     error,
     pending,
     postRetryAt,

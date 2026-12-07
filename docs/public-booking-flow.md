@@ -20,7 +20,7 @@ A rota `/` consome o backend Adonis existente sem criar conta de cliente. O form
 
 Ao entrar em **Data**, o primeiro dia aceito vem escolhido e seus horários são consultados; escolher outro dia no carrossel consulta os horários na mesma tela. Mudanças de serviço/data invalidam a seleção de horário. Cada consulta tem AbortController e verificação da geração/data atual: resposta antiga não substitui a nova, mesmo que o transporte simulado ignore abort. Não há polling regular da API nem retry automático de POST. Uma checagem local por minuto e eventos de foco/visibilidade consultam novamente os limites quando muda a data estimada em São Paulo; o mesmo prazo de Retry-After é respeitado. Voltar às etapas mantém os dados enquanto a página estiver montada; voltar dos dados de contato para **Data** mantém o horário; voltar para **Serviço** o limpa, e a disponibilidade é consultada de novo ao avançar.
 
-Nos dados de contato, o telefone vem antes do nome. Com um telefone completo e após uma pausa de 400 ms na digitação, `POST /api/customers/lookup` busca o nome cadastrado, no máximo 20 vezes por IP a cada 10 minutos. O nome encontrado só preenche o campo vazio: um nome digitado não é trocado. Se o telefone mudar, sai somente o nome preenchido pela busca. Respostas de outro telefone ou recebidas fora dessa tela são ignoradas. Se a busca falhar ou atingir o limite, o cliente digita o nome. Quem informa o telefone completo de um cliente vê o nome dele; não há lista nem sugestão de telefones.
+Nos dados de contato, o telefone vem antes do nome, mas não é usado para consultar cadastros. O cliente informa o próprio nome em cada agendamento; nenhum nome é recuperado do backend a partir do telefone. Atributos nativos `autocomplete` continuam sob controle do navegador. O endpoint legado `POST /api/customers/lookup` permanece compatível com consumidores antigos, respondendo `{ "data": { "name": null } }` para qualquer telefone válido, cadastrado ou não, sem consultar clientes. Mantém validação, CSRF, limite de requisições e `Cache-Control: no-store`. Um telefone conhecido não comprova sua posse; rate limiting não torna segura a divulgação de nomes. Recuperar dados cadastrais exigiria decisão de produto e verificação de posse, fora desta correção.
 
 A reserva de um telefone já cadastrado continua no cliente existente e não altera o nome salvo, mesmo que outro nome seja digitado.
 
@@ -29,6 +29,10 @@ O POST da reserva é enviado diretamente para `/api/bookings`, sem cadastro sepa
 ```json
 {
   "serviceIds": [7, 8],
+  "reviewedServices": [
+    { "id": 7, "name": "Corte", "priceCents": 4500, "durationMinutes": 45 },
+    { "id": 8, "name": "Barba", "priceCents": 3000, "durationMinutes": 30 }
+  ],
   "localDate": "2026-12-28",
   "startsAtMinute": 540,
   "name": "Cliente Exemplo",
@@ -36,7 +40,7 @@ O POST da reserva é enviado diretamente para `/api/bookings`, sem cadastro sepa
 }
 ```
 
-Os valores vêm das seleções reais. O cliente HTTP projeta explicitamente os cinco campos, sem preço, duração, status, UTC ou auditoria. Nome recebe trim e limite de 2–120 caracteres; telefone admite as mesmas formas básicas do cadastro, com 10–15 dígitos, até 30 caracteres formatados. O backend valida/normaliza novamente e resolve o Customer.
+Os valores vêm das seleções reais. O cliente HTTP projeta explicitamente os seis campos. Nome/preço/duração em `reviewedServices` são valores de comparação da revisão, sem autoridade para cobrança; não são snapshots de gravação, status, UTC ou auditoria. Nome recebe trim e limite de 2–120 caracteres; telefone admite as mesmas formas básicas do cadastro, com 10–15 dígitos, até 30 caracteres formatados. O backend valida/normaliza novamente e resolve o Customer.
 
 A confirmação 201 tem `{ data: { id, serviceName, priceCents, localDate, startsAtMinute, startsAtLocal, endsAtLocal, timezone, durationMinutes, status: 'confirmed' } }`. Com vários serviços, `serviceName` traz os nomes unidos por ` + ` e `priceCents` é o total. Nome/preço e horários apresentados vêm exclusivamente dessa resposta; o preço do catálogo/revisão não é usado como confirmação. Os horários dessa resposta incluem offset, diferentemente dos horários de parede da disponibilidade. A tela mostra somente serviço, data e horário. Nenhum dado pessoal adicional é esperado ou exibido. Nome/telefone do formulário são removidos do estado após sucesso.
 
@@ -64,7 +68,7 @@ Para exibir o prazo exato retornado pelo servidor, usar um proxy `/api` na mesma
 - 403/419 de CSRF: manter o tratamento existente e orientar atualização da página; não reenviar o POST automaticamente.
 - Erro de rede/abort/timeout após despacho, resposta de sucesso inválida ou 500 inesperado: manter a revisão, avisar que a reserva pode ter sido criada e bloquear a confirmação e a volta às etapas. Não há tela separada para o resultado incerto.
 
-Antes de cada confirmação há uma leitura nova da disponibilidade, limitada a 20 segundos, validando a janela e se o mesmo intervalo (início e fim) ainda está livre. Falha/timeout nessa leitura não envia POST e não é resultado desconhecido. O POST mantém seu timeout próprio de 20 segundos. A janela entre leitura e gravação continua sujeita a concorrência; a API decide o resultado final. A preparação CSRF compartilhada mantém o ciclo original e não é abortada globalmente para outros consumidores. A navegação/desmontagem aborta a operação local e ignora atualizações tardias; isso **não garante rollback no servidor**.
+Antes de cada confirmação há uma leitura do catálogo para detectar alterações da oferta e uma leitura nova da disponibilidade, limitada a 20 segundos, validando a janela e se o mesmo intervalo (início e fim) ainda está livre. Falha/timeout nessa leitura não envia POST e não é resultado desconhecido. O POST mantém seu timeout próprio de 20 segundos. A janela entre leitura e gravação continua sujeita a concorrência; a API decide o resultado final. A preparação CSRF compartilhada mantém o ciclo original e não é abortada globalmente para outros consumidores. A navegação/desmontagem aborta a operação local e ignora atualizações tardias; isso **não garante rollback no servidor**.
 
 **Não há idempotência no backend.** Se a conexão cair após o envio, a reserva pode ter sido criada sem a resposta chegar. A interface não afirma sucesso nem falha, não repete automaticamente e orienta contato com a barbearia pelo canal já conhecido, sem inventar número. Sair/recarregar perde o estado local e pode esconder essa incerteza: o cliente deve verificar com a barbearia antes de enviar novamente. Não há recuperação pública por telefone/ID nem token de cancelamento nesta etapa.
 
@@ -116,3 +120,16 @@ Para integração real, com o backend da PR #18 na pasta irmã (ou `E2E_BACKEND_
 As limitações de posse não verificada do telefone, inferência indireta por recusa e ausência de idempotência pública continuam. Recarregar a página perde os dados e eventual estado incerto; não foi acrescentada recuperação por telefone. Esta etapa não declara prontidão para produção, não muda o backend e não realiza merge/deploy.
 
 Resultado final da suíte versionada: **44 E2E reais aprovados (22 desktop e 22 mobile)** com o backend da PR #18 em `f823e60e745ba36932eea4eced5b5ce9032601ff`. O harness confirmou preservação de arquivos originais e remoção de processos/bancos descartáveis. Não foram usados patches externos à PR para esse resultado.
+
+
+### Concordância explícita — estabilização 1.1
+
+Ao abrir a revisão, o hook congela os dados dos serviços mostrados. O POST inclui `reviewedServices` com ID, nome, preço e duração bruta de cada item. O catálogo continua informativo; a verificação decisiva acontece na transação do backend, após obter o writer lock.
+
+Mudanças detectadas no catálogo ou HTTP 409 `BOOKING_OFFER_CHANGED` invalidam revisão/horário e voltam à seleção. O feedback informa nome anterior/novo, preço anterior/novo, duração anterior/nova ou serviço indisponível. Contatos permanecem em memória. Serviços disponíveis continuam selecionados; removidos/inativos exigem outra escolha. É necessário escolher horário, revisar e confirmar novamente. Nenhum POST é reenviado automaticamente.
+
+Se a duração mudar entre a leitura do catálogo e a disponibilidade, o hook relê o catálogo antes de classificar o conflito de intervalo. Serviço indisponível na leitura 422 também desencadeia recuperação da oferta. Se o catálogo não puder ser recuperado após uma rejeição definitiva, a revisão antiga fica bloqueada até atualização explícita da lista. Falha de catálogo antes do POST não é resultado incerto; falha de rede depois do despacho continua incerta e sem reenvio.
+
+Além de validar o formato de um 201, o cliente confere nomes, total, duração ocupada, data e início contra os termos enviados. Uma confirmação incompatível é tratada como resultado incerto, pois pode já ter sido gravada; não é exibida como sucesso nem reenviada. O servidor continua sendo a autoridade de preço e calcula os snapshots exclusivamente do banco.
+
+O contrato mudou somente no POST público: consumidores sem `reviewedServices` recebem 422. Coordenar a entrega dos dois projetos e solicitar atualização de páginas antigas. Não há fallback inseguro, armazenamento local de dados pessoais, nova autenticação, pagamento ou dependência externa.

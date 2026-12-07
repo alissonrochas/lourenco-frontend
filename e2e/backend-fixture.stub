@@ -146,6 +146,7 @@ export default class RealE2eFixture extends BaseCommand {
           free = slot.endsAtMinute
           await creation.create({
             serviceIds: [service.id],
+            reviewedServices: [{ id: service.id, name: service.name, priceCents: service.priceCents, durationMinutes: service.durationMinutes }],
             localDate,
             startsAtMinute: slot.startsAtMinute,
             name: 'Cliente Paginação E2E',
