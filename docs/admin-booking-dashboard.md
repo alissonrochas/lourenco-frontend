@@ -113,3 +113,10 @@ Vitest/Testing Library usam fetch simulado e cobrem sessão/login/logout, privac
 Para validar com backend real, usar um ambiente de testes autorizado: entrar com admin, consultar dias/períodos e páginas, cancelar uma reserva futura com motivo, conferir status/auditoria na releitura, tentar disputa entre administradores e verificar 401/403/CSRF/409/503. Recarregar a disponibilidade pública deve refletir o cancelamento conforme as regras do calendário. Esses passos fazem escritas reais: não executá-los contra banco de desenvolvimento ou produção sem autorização.
 
 A validação visual/interativa usa Chrome headless em desktop/mobile com todas as APIs simuladas, sem acesso ao banco real; não substitui integração ponta a ponta. Backend, migrations, banco, lockfile e arquivos de ambiente permanecem preservados.
+
+
+## Reflow com texto ampliado
+
+A navegação preserva as cinco ações e passa a mais linhas quando falta espaço, sem reduzir a fonte. O conteúdo reserva a altura real da barra fixa; o fundo original do cabeçalho acompanha sua altura. Serviços, clientes e configurações redistribuem seus elementos conforme o espaço disponível em unidades de texto, preservando nomes, telefone, preço e ações.
+
+A regressão Playwright R1 abre as cinco seções em 320, 360, 390, 768 e 1440 px, a 100% e 200% de fonte raiz (50 combinações por projeto), com nomes e telefone sintéticos longos. Verifica largura do documento, legibilidade, conteúdo dos controles, separação da marca, reserva da barra, Tab/Enter e foco visível. Capturas e medições são anexadas ao relatório Playwright. Viewport mobile não substitui validação em aparelho físico; ampliação da fonte raiz não é uma certificação de acessibilidade.

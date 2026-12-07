@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { Calendar, House, Scissors, Settings, Users } from 'lucide-react'
 import { Feedback } from '@/components/Feedback'
@@ -36,6 +36,41 @@ export function AdminPanel({
   // Saving in a section must finish before another section is opened.
   const [busy, setBusy] = useState(false)
   const content = useRef<HTMLDivElement>(null)
+  const navigation = useRef<HTMLElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const nav = navigation.current
+    const shell = panel.current?.closest<HTMLElement>('.site-shell')
+    const header = shell?.querySelector<HTMLElement>('.site-header')
+    if (!shell || !header) return
+    const measure = () => {
+      const height = nav && getComputedStyle(nav).position === 'fixed'
+        ? nav.getBoundingClientRect().height
+        : 0
+      shell.style.setProperty('--panel-bar', `${height}px`)
+      // Enlarged desktop labels may need their own row below the brand.
+      const brand = shell.querySelector<HTMLElement>('.site-brand')
+      const stacked = nav && brand && getComputedStyle(nav).position === 'absolute'
+        && nav.getBoundingClientRect().left < brand.getBoundingClientRect().right + 8
+      if (nav) nav.style.top = stacked ? `${header.getBoundingClientRect().height}px` : ''
+      shell.style.setProperty('--admin-navigation-reserve', `${stacked ? nav.getBoundingClientRect().height : 0}px`)
+      shell.style.setProperty('--admin-header-height', `${header.getBoundingClientRect().height}px`)
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    if (nav) observer?.observe(nav)
+    observer?.observe(header)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      shell.style.removeProperty('--panel-bar')
+      shell.style.removeProperty('--admin-header-height')
+      shell.style.removeProperty('--admin-navigation-reserve')
+      nav?.style.removeProperty('top')
+    }
+  }, [session.pending])
 
   function go(next: Section) {
     flushSync(() => setSection(next))
@@ -48,11 +83,11 @@ export function AdminPanel({
   }
 
   return (
-    <div className="admin-app">
+    <div ref={panel} className="admin-app">
       <NotificationsButton />
       <ProfileMenu user={user} pending={session.pending} onLogout={session.logout} />
       {!session.pending && (
-        <nav className="admin-sections" aria-label="Seções administrativas">
+        <nav ref={navigation} className="admin-sections" aria-label="Seções administrativas">
           {sections.map(({ id, label, Icon }) => (
             <button
               key={id}

@@ -1185,3 +1185,84 @@ test('O2 — a service edit after preflight rejects a multi-service POST atomica
     expect(rows('SELECT * FROM booking_services')).toHaveLength(2)
   } finally { await admin.close() }
 })
+
+
+test('R1 — all administrative sections reflow at five widths and two font sizes without overlapping keyboard controls', async ({ page, integration }, testInfo) => {
+  await login(page)
+  await chooseDay(page, integration.date)
+  const token = await csrf(page.context())
+  const serviceId = rows('SELECT id FROM services ORDER BY id')[0].id
+  const longName = 'Serviço de cuidados personalizados '.repeat(3).trim()
+  const changed = await page.request.patch(`${env.backendURL}/api/admin/services/${serviceId}`, {
+    headers: { 'X-XSRF-TOKEN': token }, data: { name: longName },
+  })
+  expect(changed.status()).toBe(200)
+  const customerName = 'Cliente sintético com sobrenome extenso '.repeat(3).trim()
+  const customer = await post(page.context(), '/api/admin/customers', { name: customerName, phone: '551199999999999' })
+  expect(customer.status()).toBe(201)
+  const measurements = []
+  const sections = ['Início', 'Agenda', 'Serviços', 'Clientes', 'Config.']
+  for (const width of [320, 360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 })
+    for (const font of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value }, font)
+      for (const section of sections) {
+        const button = page.getByRole('navigation', { name: 'Seções administrativas' }).getByRole('button', { name: section, exact: true })
+        await button.focus()
+        await page.keyboard.press('Enter')
+        await expect(button).toHaveAttribute('aria-current', 'page')
+        await expect(page.getByText(/Carregando/)).toHaveCount(0)
+        await page.evaluate(() => document.fonts.ready)
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+        const navigation = page.getByRole('navigation', { name: 'Seções administrativas' })
+        await navigation.getByRole('button').first().focus()
+        for (let index = 1; index < sections.length; index++) {
+          await page.keyboard.press('Tab')
+          await expect(navigation.getByRole('button').nth(index)).toBeFocused()
+        }
+        await button.focus()
+        const geometry = await page.evaluate(() => {
+          const nav = document.querySelector<HTMLElement>('.admin-sections')!
+          const controls = [...nav.querySelectorAll('button')]
+          const contained = (el: Element) => {
+            const box = el.getBoundingClientRect()
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            return [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1)
+          }
+          return {
+            viewport: innerWidth, document: document.documentElement.scrollWidth,
+            headerBoxes: [...document.querySelectorAll('.site-brand > span, .profile-menu summary, .notifications-button')].map(el => ({className: el.className, rect: el.getBoundingClientRect().toJSON()})),
+            navigationTextContained: controls.every(contained),
+            brandClear: [...document.querySelectorAll('.site-brand > span')].every(el => {
+              const a = el.getBoundingClientRect()
+              return [...document.querySelectorAll('.profile-menu summary, .notifications-button, .admin-sections button')].every(control => {
+                const b = control.getBoundingClientRect()
+                return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom
+              })
+            }),
+            readable: [...document.querySelectorAll<HTMLElement>('.service-data, .customer-data, .settings-text')].every(el => el.clientWidth >= parseFloat(getComputedStyle(el).fontSize) * 3 && el.scrollWidth <= el.clientWidth + 1),
+            dateContained: [...document.querySelectorAll<HTMLElement>('.panel-date')].every(el => el.scrollWidth <= el.clientWidth + 1),
+            reservedNavigation: parseFloat(getComputedStyle(document.querySelector('.site-shell')!).getPropertyValue('--panel-bar')),
+            navigationHeight: getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().height : 0,
+          }
+        })
+        measurements.push({ width, font, section, ...geometry })
+        expect.soft(geometry.document, `${section} ${width} ${font}: document overflow`).toBeLessThanOrEqual(width + 1)
+        expect.soft(geometry.navigationTextContained, `${section} ${width} ${font}: navigation labels`).toBe(true)
+        expect.soft(geometry.readable, `${section} ${width} ${font}: readable content`).toBe(true)
+        expect.soft(geometry.brandClear, `${section} ${width} ${font}: header overlap`).toBe(true)
+        expect.soft(geometry.dateContained, `${section} ${width} ${font}: date`).toBe(true)
+        expect.soft(Math.abs(geometry.reservedNavigation - geometry.navigationHeight)).toBeLessThanOrEqual(1)
+        const focus = await button.evaluate(el => ({ style: getComputedStyle(el).outlineStyle, width: parseFloat(getComputedStyle(el).outlineWidth) }))
+        expect.soft(focus.style).toBe('solid')
+        expect.soft(focus.width).toBeGreaterThanOrEqual(3)
+        if ((width === 320 && font === '200%') || (width === 1440 && font === '100%'))
+          await page.screenshot({ path: testInfo.outputPath(`reflow-${width}-${font}-${section.replace('.', '')}.png`), fullPage: true })
+        if (section === 'Serviços') await expect(page.getByRole('heading', { name: longName })).toBeVisible()
+        if (section === 'Clientes') await expect(page.getByText(customerName, { exact: true })).toBeVisible()
+      }
+    }
+  }
+  await testInfo.attach('administrative-reflow-50', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
+})
