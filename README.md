@@ -108,9 +108,9 @@ Veja [docs/admin-service-management.md](docs/admin-service-management.md) para c
 
 ## Gestão de horários e bloqueios
 
-**O painel não abre este editor no momento:** em **Config.**, "Horário de funcionamento" mostra "Em desenvolvimento". O código e a API continuam no projeto e permitem editar o funcionamento semanal, intervalos, bloqueios semanais e exceções por data. Toda escrita exige confirmação, CSRF e revisão ETag/If-Match. Reservas confirmadas conflitantes impedem a alteração inteira; nenhuma reserva é modificada automaticamente.
+Em `/admin`, abrir **Config. → Horário de funcionamento** para editar o funcionamento semanal, intervalos, bloqueios semanais e exceções por data. Toda escrita exige confirmação, CSRF e revisão ETag/If-Match. Rascunhos pedem confirmação antes de descarte; uma escrita incerta exige reconciliação antes de nova tentativa. Reservas confirmadas conflitantes impedem a alteração inteira; nenhuma reserva é modificada automaticamente. Consulte [a documentação do editor](docs/admin-schedule-management.md) para contratos, limites e testes reais T1–T6 pela navegação de produção.
 
-Esta seção depende da [PR #15 do backend](https://github.com/alissonrochas/lourenco-backend/pull/15). Leia [docs/admin-schedule-management.md](docs/admin-schedule-management.md) para contratos, precedência de fechamentos, bloqueios de 60 minutos, revisões concorrentes, recuperação de falhas e testes reais.
+Requer o contrato de calendário já integrado na main backend validada (`8ec82e3f98d27f2253beb8bca0d2aabf2a791285`), incluindo ETag exposto por CORS e If-Match permitido. Não há novas migrations ou endpoints nesta integração.
 
 
 ## Política pública de reservas — R04

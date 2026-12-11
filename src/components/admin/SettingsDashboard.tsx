@@ -9,10 +9,7 @@ const items: Item[] = [
     title: 'Horário de funcionamento',
     summary: 'Dias e horários de atendimento',
     Icon: Clock,
-    plans: [
-      'Aqui será possível configurar as outras semanas, de forma semelhante ao primeiro acesso, com horários de atendimento e intervalos personalizados para um ou vários dias.',
-      'Os dias que não forem configurados seguirão a última configuração feita para o mesmo dia da semana.',
-    ],
+    plans: [],
   },
   {
     title: 'Segurança',
@@ -28,8 +25,8 @@ const items: Item[] = [
   },
 ]
 
-/** None of the settings is ready: each one only says what is planned. */
-export function SettingsDashboard() {
+/** Calendar settings use the existing editor; other entries remain planned. */
+export function SettingsDashboard({ onOpenSchedule }: { onOpenSchedule: () => void }) {
   const [selected, setSelected] = useState<Item | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const trigger = useRef<HTMLElement | null>(null)
@@ -46,8 +43,10 @@ export function SettingsDashboard() {
           <li key={item.title}>
             <button
               type="button"
-              aria-haspopup="dialog"
+              id={item.title === 'Horário de funcionamento' ? 'schedule-settings-link' : undefined}
+              aria-haspopup={item.title === 'Horário de funcionamento' ? undefined : 'dialog'}
               onClick={(event) => {
+                if (item.title === 'Horário de funcionamento') { onOpenSchedule(); return }
                 trigger.current = event.currentTarget
                 setSelected(item)
               }}

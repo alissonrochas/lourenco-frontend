@@ -40,7 +40,7 @@ function mockApi(handler?: Handler) {
   vi.stubGlobal('fetch', mock)
   return mock
 }
-// No section of the panel opens the editor for now, so it is rendered on its own.
+// Isolated controller/form tests; production navigation is covered below and in E2E.
 async function open() {
   const onDenied = vi.fn()
   const { unmount } = render(<ScheduleDashboard onDenied={onDenied} onBusy={vi.fn()} />)
@@ -55,6 +55,7 @@ function confirm() {
 }
 beforeEach(() => {
   document.cookie = 'XSRF-TOKEN=token; path=/'
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -240,4 +241,94 @@ it('clears section data and avoids storage when the panel closes', async () => {
   unmount()
   expect(screen.queryByLabelText('Abertura')).toBeNull()
   expect(storage).not.toHaveBeenCalled()
+})
+
+
+async function openProduction() {
+  window.history.replaceState({ idx: 0 }, '', '/admin')
+  render(<BrowserRouter><App /></BrowserRouter>)
+  await screen.findByRole('button', { name: 'Config.' })
+  fireEvent.click(screen.getByRole('button', { name: 'Config.' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Horário de funcionamento/ }))
+  await screen.findByLabelText('Dia da semana')
+}
+it('opens through production settings only after authentication and returns focus to the entry', async () => {
+  const mock = mockApi()
+  await openProduction()
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Horários' }))
+  expect(mock.mock.calls.some(([url]) => url.includes('/api/admin/booking-settings'))).toBe(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar para Configurações' }))
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Horário de funcionamento/ }))
+})
+it('keeps dirty forms when changing weekday, reloading, consulting, leaving settings or logging out is declined', async () => {
+  const mock = mockApi()
+  await openProduction()
+  fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '480' } })
+  vi.mocked(window.confirm).mockReturnValue(false)
+  fireEvent.change(screen.getByLabelText('Dia da semana'), { target: { value: '2' } })
+  expect((screen.getByLabelText('Dia da semana') as HTMLInputElement).value).toBe('1')
+  const reads = mock.mock.calls.length
+  for (const name of ['Recarregar calendário', 'Consultar data', 'Voltar para Configurações', 'Serviços'])
+    fireEvent.click(screen.getByRole('button', { name }))
+  fireEvent.click(screen.getByLabelText('Perfil'))
+  fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
+  expect(mock.mock.calls).toHaveLength(reads)
+  expect((screen.getByLabelText('Abertura') as HTMLInputElement).value).toBe('480')
+  const unload = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(unload)
+  expect(unload.defaultPrevented).toBe(true)
+  vi.mocked(window.confirm).mockReturnValue(true)
+  fireEvent.change(screen.getByLabelText('Dia da semana'), { target: { value: '2' } })
+  expect((screen.getByLabelText('Abertura') as HTMLInputElement).value).toBe('540')
+})
+it('tracks exceptional drafts and confirms before another read discards them', async () => {
+  mockApi()
+  await openProduction()
+  fireEvent.change(screen.getByLabelText('Motivo administrativo (opcional)'), { target: { value: 'Pausa especial' } })
+  vi.mocked(window.confirm).mockReturnValue(false)
+  fireEvent.click(screen.getByRole('button', { name: 'Recarregar calendário' }))
+  expect((screen.getByLabelText('Motivo administrativo (opcional)') as HTMLInputElement).value).toBe('Pausa especial')
+  vi.mocked(window.confirm).mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Recarregar calendário' }))
+  await waitFor(() => expect((screen.getByLabelText('Motivo administrativo (opcional)') as HTMLInputElement).value).toBe(''))
+})
+
+it('asks before saving one form would discard the other draft', async () => {
+  mockApi()
+  await openProduction()
+  fireEvent.change(screen.getByLabelText('Motivo administrativo (opcional)'), { target: { value: 'Rascunho privado' } })
+  fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '480' } })
+  vi.mocked(window.confirm).mockReturnValue(false)
+  review()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect((screen.getByLabelText('Motivo administrativo (opcional)') as HTMLTextAreaElement).value).toBe('Rascunho privado')
+  vi.mocked(window.confirm).mockReturnValue(true)
+  review()
+  expect(screen.getByRole('dialog')).toBeTruthy()
+  expect((screen.getByLabelText('Motivo administrativo (opcional)') as HTMLTextAreaElement).value).toBe('')
+})
+
+it('does not prompt after reverting a draft to the loaded values', async () => {
+  mockApi()
+  await openProduction()
+  fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '480' } })
+  fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '540' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar para Configurações' }))
+  expect(window.confirm).not.toHaveBeenCalled()
+  expect(screen.queryByLabelText('Dia da semana')).toBeNull()
+})
+it('blocks section navigation and logout until a pending save finishes', async () => {
+  const pending = deferred<Response>()
+  const mock = mockApi((_url, init) => init?.method === 'PATCH' ? pending.promise : undefined)
+  await openProduction()
+  fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '480' } })
+  review()
+  confirm()
+  await waitFor(() => expect(mock.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(1))
+  expect((screen.getByRole('button', { name: 'Serviços' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(screen.getByLabelText('Perfil'))
+  expect((screen.getByRole('button', { name: 'Sair da gestão' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(mock.mock.calls.some(([url]) => url.includes('/api/admin/logout'))).toBe(false)
+  await act(async () => pending.resolve(response(weekly)))
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Serviços' }) as HTMLButtonElement).disabled).toBe(false))
 })

@@ -7,9 +7,11 @@ export function ProfileMenu({
   user,
   pending,
   onLogout,
+  blocked = false,
 }: {
   user: AdminUser
   pending: boolean
+  blocked?: boolean
   onLogout: () => void
 }) {
   const menu = useRef<HTMLDetailsElement>(null)
@@ -37,7 +39,7 @@ export function ProfileMenu({
       <div>
         {user.fullName && <strong>{user.fullName}</strong>}
         <p>{user.email}</p>
-        <Button type="button" variant="outline" size="sm" onClick={onLogout} disabled={pending}>
+        <Button type="button" variant="outline" size="sm" onClick={onLogout} disabled={pending || blocked}>
           {pending ? 'Saindo…' : 'Sair da gestão'}
         </Button>
       </div>

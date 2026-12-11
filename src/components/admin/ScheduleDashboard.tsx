@@ -1,17 +1,22 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, useLayoutEffect, type FormEvent } from 'react'
 import { Feedback } from '@/components/Feedback'
 import { useAdminSchedule } from '@/hooks/useAdminSchedule'
 import { useRetryCountdown } from '@/hooks/useRetryCountdown'
 import { weekdays, type DayPatch, type ExceptionInput } from '@/lib/adminSchedule'
 import { formatDate, formatTime, todayInSaoPaulo } from '@/lib/booking'
 import { WeeklyScheduleForm, DateExceptionForm } from './ScheduleForms'
+import { confirmScheduleDiscard } from '@/hooks/useScheduleNavigationGuard'
 import { ScheduleConfirmDialog } from './ScheduleConfirmDialog'
 export function ScheduleDashboard({
   onDenied,
   onBusy,
+  onDirtyChange,
+  onBack,
 }: {
   onDenied: (failure: unknown) => void
   onBusy: (busy: boolean) => void
+  onDirtyChange?: (dirty: boolean) => void
+  onBack?: () => void
 }) {
   const flow = useAdminSchedule(onDenied, onBusy),
     wait = useRetryCountdown(flow.retryAt)
@@ -26,7 +31,17 @@ export function ScheduleDashboard({
     trigger = useRef<HTMLElement | null>(null)
   const disabled =
     flow.pending || flow.loading || !flow.data || flow.needsRefresh || wait > 0 || !!review
+  const [weeklyDirty, setWeeklyDirty] = useState(false)
+  const [dateDirty, setDateDirty] = useState(false)
+  const [weeklyReset, setWeeklyReset] = useState(0)
+  const [dateReset, setDateReset] = useState(0)
+  const dirty = weeklyDirty || dateDirty
+  useLayoutEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
+  useLayoutEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
   function prepare(kind: 'weekly' | 'date', input: DayPatch | ExceptionInput, summary: string) {
+    if (!confirmScheduleDiscard(kind === 'weekly' ? dateDirty : weeklyDirty)) return
+    if (kind === 'weekly' && dateDirty) setDateReset(value => value + 1)
+    if (kind === 'date' && weeklyDirty) setWeeklyReset(value => value + 1)
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setReview({ kind, input, summary })
   }
@@ -35,13 +50,14 @@ export function ScheduleDashboard({
   }
   function consult(e: FormEvent) {
     e.preventDefault()
-    if (!flow.pending) {
+    if (!flow.pending && confirmScheduleDiscard(dirty)) {
       setReview(null)
       flow.refresh(queryDate)
     }
   }
   return (
-    <section className="admin-dashboard" aria-labelledby="schedule-title">
+    <section className="admin-dashboard schedule-dashboard" aria-labelledby="schedule-title">
+      {onBack && <button type="button" className="booking-text-button" disabled={flow.pending} onClick={onBack}>Voltar para Configurações</button>}
       <header className="admin-agenda-heading">
         <div>
           <h3 id="schedule-title" ref={heading} tabIndex={-1}>
@@ -56,6 +72,7 @@ export function ScheduleDashboard({
           className="booking-secondary"
           disabled={flow.pending || wait > 0}
           onClick={() => {
+            if (!confirmScheduleDiscard(dirty)) return
             setReview(null)
             flow.refresh()
           }}
@@ -64,8 +81,7 @@ export function ScheduleDashboard({
         </button>
       </header>
       <p className="booking-note">
-        Recarregar, consultar outra data ou trocar o dia semanal descarta o formulário não salvo. A
-        disponibilidade pública sempre é calculada pelo servidor.
+        O funcionamento semanal se repete nas próximas semanas. Exceções bloqueiam datas ou horas específicas; liberar um bloqueio não abre um dia fechado. Alterações não salvas exigem confirmação antes de sair ou recarregar.
       </p>
       <Feedback message={flow.notice} />
       {!review && <Feedback message={flow.error} error />}
@@ -84,7 +100,7 @@ export function ScheduleDashboard({
             <select
               disabled={disabled}
               value={weekday}
-              onChange={(e) => setWeekday(Number(e.target.value))}
+              onChange={(e) => { if (confirmScheduleDiscard(weeklyDirty)) setWeekday(Number(e.target.value)) }}
             >
               {weekdays.map((name, i) => (
                 <option key={name} value={i + 1}>
@@ -94,7 +110,8 @@ export function ScheduleDashboard({
             </select>
           </label>
           <WeeklyScheduleForm
-            key={`${weekday}:${flow.data.weekly.tag}`}
+            key={`${weekday}:${flow.data.weekly.tag}:${weeklyReset}`}
+            onDirtyChange={setWeeklyDirty}
             day={flow.data.weekly.data.days[weekday - 1]}
             disabled={disabled}
             onReview={(input, summary) => prepare('weekly', input, summary)}
@@ -147,7 +164,8 @@ export function ScheduleDashboard({
               ))}
             </ul>
             <DateExceptionForm
-              key={`${flow.date}:${flow.data.dates.tag}`}
+              key={`${flow.date}:${flow.data.dates.tag}:${dateReset}`}
+              onDirtyChange={setDateDirty}
               date={flow.date}
               disabled={disabled}
               onReview={(input, summary) => prepare('date', input, summary)}

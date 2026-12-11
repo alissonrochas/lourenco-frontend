@@ -1016,3 +1016,15 @@ body {
 @container admin-header (max-width: 14rem) {
   .site-brand > span:last-child { flex-basis: 100%; }
 }
+
+/* The existing editor follows the panel's text scale and reflows without clipping. */
+/* Bound nested padding so enlarged text retains space for native date segments. */
+.schedule-dashboard { min-width: 0; padding: clamp(10px, 2vw, 16px); overflow-wrap: anywhere; }
+.schedule-dashboard .admin-agenda-heading { flex-wrap: wrap; }
+.schedule-dashboard .booking-secondary { max-width: 100%; overflow-wrap: anywhere; }
+.schedule-dashboard .schedule-pause { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.schedule-dashboard .schedule-hours { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
+.schedule-dashboard .schedule-hours label { min-width: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+.schedule-dashboard .schedule-query .schedule-field { flex: 1 1 12rem; max-width: 100%; }
+.schedule-dashboard input[type='checkbox'] { flex-shrink: 0; }
+.schedule-dashboard .schedule-form fieldset { padding: clamp(8px, 2vw, 12px); }

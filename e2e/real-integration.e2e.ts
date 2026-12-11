@@ -768,9 +768,9 @@ test('N1 — customer registration returns keyboard focus and public phones neve
 })
 
 async function schedule(page: Page, info: FixtureInfo) {
-  // Exercise the retained editor without adding an unapproved production navigation entry.
-  // This dev-only fixture verifies the real session before rendering the editor.
-  await page.goto('/e2e/fixtures/calendar-integration.html')
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'Config.', exact: true }).click()
+  await page.getByRole('button', { name: /^Horário de funcionamento/ }).click()
   await expect(page.getByLabel('Dia da semana')).toBeVisible()
   const response = await page.request.get(`${env.backendURL}/api/availability?date=${info.date}`)
   const body = await response.json()
@@ -1265,4 +1265,93 @@ test('R1 — all administrative sections reflow at five widths and two font size
     }
   }
   await testInfo.attach('administrative-reflow-50', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
+})
+
+
+test('R2 — production schedule editor reflows at five widths with normal and enlarged text', async ({ page, integration }, testInfo) => {
+  await login(page)
+  await schedule(page, integration)
+  await dateQuery(page, integration.date)
+  await page.getByLabel('Abrangência', { exact: true }).selectOption('slots')
+  const measurements = []
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  for (const width of [320,360,390,768,1440]) {
+    await page.setViewportSize({width,height:1000})
+    for (const font of ['100%','200%']) {
+      await page.evaluate(value => {document.documentElement.style.fontSize=value},font)
+      await page.evaluate(() => document.fonts.ready)
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const box = await page.evaluate(() => {
+        const date = document.querySelector<HTMLInputElement>('.schedule-query input[type=date]')!
+        const style = getComputedStyle(date)
+        const canvas = document.createElement('canvas').getContext('2d')!
+        canvas.font = style.font
+        const dateText = date.value.split('-').reverse().join('/')
+        const available = date.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        // Native segments are shadow UI: scrollWidth alone misses a truncated year.
+        const required = canvas.measureText(dateText).width + parseFloat(style.fontSize) + 10
+        const selectsReadable = [...document.querySelectorAll<HTMLSelectElement>('.schedule-dashboard select')].every(select => {
+          const font = getComputedStyle(select)
+          canvas.font = font.font
+          const text = select.selectedOptions[0]?.textContent ?? ''
+          return canvas.measureText(text).width + parseFloat(font.fontSize) + 8
+            <= select.clientWidth - parseFloat(font.paddingLeft) - parseFloat(font.paddingRight)
+        })
+        return {
+        selectsReadable, dateReadable: available >= required, dateAvailable: available, dateRequired: required,
+        document:document.documentElement.scrollWidth, viewport:innerWidth,
+        fields:[...document.querySelectorAll<HTMLElement>('.schedule-field,.schedule-hours label,.schedule-records li')].every(el=>el.scrollWidth<=el.clientWidth+1),
+        actions:[...document.querySelectorAll<HTMLElement>('.schedule-dashboard button')].every(el=>el.getBoundingClientRect().right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+1),
+      }
+      })
+      measurements.push({width,font,...box})
+      expect.soft(box.document,`${width} ${font} document`).toBeLessThanOrEqual(width+1)
+      expect.soft(box.fields,`${width} ${font} fields`).toBe(true)
+      expect.soft(box.dateReadable,`${width} ${font}: native date needs ${box.dateRequired}px, has ${box.dateAvailable}px`).toBe(true)
+      expect.soft(box.actions,`${width} ${font} actions`).toBe(true)
+      expect.soft(box.selectsReadable,`${width} ${font} selected text`).toBe(true)
+      const day = page.getByLabel('Dia da semana')
+      await day.focus()
+      await page.keyboard.press('Tab')
+      await expect(page.getByLabel('Atendimento ativo neste dia')).toBeFocused()
+      const focus = await page.getByLabel('Atendimento ativo neste dia').evaluate(el=>getComputedStyle(el).outlineStyle)
+      expect(focus).toBe('solid')
+      if (width===320 || width===1440) await page.screenshot({path:testInfo.outputPath(`schedule-${width}-${font}.png`),fullPage:true})
+    }
+  }
+  expect(errors).toEqual([])
+  await testInfo.attach('schedule-editor-reflow',{body:JSON.stringify(measurements,null,2),contentType:'application/json'})
+})
+
+test('R3 — dirty production drafts survive declined navigation and browser forward, then leave only with consent', async ({ page }) => {
+  await login(page)
+  await page.getByRole('link',{name:'Lourenço Barbearia, início'}).click()
+  await expect(page.getByRole('heading',{name:'Escolha seu cuidado.'})).toBeVisible()
+  await page.goBack()
+  await page.getByRole('button',{name:'Config.',exact:true}).click()
+  await page.getByRole('button',{name:/^Horário de funcionamento/}).click()
+  await expect(page.getByLabel('Abertura',{exact:true})).toHaveValue('540')
+  await page.getByLabel('Abertura',{exact:true}).selectOption('480')
+  for (const name of ['Voltar para Configurações','Recarregar calendário','Serviços']) {
+    page.once('dialog', async dialog=>{expect(dialog.type()).toBe('confirm');await dialog.dismiss()})
+    await page.getByRole('button',{name,exact:true}).click()
+    await expect(page.getByLabel('Abertura',{exact:true})).toHaveValue('480')
+  }
+  page.once('dialog',dialog=>dialog.dismiss())
+  await page.getByRole('link',{name:'Lourenço Barbearia, início'}).click()
+  await expect(page).toHaveURL(/\/admin$/)
+  const blocked = page.waitForEvent('dialog')
+  const cancelledNavigation = page.evaluate(()=>window.history.forward())
+  await (await blocked).dismiss()
+  await cancelledNavigation
+  await expect(page).toHaveURL(/\/admin$/)
+  await expect(page.getByLabel('Abertura',{exact:true})).toHaveValue('480')
+  const allowed = page.waitForEvent('dialog')
+  const acceptedNavigation = page.evaluate(()=>window.history.forward())
+  await (await allowed).accept()
+  await acceptedNavigation
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading',{name:'Escolha seu cuidado.'})).toBeVisible()
+  await expect(page.getByLabel('Dia da semana')).toHaveCount(0)
 })

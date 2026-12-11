@@ -1,6 +1,6 @@
 # Horários e bloqueios da agenda — Etapa 8
 
-> **Sem acesso pelo painel:** Config. agora abre a tela Configurações, em que "Horário de funcionamento" mostra "Em desenvolvimento". O código deste editor (`ScheduleDashboard`) e a API continuam no projeto. Os cenários E2E que dependem dessa tela (T1–T6) ficam pulados. A configuração inicial não mudou.
+> **Acesso de produção:** depois de entrar em `/admin`, abrir **Config. → Horário de funcionamento**. O editor existente é reutilizado, sem mudanças na configuração inicial ou no backend. T1–T6 usam essa navegação real, sem depender da fixture de desenvolvimento.
 
 ## Diagnóstico e contratos
 
@@ -19,7 +19,7 @@ Persistência existente: `booking_settings`, `weekly_opening_hours`, `weekly_bre
 
 ## Dependência backend
 
-O frontend depende da [PR #15 do backend](https://github.com/alissonrochas/lourenco-backend/pull/15), que acrescenta ETag/If-Match sem mudar corpos JSON, models, schema ou duração. Integrar/publicar esse contrato antes de disponibilizar o novo painel. Um backend anterior, proxy que remova ETag ou CORS desatualizado deixa a seção bloqueada com erro de revisão; não há fallback de escrita sem precondição.
+A main backend validada (`8ec82e3f98d27f2253beb8bca0d2aabf2a791285`) já fornece ETag/If-Match, proteção de reservas e os contratos utilizados. Esta etapa não altera o backend, models, schema ou duração. Um backend anterior, proxy que remova ETag ou CORS desatualizado deixa a seção bloqueada com erro de revisão; não há fallback de escrita sem precondição.
 
 A leitura fornece uma revisão forte entre aspas. Toda escrita do painel envia `If-Match`; o backend compara depois de adquirir a trava SQLite e antes de modificar dados. Uma revisão semanal cobre todos os dias; uma revisão de exceções cobre a data exata consultada. Mudança concorrente resulta em 409 e exige recarregar.
 
@@ -27,7 +27,7 @@ O contrato legado aceita escritores sem precondição para manter compatibilidad
 
 ## Funcionamento semanal
 
-Em `/admin`, escolher **Config.**, selecionar o dia da semana e editar os valores carregados. Nenhum horário de exemplo é aplicado como padrão da barbearia. Dias ausentes vêm do backend como fechados e não configurados.
+Em `/admin`, escolher **Config. → Horário de funcionamento**, selecionar o dia da semana e editar os valores carregados. Nenhum horário de exemplo é aplicado como padrão da barbearia. Dias ausentes vêm do backend como fechados e não configurados.
 
 - Atendimento ativo/inativo; abertura e encerramento de 10 em 10 minutos.
 - Abertura entre 00:00 e 23:00, encerramento até 24:00 (incluindo 23:59); pelo menos 60 minutos entre os dois. Os horários são oferecidos de 30 em 30 minutos, contados a partir da abertura. Não há expediente atravessando a meia-noite.
@@ -41,7 +41,7 @@ Salvar envia a configuração efetiva do dia, com arrays de intervalos e bloquei
 
 Consultar uma data carrega registros existentes, incluindo liberados, em ordem da API. A interface mostra motivo administrativo e estado, separados por dia inteiro ou faixa de uma hora. Os motivos não são enviados para endpoints públicos, URLs, storage ou logs.
 
-Escolher Bloquear/Liberar e Dia inteiro/Horários selecionados, marcar uma ou várias horas e informar motivo opcional (até 500 caracteres após trim). Motivo em branco é **omitido** para preservar o anterior; num registro novo permanece nulo. A UI não oferece limpeza de motivo nesta etapa.
+Escolher Bloquear/Liberar e Dia inteiro/Horários, marcar uma ou várias horas e informar motivo opcional (até 500 caracteres após trim). Motivo em branco é **omitido** para preservar o anterior; num registro novo permanece nulo. A UI não oferece limpeza de motivo nesta etapa.
 
 Exemplo de bloqueio parcial:
 
@@ -73,7 +73,7 @@ Início, Agenda, Serviços, Clientes e Config. compartilham sessão e navegaçã
 
 Toda escrita exige revisão e confirmação explícita. O diálogo nativo contém o foco, inicia na opção de voltar, fecha por Escape antes do envio e devolve foco ao controle de origem; quando ele não existe mais, usa o título da seção. Labels estão explicitamente associados aos controles. A lista de horas, formulários e navegação se adaptam ao mobile.
 
-Há lock síncrono contra cliques repetidos e bloqueio de navegação entre seções durante a escrita. Respostas antigas são descartadas por abort e geração. Recarregar, consultar outra data ou trocar o dia descarta o formulário não salvo, conforme aviso visível.
+Há lock síncrono contra cliques repetidos e bloqueio de navegação entre seções durante a escrita. Respostas antigas são descartadas por abort e geração. Trocar o dia, recarregar, consultar outra data, sair da seção ou efetuar logout exige confirmação nativa antes de descartar um rascunho. Cancelar mantém os valores locais. Salvar um formulário com alterações pendentes no outro também solicita confirmação antes de descartá-las. Sair pela marca ou pelo histórico do navegador recebe a mesma proteção; recarregar/fechar a página usa o aviso nativo `beforeunload`, sujeito às regras de ativação do navegador. Durante uma escrita, navegação e logout ficam bloqueados. A volta para Configurações devolve o foco ao acesso do editor.
 
 401/403 de autorização retiram dados; 422 mantém revisão para correção; 429 respeita Retry-After ou o fallback já existente; 404/409 exigem recarregar. Rede, timeout, 5xx ou sucesso com contrato/revisão inválidos bloqueiam outra escrita até **reconciliação bem-sucedida**. Nenhuma operação incerta é reenviada automaticamente. Uma leitura que falha não desbloqueia o painel.
 
@@ -86,7 +86,7 @@ npm test
 npm run lint
 npm run typecheck
 npm run build
-# Backend da PR #15 com dependências instaladas em ../backend:
+# Backend compatível com dependências instaladas em ../backend:
 E2E_BROWSER_CHANNEL=chrome npm run test:e2e
 # Somente os novos fluxos:
 E2E_BROWSER_CHANNEL=chrome npm run test:e2e -- --grep 'T[1-6] —'
@@ -105,19 +105,12 @@ A infraestrutura da PR #6 é mantida: cópias descartáveis, migrations reais, S
 
 As verificações públicas usam HTTP real contra o motor; configuração e confirmações são feitas no navegador. T6 injeta falha de transporte com `route.fetch/abort`, sem JSON simulado. Os testes anteriores continuam cobrindo usuário comum, sessão invalidada, prevenção de reserva duplicada, concorrência de reservas e os fluxos de serviços. Testes frontend de componentes usam mocks e são classificados separadamente; testes backend de conexões independentes não são apresentados como testes de navegador.
 
-## Resultados e limitações
+## Validação desta integração
 
-Validação com Node 24.19.0, Playwright 1.65.1 e Chrome 155.0.8059.79. Frontend: **216 aprovados, zero reprovados** em 11 arquivos. Backend: **100 unitários + 169 funcionais aprovados**, zero reprovados na execução final. E2E: **44 aprovados, zero reprovados** (22 cenários × 2 viewports). As capturas reais desktop/mobile foram inspecionadas, com verificação automatizada de ausência de overflow horizontal. Mobile representa viewport do Chrome, não dispositivo físico.
+Validação local de 11/12/2026: 381 testes frontend, 151 unitários e 244 funcionais backend aprovados; 80 E2E aprovados (40 desktop + 40 mobile), sem falhas ou cenários pulados. Typecheck, lint e build dos dois projetos aprovados, com apenas os dois avisos Fast Refresh preexistentes no frontend. Os resultados completos, logs e capturas ficam no relatório local da implementação, separados do código. A suíte real T1–T6 agora usa Config. → Horário de funcionamento em produção. R2 cobre o editor em 320, 360, 390, 768 e 1440 px, com fonte raiz a 100% e 200%, incluindo overflow e foco por teclado. R3 verifica rascunhos e navegação. A matriz R1 continua cobrindo as cinco seções administrativas (50 combinações por projeto de navegador).
 
-Lint e build dos dois projetos e typecheck frontend passam. O backend mantém os oito diagnósticos preexistentes do Inertia em marketing/signup, relativos a rotas new_account e campos antigos; nenhum erro novo atribuído à etapa. O frontend mantém o aviso Fast Refresh anterior.
+O runner cria cópias próprias, SQLite descartável, credenciais sintéticas e portas dinâmicas. Nenhuma migration é executada em banco existente. `test-results/preservation.json` registra a preservação dos ambientes e lockfiles de origem. A fixture antiga `e2e/fixtures/calendar-integration.html` permanece apenas para diagnóstico de desenvolvimento; não é mais o acesso dos testes T1–T6.
 
-O primeiro recorte encontrou uma ambiguidade entre rótulos e opções dos selects; a associação explícita foi corrigida sem remover a validação de foco/teclado. O isolamento dos novos testes backend também reinicia o contador de rate limiting, como os demais grupos, sem alterar o limite da aplicação. Uma execução em paralelo com navegador/Vitest/builds teve dois timeouts em testes antigos de migrations; a repetição sequencial mantém as asserções e limites originais. O teste de CORS utiliza a origem configurada no ambiente, sem presumir porta ou hostname.
+Limites: consulta visual por uma data, sem agenda mensal; bloqueios em horas cheias, intervalos de 10 em 10 minutos e horários oferecidos de 30 em 30 minutos. Revisões globais da semana podem gerar conflitos conservadores; escritores legados sem If-Match não têm proteção otimista. O proxy deve preservar ETag/If-Match. A confirmação de descarte usa o diálogo nativo do navegador; `beforeunload` depende de interação prévia e das políticas do navegador. A proteção de histórico acompanha os índices `idx` do BrowserRouter instalado e deve ser revalidada ao atualizar React Router. Não adiciona entradas ao histórico nem altera o roteador global.
 
-Os hashes de ambientes, lockfiles, shim local e banco original são comparados com a inspeção inicial; o runner gera `test-results/preservation.json`. Banco de desenvolvimento preservado: SHA-256 `cea95f27de3c157bff456a5aab8152c26b88de8ead86008c4edf2bea74ffdbe6`. Capturas fictícias, traces e logs ficam ignorados pelo Git. Nenhuma branch antiga é removida.
-
-Limites: consulta visual por uma data, sem agenda mensal; bloqueios em horas cheias, intervalos de 10 em 10 minutos, horários de atendimento de 30 em 30 minutos; versões globais da semana podem gerar conflitos conservadores; escritores legados sem If-Match não têm proteção otimista; a configuração de produção deve preservar ETag/If-Match no proxy. Permanecem HTTPS/Secure, TRUST_PROXY, navegadores/dispositivos físicos e rate limiting distribuído como validações/evoluções separadas. Não foram implementados reagendamento, duração variável, profissionais ou notificações.
-
-
-### Integração na PR14 estabilizada
-
-A navegação aprovada mantém `Config.` com a indicação de funcionalidade em desenvolvimento; não oferece o editor `ScheduleDashboard`. Os cenários T1–T6 foram reativados em desktop/mobile por `e2e/fixtures/calendar-integration.html`, uma entrada exclusivamente de desenvolvimento que monta o componente existente **após confirmar a sessão real**. Leituras, alterações, cookies, CSRF, `If-Match`, concorrência, rollback e reconciliação continuam usando o backend e SQLite descartáveis. A página não integra o build de produção e não constitui uma funcionalidade nova do painel. Os testes comprovam a integração do editor retido, não que o editor esteja acessível pela navegação de produção. A decisão de disponibilizá-lo fica para etapa aprovada separadamente.
+Testes mobile representam Chrome com viewport reduzido, não aparelhos físicos. Permanecem HTTPS/Secure, TRUST_PROXY, navegadores adicionais e rate limiting distribuído como validações/evoluções separadas. Não foram implementados reagendamento, profissionais ou notificações.

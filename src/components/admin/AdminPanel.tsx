@@ -12,6 +12,8 @@ import { NotificationsButton } from './NotificationsButton'
 import { ProfileMenu } from './ProfileMenu'
 import { ServicesDashboard } from './ServicesDashboard'
 import { SettingsDashboard } from './SettingsDashboard'
+import { ScheduleDashboard } from './ScheduleDashboard'
+import { useScheduleNavigationGuard } from '@/hooks/useScheduleNavigationGuard'
 
 const sections = [
   { id: 'home', label: 'Início', Icon: House },
@@ -32,6 +34,8 @@ export function AdminPanel({
   titleRef: RefObject<HTMLHeadingElement | null>
 }) {
   const [section, setSection] = useState<Section>('home')
+  const [scheduleOpen, setScheduleOpen] = useState(false)
+  const [scheduleDirty, setScheduleDirty] = useState(false)
   const [date, setDate] = useState(todayInSaoPaulo)
   // Saving in a section must finish before another section is opened.
   const [busy, setBusy] = useState(false)
@@ -72,8 +76,11 @@ export function AdminPanel({
     }
   }, [session.pending])
 
+  const allowNavigation = useScheduleNavigationGuard(scheduleOpen && scheduleDirty, scheduleOpen && busy)
+
   function go(next: Section) {
-    flushSync(() => setSection(next))
+    if (!allowNavigation()) return
+    flushSync(() => { setSection(next); setScheduleOpen(false) })
     document.documentElement.scrollTop = 0
   }
   function openAgenda() {
@@ -85,7 +92,7 @@ export function AdminPanel({
   return (
     <div ref={panel} className="admin-app">
       <NotificationsButton />
-      <ProfileMenu user={user} pending={session.pending} onLogout={session.logout} />
+      <ProfileMenu user={user} pending={session.pending} blocked={scheduleOpen && busy} onLogout={() => { if (allowNavigation()) void session.logout() }} />
       {!session.pending && (
         <nav ref={navigation} className="admin-sections" aria-label="Seções administrativas">
           {sections.map(({ id, label, Icon }) => (
@@ -128,7 +135,23 @@ export function AdminPanel({
           {section === 'customers' && (
             <CustomersDashboard onDenied={session.deny} onBusy={setBusy} />
           )}
-          {section === 'settings' && <SettingsDashboard />}
+          {section === 'settings' && (scheduleOpen ? (
+            <ScheduleDashboard
+              onDenied={session.deny}
+              onBusy={setBusy}
+              onDirtyChange={setScheduleDirty}
+              onBack={() => {
+                if (!allowNavigation()) return
+                flushSync(() => setScheduleOpen(false))
+                content.current?.querySelector<HTMLElement>('#schedule-settings-link')?.focus()
+              }}
+            />
+          ) : (
+            <SettingsDashboard onOpenSchedule={() => {
+              flushSync(() => setScheduleOpen(true))
+              content.current?.querySelector<HTMLElement>('#schedule-title')?.focus()
+            }} />
+          ))}
         </div>
       )}
     </div>
