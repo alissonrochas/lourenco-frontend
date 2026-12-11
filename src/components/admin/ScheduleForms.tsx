@@ -1,4 +1,4 @@
-import { useState, useId, type FormEvent } from 'react'
+import { useState, useId, useLayoutEffect, type FormEvent } from 'react'
 import { Feedback } from '@/components/Feedback'
 import {
   breakEndTimes,
@@ -46,13 +46,18 @@ export function WeeklyScheduleForm({
   day,
   disabled,
   onReview,
+  onDirtyChange,
 }: {
   day: ScheduleDay
   disabled: boolean
+  onDirtyChange?: (dirty: boolean) => void
   onReview: (input: DayPatch, summary: string) => void
 }) {
   const [draft, setDraft] = useState(() => weeklyDraft(day)),
     [error, setError] = useState<string | null>(null)
+  const dirty = JSON.stringify(draft) !== JSON.stringify(weeklyDraft(day))
+  useLayoutEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
+  useLayoutEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
   function submit(e: FormEvent) {
     e.preventDefault()
     if (disabled) return
@@ -189,9 +194,11 @@ export function DateExceptionForm({
   date,
   disabled,
   onReview,
+  onDirtyChange,
 }: {
   date: string
   disabled: boolean
+  onDirtyChange?: (dirty: boolean) => void
   onReview: (input: ExceptionInput, summary: string) => void
 }) {
   const [full, setFull] = useState(true),
@@ -199,6 +206,9 @@ export function DateExceptionForm({
     [slots, setSlots] = useState<number[]>([]),
     [reason, setReason] = useState(''),
     [error, setError] = useState<string | null>(null)
+  const dirty = !full || !blocked || slots.length > 0 || reason !== ''
+  useLayoutEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
+  useLayoutEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
   function submit(e: FormEvent) {
     e.preventDefault()
     if (disabled) return
@@ -242,7 +252,7 @@ export function DateExceptionForm({
               onChange={(e) => setFull(e.target.value === 'day')}
             >
               <option value="day">Dia inteiro</option>
-              <option value="slots">Horários selecionados</option>
+              <option value="slots">Horários</option>
             </select>
           </div>
         </div>
