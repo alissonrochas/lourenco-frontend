@@ -49,7 +49,7 @@ export default class RealE2eFixture extends BaseCommand {
       await db.from('sessions').delete()
       return
     }
-    assert.ok(['base', 'pagination', 'started'].includes(mode))
+    assert.ok(['base', 'pagination', 'started', 'setup'].includes(mode))
     const runner = new MigrationRunner(db, app, { direction: 'up' })
     await runner.run()
     assert.ifError(runner.error)
@@ -75,6 +75,7 @@ export default class RealE2eFixture extends BaseCommand {
       email: 'admin@e2e.example.test',
       password: 'E2eOnly!Password123',
       role: 'admin',
+      setupCompletedAt: mode === 'setup' ? null : DateTime.utc(),
     })
     await User.create({
       fullName: 'Usuário E2E',
@@ -89,7 +90,7 @@ export default class RealE2eFixture extends BaseCommand {
       durationMinutes: 45,
       isActive: true,
     })
-    for (let weekday = 1; weekday <= 7; weekday++) {
+    for (let weekday = 1; weekday <= 7 && mode !== 'setup'; weekday++) {
       const day = await WeeklyOpeningHour.create({
         weekday,
         isActive: true,
@@ -134,11 +135,18 @@ export default class RealE2eFixture extends BaseCommand {
       const creation = new BookingCreationService()
       for (let offset = 0; offset <= 14 && created < 51; offset++) {
         const localDate = future.plus({ days: offset }).toISODate()!
-        const result = await availability.calculate(localDate)
+        const result = await availability.calculate(localDate, {
+          serviceMinutes: service.durationMinutes,
+        })
+        let free = 0
         for (const slot of result.slots) {
           if (created >= 51) break
+          // The offered times overlap; each booking leaves the next one free.
+          if (slot.startsAtMinute < free) continue
+          free = slot.endsAtMinute
           await creation.create({
-            serviceId: service.id,
+            serviceIds: [service.id],
+            reviewedServices: [{ id: service.id, name: service.name, priceCents: service.priceCents, durationMinutes: service.durationMinutes }],
             localDate,
             startsAtMinute: slot.startsAtMinute,
             name: 'Cliente Paginação E2E',

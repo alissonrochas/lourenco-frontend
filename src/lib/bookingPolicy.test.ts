@@ -131,7 +131,8 @@ it('treats a valid quota refusal as definite and never retains private details o
       ),
   )
   const input = {
-    serviceId: 7,
+    serviceIds: [7],
+    reviewedServices: [{ id: 7, name: 'Corte', priceCents: 4500, durationMinutes: 45 }],
     localDate: date,
     startsAtMinute: 540,
     name: 'Synthetic',
@@ -159,7 +160,8 @@ it('keeps malformed quota errors as definite HTTP failures, not a valid quota si
   )
   try {
     await createPublicBooking({
-      serviceId: 7,
+      serviceIds: [7],
+    reviewedServices: [{ id: 7, name: 'Corte', priceCents: 4500, durationMinutes: 45 }],
       localDate: date,
       startsAtMinute: 540,
       name: 'Synthetic',

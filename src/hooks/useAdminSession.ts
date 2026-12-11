@@ -83,11 +83,17 @@ export function useAdminSession() {
     setError(errorMessage(failure))
   }, [])
 
+  const finishSetup = useCallback((currentUser: AdminUser) => {
+    setUser(currentUser)
+    setError(null)
+    setNotice('Configuração inicial concluída.')
+  }, [])
+
   function retry() {
     setStatus('checking')
     setError(null)
     setAttempt((value) => value + 1)
   }
 
-  return { status, user, error, notice, pending, login, logout, retry, deny }
+  return { status, user, error, notice, pending, login, logout, retry, deny, finishSetup }
 }

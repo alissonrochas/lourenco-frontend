@@ -6,13 +6,13 @@ import {
   type RefObject,
 } from 'react'
 import { Feedback } from '@/components/Feedback'
+import { useModalDialog } from '@/hooks/useModalDialog'
 import { formatDate, formatTime } from '@/lib/booking'
 import type { AdminBooking } from '@/lib/adminBooking'
 
 type Props = {
   booking: AdminBooking
   pending: boolean
-  eligible: boolean
   wait: number
   error: string | null
   onClose: () => void
@@ -23,7 +23,6 @@ type Props = {
 export function CancelBookingDialog({
   booking,
   pending,
-  eligible,
   wait,
   error,
   onClose,
@@ -35,25 +34,11 @@ export function CancelBookingDialog({
   const input = useRef<HTMLTextAreaElement>(null)
   const [reason, setReason] = useState('')
   const [validation, setValidation] = useState<string | null>(null)
-  useEffect(() => {
-    const element = dialog.current!
-    const trigger =
-      triggerFocus.current ??
-      (document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null)
-    element.showModal()
-    input.current?.focus()
-    const fallback = fallbackFocus.current
-    return () => {
-      element.close()
-      if (trigger?.isConnected && !trigger.matches(':disabled')) trigger.focus()
-      else fallback?.focus()
-    }
-  }, [fallbackFocus, triggerFocus])
+  useModalDialog(dialog, triggerFocus, fallbackFocus)
+  useEffect(() => input.current?.focus(), [])
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (pending || !eligible || wait > 0) return
+    if (pending || wait > 0) return
     if (!reason.trim() || reason.trim().length > 500) {
       setValidation('Informe um motivo com 1 a 500 caracteres.')
       input.current?.focus()
@@ -74,7 +59,6 @@ export function CancelBookingDialog({
       }}
     >
       <form onSubmit={submit} noValidate aria-label="Confirmar cancelamento">
-        <p className="booking-eyebrow">Cancelamento administrativo</p>
         <h3 id="cancel-title">Cancelar reserva #{booking.id}?</h3>
         <p id="cancel-description">
           {booking.customer.name} · {booking.serviceName}
@@ -100,11 +84,7 @@ export function CancelBookingDialog({
           Obrigatório. Até 500 caracteres. A primeira auditoria será preservada.
         </p>
         <Feedback
-          message={
-            !eligible && !pending
-              ? 'Esta reserva já começou. Feche o diálogo e atualize a lista.'
-              : validation || error
-          }
+          message={validation || error}
           error
         />
         <div className="booking-actions">
@@ -119,7 +99,7 @@ export function CancelBookingDialog({
           <button
             type="submit"
             className="admin-danger"
-            disabled={pending || !eligible || wait > 0}
+            disabled={pending || wait > 0}
           >
             {pending
               ? 'Cancelando…'

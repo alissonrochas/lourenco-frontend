@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { changedOfferMessage, sameOffer, snapshotOffer } from '@/lib/bookingOffer'
 import {
   ApiError,
   BookingDateOutOfRangeError,
@@ -13,8 +14,8 @@ import {
 import {
   contactError,
   dateWithinPolicy,
-  isLocalDate,
   todayInSaoPaulo,
+  MAX_BOOKING_SERVICES,
   type BookingPolicy,
   type Availability,
   type AvailabilitySlot,
@@ -36,12 +37,12 @@ const retryAt = (error: unknown) =>
 export function usePublicBooking() {
   const [step, setStep] = useState(0)
   const [services, setServices] = useState<PublicService[]>([])
-  const [service, setService] = useState<PublicService | null>(null)
+  const [reviewed, setReviewed] = useState<PublicService[] | null>(null)
+  const [serviceIds, setServiceIds] = useState<number[]>([])
   const [servicesLoading, setServicesLoading] = useState(true)
   const [servicesError, setServicesError] = useState<string | null>(null)
   const [servicesRetryAt, setServicesRetryAt] = useState(0)
   const [policy, setPolicy] = useState<BookingPolicy | null>(null)
-  const [policyLoading, setPolicyLoading] = useState(false)
   const [policyError, setPolicyError] = useState<string | null>(null)
   const [policyRejected, setPolicyRejected] = useState(false)
   const [date, setDate] = useState('')
@@ -58,6 +59,8 @@ export function usePublicBooking() {
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(
     null,
   )
+  // In the order of the catalogue, without any that left it.
+  const chosen = services.filter((item) => serviceIds.includes(item.id))
   const alive = useRef(false)
   const submitting = useRef(false)
   const slotsRequest = useRef<AbortController | null>(null)
@@ -89,6 +92,7 @@ export function usePublicBooking() {
     setPolicyError(null)
   }
   function invalidateSlot() {
+    setReviewed(null)
     generation.current++
     slotsRequest.current?.abort()
     setSlot(null)
@@ -113,13 +117,13 @@ export function usePublicBooking() {
     const clientDay = todayInSaoPaulo()
     // The device date is only a probe. A validated 422 also supplies authoritative limits.
     const probe = currentPolicy.current?.minDate ?? clientDay
-    setPolicyLoading(true)
     setPolicyError(null)
     const promise = (async () => {
       try {
         let value: BookingPolicy
         try {
-          value = (await getPublicAvailability(probe, controller.signal)).policy
+          value = (await getPublicAvailability(probe, [], controller.signal))
+            .policy
         } catch (failure) {
           if (!(failure instanceof BookingDateOutOfRangeError)) throw failure
           value = failure.policy
@@ -145,7 +149,6 @@ export function usePublicBooking() {
       } finally {
         if (policyRequest.current?.controller === controller) {
           policyRequest.current = null
-          if (alive.current) setPolicyLoading(false)
         }
       }
     })()
@@ -163,10 +166,9 @@ export function usePublicBooking() {
       const result = await getPublicServices(controller.signal)
       if (!alive.current || controller.signal.aborted) return
       setServices(result)
-      setService((current) =>
-        current
-          ? (result.find((item) => item.id === current.id) ?? null)
-          : null,
+      // A service that comes back later must not return already chosen.
+      setServiceIds((current) =>
+        current.filter((id) => result.some((item) => item.id === id)),
       )
     } catch (failure) {
       if (!alive.current || controller.signal.aborted) return
@@ -225,46 +227,46 @@ export function usePublicBooking() {
     setPhoneValue(value)
     clearRefusal()
   }
-  function chooseService(value: PublicService) {
+  function toggleService({ id }: PublicService) {
+    const removing = serviceIds.includes(id)
+    if (!removing && serviceIds.length >= MAX_BOOKING_SERVICES) return
     invalidateSlot()
-    setService(value)
+    setServiceIds(
+      removing ? serviceIds.filter((item) => item !== id) : [...serviceIds, id],
+    )
     clearRefusal()
   }
   function chooseDate(value: string) {
-    invalidateSlot()
-    currentDate.current = value
-    setDate(value)
     clearRefusal()
+    void loadSlots(value)
   }
-  async function loadSlots() {
+  /** Reads the times of a day. Without one, starts with the first day that accepts bookings. */
+  async function loadSlots(target = currentDate.current, reread = false) {
+    invalidateSlot()
+    currentDate.current = target
+    setDate(target)
     if (Date.now() < slotsRetryAt) return
-    if (!service) {
+    if (chosen.length === 0) {
       setStep(0)
       return
     }
-    if (!isLocalDate(date)) {
-      setStep(1)
-      setError(INVALID_DATE)
-      return
-    }
-    invalidateSlot()
     const id = generation.current
     setSlotsLoading(true)
     setError(null)
     try {
+      const known = currentPolicy.current
       const limits =
-        !currentPolicy.current ||
+        !known ||
         policyError ||
-        observedDay.current !== todayInSaoPaulo()
+        observedDay.current !== todayInSaoPaulo() ||
+        (reread && !dateWithinPolicy(target, known))
           ? await refreshPolicy()
-          : currentPolicy.current
-      if (!alive.current || id !== generation.current) return
-      if (!limits) {
-        setStep(1)
-        return
-      }
-      if (!dateWithinPolicy(date, limits)) {
-        setStep(1)
+          : known
+      if (!alive.current || id !== generation.current || !limits) return
+      const day = target || limits.minDate
+      currentDate.current = day
+      setDate(day)
+      if (!dateWithinPolicy(day, limits)) {
         setError(INVALID_DATE)
         return
       }
@@ -272,9 +274,12 @@ export function usePublicBooking() {
       slotsRequest.current = controller
       const ticket = ++policySequence.current,
         clientDay = todayInSaoPaulo()
-      setStep(2)
       try {
-        const result = await getPublicAvailability(date, controller.signal)
+        const result = await getPublicAvailability(
+          day,
+          chosen.map((item) => item.id),
+          controller.signal,
+        )
         if (
           !alive.current ||
           controller.signal.aborted ||
@@ -293,6 +298,11 @@ export function usePublicBooking() {
         if (failure instanceof BookingDateOutOfRangeError)
           recoverDate(failure, ticket, clientDay)
         else {
+          if (
+            failure instanceof ApiError &&
+            failure.code === 'BOOKING_SERVICE_UNAVAILABLE'
+          )
+            setStep(0)
           setError(errorMessage(failure))
           setSlotsRetryAt(retryAt(failure))
         }
@@ -303,27 +313,56 @@ export function usePublicBooking() {
   }
   function next() {
     setError(policyRejected ? BOOKING_REFUSED_MESSAGE : null)
-    if (step === 0 && service) {
+    if (step === 0 && chosen.length > 0) {
       setStep(1)
-      if (
-        !currentPolicy.current ||
-        observedDay.current !== todayInSaoPaulo() ||
-        policyError
-      )
-        void refreshPolicy()
-    } else if (step === 1) void loadSlots()
-    else if (step === 2 && slot) setStep(3)
-    else if (step === 3) {
+      void loadSlots()
+    } else if (step === 1 && slot) setStep(2)
+    else if (step === 2) {
       const message = contactError(name, phone)
       if (message) setError(message)
-      else setStep(4)
+      else {
+        setReviewed(chosen.map(item => ({ ...item })))
+        setStep(3)
+      }
     }
   }
   function back(target = step - 1) {
     if (submitting.current || uncertain) return
     if (!policyRejected) setError(null)
-    if (target <= 1) invalidateSlot()
+    if (target <= 0) invalidateSlot()
     setStep(Math.max(0, target))
+  }
+  /** Leaves the confirmed booking and starts another one. */
+  function restart() {
+    invalidateSlot()
+    setServiceIds([])
+    currentDate.current = ''
+    setDate('')
+    clearRefusal()
+    setConfirmation(null)
+    setStep(0)
+  }
+  async function recoverOffer(previous: PublicService[], latest?: PublicService[]) {
+    invalidateSlot()
+    setStep(0)
+    setServicesLoading(true)
+    setServicesError(null)
+    try {
+      const current = latest ?? await getPublicServices(AbortSignal.any([postRequest.current!.signal, AbortSignal.timeout(20_000)]))
+      if (!alive.current) return
+      setServices(current)
+      setServiceIds(ids => ids.filter(id => current.some(item => item.id === id)))
+      setError(changedOfferMessage(previous, current))
+    } catch (failure) {
+      if (!alive.current) return
+      // A rejected offer is safe to reread, but never safe to submit again automatically.
+      setServices([])
+      setServicesError(errorMessage(failure))
+      setServicesRetryAt(retryAt(failure))
+      setError('A oferta foi alterada. Não foi possível atualizar os serviços. Atualize a lista e revise antes de confirmar novamente. Seus dados foram mantidos.')
+    } finally {
+      if (alive.current) setServicesLoading(false)
+    }
   }
   async function confirm() {
     if (
@@ -333,13 +372,14 @@ export function usePublicBooking() {
       policyRejected ||
       Date.now() < postRetryAt ||
       Date.now() < slotsRetryAt ||
-      !service ||
-      !slot
+      chosen.length === 0 ||
+      !slot ||
+      !reviewed
     )
       return
     const invalid = contactError(name, phone)
     if (invalid) {
-      setStep(3)
+      setStep(2)
       setError(invalid)
       return
     }
@@ -352,6 +392,8 @@ export function usePublicBooking() {
       setError(INVALID_DATE)
       return
     }
+    const previous = reviewed
+    const ids = previous.map((item) => item.id)
     submitting.current = true
     setPending(true)
     setError(null)
@@ -364,23 +406,40 @@ export function usePublicBooking() {
     try {
       // Fresh server read before every POST: handles real midnight/config changes even
       // when the device clock is wrong. It never resends or retries a write.
-      const fresh = await getPublicAvailability(date, controller.signal)
+      const catalogue = await getPublicServices(controller.signal)
+      if (!alive.current) return
+      controller.signal.throwIfAborted()
+      if (!sameOffer(previous, catalogue)) {
+        await recoverOffer(previous, catalogue)
+        return
+      }
+      const fresh = await getPublicAvailability(date, ids, controller.signal)
       clearTimeout(readTimeout)
       if (!alive.current) return
       controller.signal.throwIfAborted()
       acceptPolicy(fresh.policy, ticket, clientDay)
       if (
-        !fresh.slots.some((item) => item.startsAtMinute === slot.startsAtMinute)
+        // The services may also take a different time than the one reviewed.
+        !fresh.slots.some(
+          (item) =>
+            item.startsAtMinute === slot.startsAtMinute &&
+            item.endsAtMinute === slot.endsAtMinute,
+        )
       ) {
-        invalidateSlot()
-        setStep(2)
-        setError(SLOT_CHANGED)
+        const current = await getPublicServices(controller.signal)
+        if (!sameOffer(previous, current)) await recoverOffer(previous, current)
+        else {
+          invalidateSlot()
+          setStep(1)
+          setError(SLOT_CHANGED)
+        }
         return
       }
       attemptedWrite = true
       const result = await createPublicBooking(
         {
-          serviceId: service.id,
+          serviceIds: ids,
+          reviewedServices: snapshotOffer(previous),
           localDate: date,
           startsAtMinute: slot.startsAtMinute,
           name: name.trim(),
@@ -395,7 +454,11 @@ export function usePublicBooking() {
       }
     } catch (failure) {
       if (!alive.current) return
-      if (failure instanceof BookingDateOutOfRangeError)
+      if (failure instanceof ApiError && (
+        (failure.status === 409 && failure.code === 'BOOKING_OFFER_CHANGED') ||
+        (failure.status === 422 && failure.code === 'BOOKING_SERVICE_UNAVAILABLE')
+      )) await recoverOffer(previous)
+      else if (failure instanceof BookingDateOutOfRangeError)
         recoverDate(failure, ticket, clientDay)
       else if (failure instanceof PublicBookingNotAcceptedError) {
         setPolicyRejected(true)
@@ -411,7 +474,7 @@ export function usePublicBooking() {
         setError(new BookingOutcomeUnknownError().message)
       } else if (failure instanceof ApiError && failure.status === 409) {
         invalidateSlot()
-        setStep(2)
+        setStep(1)
         setError(SLOT_CHANGED)
       } else if (
         failure instanceof ApiError &&
@@ -446,12 +509,11 @@ export function usePublicBooking() {
   return {
     step,
     services,
-    service,
+    chosen: step === 3 && reviewed ? reviewed : chosen,
     servicesLoading,
     servicesError,
     servicesRetryAt,
     policy,
-    policyLoading,
     policyError,
     policyRejected,
     date,
@@ -467,8 +529,7 @@ export function usePublicBooking() {
     uncertain,
     confirmation,
     loadServices,
-    refreshPolicy,
-    chooseService,
+    toggleService,
     chooseDate,
     loadSlots,
     setSlot,
@@ -477,5 +538,6 @@ export function usePublicBooking() {
     next,
     back,
     confirm,
+    restart,
   }
 }

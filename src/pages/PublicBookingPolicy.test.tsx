@@ -8,6 +8,7 @@ import {
   json,
   service,
 } from '@/test/bookingFixtures'
+import { longDate } from '@/lib/dateLabels'
 import { dateWithinPolicy, formatTime, type BookingPolicy } from '@/lib/booking'
 
 let policy: BookingPolicy
@@ -30,24 +31,18 @@ function result(date: string, starts = [540, 600]) {
   return { ...availability(date, starts), policy: { ...policy } }
 }
 const continueStep = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Próximo' }))
+const dayButton = (value: string) =>
+  screen.getByRole('button', { name: longDate(value) }) as HTMLButtonElement
 const count = (path: string) =>
   fetchMock.mock.calls.filter(
     ([input]) => new URL(input, location.origin).pathname === path,
   ).length
 async function selectDay(date = chosen) {
-  fireEvent.click(await screen.findByRole('radio', { name: /Corte clássico/ }))
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Corte clássico/ }))
   continueStep()
-  await waitFor(() =>
-    expect(
-      (screen.getByLabelText('Data do atendimento') as HTMLInputElement)
-        .disabled,
-    ).toBe(false),
-  )
-  fireEvent.change(screen.getByLabelText('Data do atendimento'), {
-    target: { value: date },
-  })
-  continueStep()
+  await screen.findByLabelText('Mês do atendimento')
+  fireEvent.click(dayButton(date))
 }
 async function review(date = chosen, time = '09:00') {
   await selectDay(date)
@@ -62,10 +57,7 @@ async function review(date = chosen, time = '09:00') {
   fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
 }
 async function fillAgain(date = '2026-12-29') {
-  fireEvent.change(screen.getByLabelText('Data do atendimento'), {
-    target: { value: date },
-  })
-  continueStep()
+  fireEvent.click(dayButton(date))
   fireEvent.click(await screen.findByRole('radio', { name: '09:00' }))
   continueStep()
   expect(
@@ -117,32 +109,26 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-it('discovers only on entry, applies first/last bounds and blocks both outside dates beyond HTML validation', async () => {
+it('discovers only on entry, applies first/last bounds and blocks both outside dates', async () => {
   render(<PublicPage />)
-  await screen.findByRole('radio', { name: /Corte clássico/ })
+  await screen.findByRole('checkbox', { name: /Corte clássico/ })
   expect(count('/api/availability')).toBe(0)
-  fireEvent.click(screen.getByRole('radio', { name: /Corte clássico/ }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /Corte clássico/ }))
   continueStep()
-  const input = screen.getByLabelText('Data do atendimento') as HTMLInputElement
-  await waitFor(() => expect(input.disabled).toBe(false))
-  expect(input.min).toBe(policy.minDate)
-  expect(input.max).toBe(policy.maxDate)
-  expect(count('/api/availability')).toBe(1)
+  await screen.findByRole('radio', { name: '09:00' })
+  expect(dayButton(policy.minDate).getAttribute('aria-pressed')).toBe('true')
+  // The limits, then the times of the first day.
+  expect(count('/api/availability')).toBe(2)
   for (const invalid of ['2026-11-30', '2027-01-01']) {
-    fireEvent.change(input, { target: { value: invalid } })
-    fireEvent.submit(screen.getByRole('form'))
-    await screen.findByRole('alert')
-    expect(count('/api/availability')).toBe(1)
+    expect(dayButton(invalid).disabled).toBe(true)
+    fireEvent.click(dayButton(invalid))
+    expect(count('/api/availability')).toBe(2)
   }
   for (const valid of [policy.minDate, policy.maxDate]) {
-    fireEvent.change(screen.getByLabelText('Data do atendimento'), {
-      target: { value: valid },
-    })
-    continueStep()
+    fireEvent.click(dayButton(valid))
     await screen.findByRole('radio', { name: '09:00' })
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
   }
-  expect(count('/api/availability')).toBe(3)
+  expect(count('/api/availability')).toBe(4)
   expect(count('/api/bookings')).toBe(0)
 })
 it('uses a validated horizon error for initial discovery even when the device date is years wrong', async () => {
@@ -155,7 +141,7 @@ it('uses a validated horizon error for initial discovery even when the device da
     ),
   ).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
-  await screen.findByRole('heading', { name: 'Agendamento confirmado' })
+  await screen.findByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })
   expect(count('/api/bookings')).toBe(1)
 })
 it('fails closed on malformed discovery and accepts a valid manual refresh without resetting service', async () => {
@@ -170,25 +156,19 @@ it('fails closed on malformed discovery and accepts a valid manual refresh witho
         })
       : undefined
   render(<PublicPage />)
-  fireEvent.click(await screen.findByRole('radio', { name: /Corte clássico/ }))
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Corte clássico/ }))
   continueStep()
   await screen.findByRole('alert')
+  expect(screen.queryByLabelText('Mês do atendimento')).toBeNull()
   expect(
-    (screen.getByLabelText('Data do atendimento') as HTMLInputElement).disabled,
-  ).toBe(true)
-  expect(
-    (screen.getByRole('button', { name: 'Continuar' }) as HTMLButtonElement)
+    (screen.getByRole('button', { name: 'Próximo' }) as HTMLButtonElement)
       .disabled,
   ).toBe(true)
   broken = false
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Atualizar limites de datas' }),
-  )
-  await waitFor(() =>
-    expect(
-      (screen.getByLabelText('Data do atendimento') as HTMLInputElement).max,
-    ).toBe('2026-12-31'),
-  )
+  fireEvent.click(screen.getByRole('button', { name: 'Atualizar horários' }))
+  await screen.findByLabelText('Mês do atendimento')
+  expect(dayButton('2026-12-31').disabled).toBe(false)
+  expect(dayButton('2027-01-01').disabled).toBe(true)
   expect(count('/api/services')).toBe(1)
 })
 it('updates the open form at Sao Paulo midnight on resume and preserves contact and service', async () => {
@@ -197,12 +177,8 @@ it('updates the open form at Sao Paulo midnight on resume and preserves contact 
   policy = { ...policy, minDate: '2026-12-02', maxDate: '2027-01-01' }
   vi.setSystemTime(new Date('2026-12-02T03:00:00Z'))
   fireEvent.focus(window)
-  await screen.findByLabelText('Data do atendimento')
-  await waitFor(() =>
-    expect(
-      (screen.getByLabelText('Data do atendimento') as HTMLInputElement).min,
-    ).toBe('2026-12-02'),
-  )
+  await screen.findByLabelText('Mês do atendimento')
+  await waitFor(() => expect(dayButton('2026-12-01').disabled).toBe(true))
   expect(screen.getByRole('alert').textContent).toContain(
     'Seus dados foram mantidos',
   )
@@ -215,10 +191,9 @@ it('revalidates with the server before POST even if a wrong device clock does no
   await review('2026-12-01', '10:00')
   policy = { ...policy, minDate: '2026-12-02', maxDate: '2027-01-01' }
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
-  await screen.findByLabelText('Data do atendimento')
-  expect(
-    (screen.getByLabelText('Data do atendimento') as HTMLInputElement).min,
-  ).toBe('2026-12-02')
+  await screen.findByLabelText('Mês do atendimento')
+  expect(dayButton('2026-12-01').disabled).toBe(true)
+  expect(dayButton('2026-12-02').disabled).toBe(false)
   expect(count('/api/bookings')).toBe(0)
   await fillAgain('2026-12-02')
 })
@@ -231,15 +206,37 @@ it('handles a POST horizon race, updates bounds and preserves every field for a 
   render(<PublicPage />)
   await review()
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
-  await screen.findByLabelText('Data do atendimento')
-  expect(
-    (screen.getByLabelText('Data do atendimento') as HTMLInputElement).value,
-  ).toBe(chosen)
-  expect(
-    (screen.getByLabelText('Data do atendimento') as HTMLInputElement).max,
-  ).toBe('2027-01-28')
+  await screen.findByLabelText('Mês do atendimento')
+  expect(dayButton(chosen).getAttribute('aria-pressed')).toBe('true')
+  expect(dayButton(chosen).disabled).toBe(true)
+  expect(dayButton('2027-01-01').disabled).toBe(false)
   await fillAgain()
   expect(count('/api/bookings')).toBe(1)
+})
+it('keeps another accepted month within reach when the chosen one is no longer accepted', async () => {
+  custom = (url) => {
+    if (url.pathname !== '/api/bookings') return
+    policy = { ...policy, minDate: '2027-01-20', maxDate: '2027-02-18' }
+    return outside()
+  }
+  render(<PublicPage />)
+  await review()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  const month = (await screen.findByLabelText(
+    'Mês do atendimento',
+  )) as HTMLSelectElement
+  expect(month.value).toBe('2026-12')
+  expect(
+    [...month.options].map(({ text, disabled }) => [text, disabled]),
+  ).toEqual([
+    ['Dezembro', true],
+    ['Janeiro', false],
+    ['Fevereiro', false],
+  ])
+  fireEvent.change(month, { target: { value: '2027-01' } })
+  await screen.findByRole('radio', { name: '09:00' })
+  expect(dayButton('2027-01-20').getAttribute('aria-pressed')).toBe('true')
+  expect(month.options).toHaveLength(2)
 })
 it('keeps a quota refusal on review with generic feedback, no private details, no automatic retry and no uncertain outcome', async () => {
   custom = (url) =>
@@ -295,7 +292,7 @@ it('a failed read before POST is definite non-submission and only an explicit re
   expect(count('/api/bookings')).toBe(0)
   expect(screen.queryByText('Confirmação não recebida')).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
-  await screen.findByRole('heading', { name: 'Agendamento confirmado' })
+  await screen.findByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })
   expect(count('/api/bookings')).toBe(1)
 })
 it('invalidates a slot that disappeared during review without sending any POST', async () => {
@@ -324,12 +321,8 @@ it('ignores an older response and its older policy after rapid changes', async (
       : undefined
   render(<PublicPage />)
   await selectDay()
-  fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
   policy = { ...policy, minDate: '2026-12-02', maxDate: '2027-01-01' }
-  fireEvent.change(screen.getByLabelText('Data do atendimento'), {
-    target: { value: '2026-12-29' },
-  })
-  continueStep()
+  fireEvent.click(dayButton('2026-12-29'))
   await screen.findByRole('radio', { name: '09:00' })
   await act(async () =>
     stale.resolve(
@@ -346,10 +339,8 @@ it('ignores an older response and its older policy after rapid changes', async (
     ),
   )
   expect(screen.queryByRole('radio', { name: '11:00' })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
-  expect(
-    (screen.getByLabelText('Data do atendimento') as HTMLInputElement).min,
-  ).toBe('2026-12-02')
+  expect(dayButton('2026-12-01').disabled).toBe(true)
+  expect(dayButton('2026-12-02').disabled).toBe(false)
 })
 
 it('performs local minute checks without server polling and refreshes once when Sao Paulo day changes', async () => {
@@ -367,9 +358,8 @@ it('performs local minute checks without server polling and refreshes once when 
   await act(async () => {
     await vi.advanceTimersByTimeAsync(60_000)
   })
-  expect(
-    (screen.getByLabelText('Data do atendimento') as HTMLInputElement).min,
-  ).toBe('2026-12-02')
+  expect(dayButton('2026-12-01').disabled).toBe(true)
+  expect(dayButton('2026-12-02').disabled).toBe(false)
   expect(count('/api/availability')).toBe(before + 1)
   expect(count('/api/bookings')).toBe(0)
 })

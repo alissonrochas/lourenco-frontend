@@ -1,12 +1,17 @@
 import type { PublicService } from './booking'
+import { serviceIcons, type ServiceIconName } from './serviceIcon'
 
 export type AdminService = PublicService
 export type ServiceInput = Pick<
   AdminService,
   'name' | 'description' | 'priceCents' | 'durationMinutes' | 'isActive'
->
+> & {
+  /** Sent only when chosen. Otherwise the saved icon, or the suggested one, stays. */
+  icon?: ServiceIconName
+}
 export type ServiceDraft = {
   name: string
+  icon: ServiceIconName | null
   description: string
   price: string
   duration: string
@@ -14,6 +19,7 @@ export type ServiceDraft = {
 }
 export const emptyServiceDraft: ServiceDraft = {
   name: '',
+  icon: null,
   description: '',
   price: '',
   duration: '60',
@@ -31,6 +37,7 @@ export function isAdminService(value: unknown): value is AdminService {
     s.name.length <= 120 &&
     (s.description === null ||
       (typeof s.description === 'string' && s.description.length <= 1000)) &&
+    (s.icon == null || serviceIcons.some(({ name }) => name === s.icon)) &&
     Number.isSafeInteger(s.priceCents) &&
     s.priceCents >= 0 &&
     Number.isInteger(s.durationMinutes) &&
@@ -50,26 +57,30 @@ export function priceText(cents: number) {
 export function serviceDraft(service: AdminService): ServiceDraft {
   return {
     name: service.name,
+    icon: service.icon ?? null,
     description: service.description ?? '',
     price: priceText(service.priceCents),
     duration: String(service.durationMinutes),
     isActive: service.isActive,
   }
 }
+const PRICE = /^\d+(?:[,.]\d{1,2})?$/
+const CURRENCY = /^R\$\s*/i
 export function validateService(
   draft: ServiceDraft,
 ): { data: ServiceInput; error?: never } | { error: string; data?: never } {
   const name = draft.name.trim(),
-    description = draft.description.trim()
+    description = draft.description.trim(),
+    price = draft.price.trim().replace(CURRENCY, '')
   if (name.length < 2 || name.length > 120)
     return { error: 'Informe um nome com 2 a 120 caracteres.' }
   if (description.length > 1000) return { error: 'A descrição deve ter até 1.000 caracteres.' }
-  if (!/^\d+(?:[,.]\d{1,2})?$/.test(draft.price.trim()))
+  if (!PRICE.test(price))
     return {
       error:
         'Informe um preço não negativo, com até duas casas decimais, sem separador de milhares.',
     }
-  const [whole, fraction = ''] = draft.price.trim().split(/[,.]/)
+  const [whole, fraction = ''] = price.split(/[,.]/)
   const cents = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'))
   if (cents > BigInt(Number.MAX_SAFE_INTEGER))
     return { error: 'O preço excede o limite permitido.' }
@@ -78,6 +89,7 @@ export function validateService(
   return {
     data: {
       name,
+      ...(draft.icon && { icon: draft.icon }),
       description: description || null,
       priceCents: Number(cents),
       durationMinutes: Number(draft.duration),
@@ -88,6 +100,7 @@ export function validateService(
 export function serviceChanges(before: AdminService, after: ServiceInput): Partial<ServiceInput> {
   const patch: Partial<ServiceInput> = {}
   if (before.name !== after.name) patch.name = after.name
+  if (after.icon && before.icon !== after.icon) patch.icon = after.icon
   if (before.description !== after.description) patch.description = after.description
   if (before.priceCents !== after.priceCents) patch.priceCents = after.priceCents
   if (before.durationMinutes !== after.durationMinutes)

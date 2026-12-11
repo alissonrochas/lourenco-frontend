@@ -44,12 +44,11 @@ export function ScheduleDashboard({
     <section className="admin-dashboard" aria-labelledby="schedule-title">
       <header className="admin-agenda-heading">
         <div>
-          <p className="booking-eyebrow">Funcionamento da barbearia</p>
           <h3 id="schedule-title" ref={heading} tabIndex={-1}>
             Horários
           </h3>
           <p className="booking-note">
-            America/Sao_Paulo · blocos fixos de 60 minutos · horas cheias
+            America/Sao_Paulo · horários de 30 em 30 minutos a partir da abertura
           </p>
         </div>
         <button

@@ -1,121 +1,203 @@
-import { useState, type FormEvent } from 'react'
-import { FormField } from '@/components/FormField'
+import { useState, type FormEvent, type RefObject } from 'react'
+import {
+  Calendar,
+  ChevronDown,
+  Clock,
+  Database,
+  EyeOff,
+  Save,
+  TextAlignStart,
+} from 'lucide-react'
 import { Feedback } from '@/components/Feedback'
+import { Button } from '@/components/ui/button'
 import {
   emptyServiceDraft,
-  serviceDraft,
   serviceChanges,
+  serviceDraft,
   validateService,
   type AdminService,
   type ServiceInput,
 } from '@/lib/adminService'
+import { suggestIcon } from '@/lib/serviceIcon'
+import { PanelFormHeader } from './PanelFormHeader'
+import { ServiceIconPicker } from './ServiceIconPicker'
 
+/** Every 5 minutes up to 2 hours and then every 30, up to the limit of 8 hours. */
+const durations = [
+  ...Array.from({ length: 24 }, (_, index) => (index + 1) * 5),
+  ...Array.from({ length: 12 }, (_, index) => 150 + index * 30),
+]
+const states = [
+  { active: true, label: 'Ativo', Icon: Calendar },
+  { active: false, label: 'Inativo', Icon: EyeOff },
+]
+
+/** The screen that creates or edits one service. */
 export function ServiceEditor({
   service,
-  disabled,
-  onReview,
+  blocked,
+  pending,
+  wait,
+  error,
+  titleRef,
+  onSave,
   onClose,
 }: {
   service: AdminService | null
-  disabled: boolean
-  onReview: (input: Partial<ServiceInput>) => void
+  blocked: boolean
+  pending: boolean
+  wait: number
+  error: string | null
+  titleRef: RefObject<HTMLHeadingElement | null>
+  onSave: (input: Partial<ServiceInput>) => void
   onClose: () => void
 }) {
   const [draft, setDraft] = useState(() =>
-    service ? serviceDraft(service) : { ...emptyServiceDraft },
+    service ? serviceDraft(service) : { ...emptyServiceDraft, duration: '30' },
   )
-  const [error, setError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+  // A duration saved with another value stays available.
+  const options = service
+    ? [...new Set([...durations, service.durationMinutes])].sort((a, b) => a - b)
+    : durations
+
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (disabled) return
+    if (blocked) return
     const result = validateService(draft)
-    if (!result.data) {
-      setError(result.error)
-      return
-    }
+    if (!result.data) return setFormError(result.error)
     const input = service ? serviceChanges(service, result.data) : result.data
-    if (!Object.keys(input).length) {
-      setError('Nenhuma alteração foi informada.')
-      return
-    }
-    setError(null)
-    onReview(input)
+    if (!Object.keys(input).length) return setFormError('Nenhuma alteração foi informada.')
+    setFormError(null)
+    onSave(input)
   }
+
   return (
-    <form
-      className="service-editor"
-      aria-label={service ? 'Editar serviço' : 'Cadastrar serviço'}
-      onSubmit={submit}
-      noValidate
-    >
-      <h4>{service ? `Editar ${service.name}` : 'Novo serviço'}</h4>
-      <p className="booking-note">
-        Preço em reais. A duração descreve o serviço; a agenda do MVP continua usando blocos de 60
-        minutos.
-      </p>
-      <fieldset disabled={disabled}>
-        <legend className="sr-only">Dados do serviço</legend>
-        <FormField
-          id="service-name"
-          label="Nome do serviço"
-          value={draft.name}
-          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          maxLength={120}
-          required
-        />
-        <div>
-          <label htmlFor="service-description">Descrição (opcional)</label>
-          <textarea
-            id="service-description"
-            value={draft.description}
-            onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-            maxLength={1000}
-            rows={3}
-          />
-        </div>
-        <div className="service-numbers">
-          <FormField
-            id="service-price"
-            label="Preço (R$)"
-            value={draft.price}
-            onChange={(e) => setDraft({ ...draft, price: e.target.value })}
-            inputMode="decimal"
-            aria-describedby="service-price-hint"
-            maxLength={30}
-            required
-          />
-          <FormField
-            id="service-duration"
-            label="Duração (minutos)"
-            value={draft.duration}
-            onChange={(e) => setDraft({ ...draft, duration: e.target.value })}
-            inputMode="numeric"
-            maxLength={3}
-            required
-          />
-        </div>
-        <p id="service-price-hint" className="booking-note">
-          Exemplo: 45,90. Até duas casas decimais, sem separador de milhares. Duração de 5 a 480
-          minutos.
-        </p>
-        <label className="service-check">
-          <input
-            type="checkbox"
-            checked={draft.isActive}
-            onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
-          />
-          Ativo para novos agendamentos
-        </label>
-        <Feedback message={error} error />
-        <div className="booking-actions">
-          <button type="button" className="booking-secondary" onClick={onClose}>
-            Fechar formulário
-          </button>
-          <button type="submit" className="booking-primary">
-            Revisar alterações
-          </button>
-        </div>
-      </fieldset>
-    </form>
+    <section className="panel-form" aria-labelledby="service-editor-title">
+      <PanelFormHeader
+        id="service-editor-title"
+        title={service ? 'Editar serviço' : 'Novo serviço'}
+        intro={
+          service
+            ? 'Altere os dados do serviço. As reservas já feitas não mudam.'
+            : 'Cadastre um novo serviço para a sua barbearia.'
+        }
+        back="Voltar para Serviços"
+        disabled={pending}
+        titleRef={titleRef}
+        onClose={onClose}
+      />
+      <form
+        aria-label={service ? 'Editar serviço' : 'Cadastrar serviço'}
+        onSubmit={submit}
+        noValidate
+      >
+        <fieldset disabled={blocked}>
+          <legend className="sr-only">Dados do serviço</legend>
+          <div className="service-identity">
+            <div className="panel-field">
+              <label htmlFor="service-icon">Ícone</label>
+              <ServiceIconPicker
+                id="service-icon"
+                icon={draft.icon ?? suggestIcon(draft.name)}
+                onChange={(icon) => setDraft({ ...draft, icon })}
+              />
+            </div>
+            <div className="panel-field">
+              <label htmlFor="service-name" data-required>
+                Nome do serviço
+              </label>
+              <div className="panel-input">
+                <input
+                  id="service-name"
+                  value={draft.name}
+                  onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+                  placeholder="Ex.: Corte, Barba, Corte + Barba"
+                  maxLength={120}
+                  autoComplete="off"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+          <div className="panel-field">
+            <label htmlFor="service-price" data-required>
+              Preço
+            </label>
+            <div className="panel-input">
+              <Database aria-hidden="true" />
+              <input
+                id="service-price"
+                value={draft.price}
+                onChange={(event) => setDraft({ ...draft, price: event.target.value })}
+                placeholder="R$ 0,00"
+                inputMode="decimal"
+                maxLength={30}
+                autoComplete="off"
+                required
+              />
+            </div>
+          </div>
+          <div className="panel-field">
+            <label htmlFor="service-duration" data-required>
+              Duração
+            </label>
+            <div className="panel-input">
+              <Clock aria-hidden="true" />
+              <select
+                id="service-duration"
+                value={draft.duration}
+                onChange={(event) => setDraft({ ...draft, duration: event.target.value })}
+              >
+                {options.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes} min
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" />
+            </div>
+          </div>
+          <div className="panel-field">
+            <label htmlFor="service-description">
+              Descrição <span>(opcional)</span>
+            </label>
+            <div className="panel-input">
+              <TextAlignStart aria-hidden="true" />
+              <textarea
+                id="service-description"
+                value={draft.description}
+                onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                placeholder="Ex.: Corte tradicional com acabamento."
+                maxLength={1000}
+                rows={2}
+              />
+            </div>
+          </div>
+          <div className="panel-field" role="radiogroup" aria-labelledby="service-status">
+            <span id="service-status">Status</span>
+            <div className="service-states">
+              {states.map(({ active, label, Icon }) => (
+                <label key={label}>
+                  <input
+                    type="radio"
+                    name="service-status"
+                    checked={draft.isActive === active}
+                    onChange={() => setDraft({ ...draft, isActive: active })}
+                  />
+                  <Icon aria-hidden="true" />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
+        </fieldset>
+        <Feedback message={formError ?? error} error />
+        <Button type="submit" className="panel-action" disabled={blocked}>
+          {!pending && !wait && <Save aria-hidden="true" />}
+          {pending ? 'Salvando…' : wait ? `Aguarde ${wait}s` : 'Salvar serviço'}
+        </Button>
+      </form>
+    </section>
   )
 }

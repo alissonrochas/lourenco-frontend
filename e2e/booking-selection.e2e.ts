@@ -10,6 +10,7 @@ import {
   stop,
   type FixtureInfo,
 } from './environment.mjs'
+import { pickDay } from './booking-day.ts'
 
 const env = integrationContext()
 const test = base.extend<{ integration: FixtureInfo; mode: string }>({
@@ -42,17 +43,17 @@ const test = base.extend<{ integration: FixtureInfo; mode: string }>({
   ],
 })
 async function noOverflow(page: Page) {
+  // Font swapping changes the intrinsic width of the brand; measure the final font too.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
 }
 async function selectDate(page: Page, date: string) {
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-  await expect(page.getByLabel('Data do atendimento')).toBeEnabled()
-  await page.getByLabel('Data do atendimento').fill(date)
-  expect((await page.getByLabel('Data do atendimento').boundingBox())!.height).toBeGreaterThanOrEqual(56)
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await pickDay(page, date)
+  expect((await page.getByLabel('Mês do atendimento').boundingBox())!.height).toBeGreaterThanOrEqual(44)
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   await noOverflow(page)
   await page.evaluate(() => { document.documentElement.style.fontSize = '' })
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
   await expect(page.getByRole('radio', { name: '09:00', exact: true })).toBeVisible()
 }
 async function targetAndContrast(page: Page, selector: string) {
@@ -83,24 +84,27 @@ test('selection controls keep native keyboard behavior, contrast, touch targets 
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    const first = page.getByRole('radio', { name: /Corte E2E/ }), other = page.getByRole('radio', { name: /Cuidado sintético/ })
+    const first = page.getByRole('checkbox', { name: /Corte E2E/ }), other = page.getByRole('checkbox', { name: /Cuidado sintético/ })
     await expect(other).toBeVisible()
     const label = first.locator('..')
     await label.hover()
-    expect(await label.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(238, 241, 245)')
+    expect(await label.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(254, 243, 226)')
     await first.focus()
-    await page.keyboard.press('ArrowDown')
-    await expect(other).toBeChecked()
-    await expect(first).not.toBeChecked()
+    await page.keyboard.press('Space')
+    await page.keyboard.press('Tab')
     await expect(other).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(other).toBeChecked()
+    await expect(first).toBeChecked()
     const focus = await other.locator('..').evaluate(el => ({ style: getComputedStyle(el).outlineStyle, width: getComputedStyle(el).outlineWidth }))
     expect(focus.style).toBe('solid'); expect(Number.parseFloat(focus.width)).toBeGreaterThanOrEqual(3)
-    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('Space')
+    await expect(other).not.toBeChecked()
     await expect(first).toBeChecked()
-    await expect(first.locator('..')).toHaveCSS('background-color', 'rgb(252, 248, 239)')
+    await expect(first.locator('..')).toHaveCSS('background-color', 'rgb(253, 232, 196)')
     const selected = (await targetAndContrast(page, '.service-option:has(input:checked)'))[0]
     expect(selected.textContrast).toBeGreaterThanOrEqual(4.5)
-    expect(selected.borderContrast).toBeGreaterThanOrEqual(3)
+    expect(selected.border).toBe(selected.background)
     for (const box of await targetAndContrast(page, '.service-option')) { expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44) }
     await noOverflow(page)
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
@@ -117,50 +121,51 @@ test('selection controls keep native keyboard behavior, contrast, touch targets 
     await expect(slot).toBeChecked()
     await page.keyboard.press('ArrowRight')
     await expect(page.getByRole('radio', { name: '11:00', exact: true })).toBeChecked()
-    await expect(page.getByRole('radio', { name: '11:00', exact: true }).locator('..')).toHaveCSS('background-color', 'rgb(252, 248, 239)')
+    await expect(page.getByRole('radio', { name: '11:00', exact: true }).locator('..')).toHaveCSS('background-color', 'rgb(253, 232, 196)')
     const selectedSlot = (await targetAndContrast(page, '.slot-option:has(input:checked)'))[0]
     expect(selectedSlot.textContrast).toBeGreaterThanOrEqual(4.5)
-    expect(selectedSlot.borderContrast).toBeGreaterThanOrEqual(3)
+    expect(selectedSlot.border).toBe(selectedSlot.background)
     for (const box of await targetAndContrast(page, '.slot-option')) { expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44) }
     await noOverflow(page)
     measurements.push({ width, selected, selectedSlot, grid: await page.locator('.slot-options').evaluate(el => getComputedStyle(el).gridTemplateColumns) })
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     await noOverflow(page)
     await page.evaluate(() => { document.documentElement.style.fontSize = '' })
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
     await page.getByRole('button', { name: 'Serviço, etapa concluída, voltar' }).click()
     await expect(first).toBeChecked()
-    await other.check()
+    await first.uncheck()
+    await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeDisabled()
+    await first.check()
     await selectDate(page, integration.date)
     await expect(page.getByRole('radio', { name: '09:00', exact: true })).not.toBeChecked()
     await expect(page.getByRole('radio', { name: '11:00', exact: true })).not.toBeChecked()
-    await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeDisabled()
   }
   expect(errors).toEqual([])
   await testInfo.attach('selection-targets-contrast-grid', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
 })
 
-test('touch selection, native date descriptions, loading, empty slots and read failures preserve safe progression', async ({ browser, integration }) => {
+test('touch selection, carousel, loading, empty slots and read failures preserve safe progression', async ({ browser, integration }) => {
   const context = await browser.newContext({ locale: 'pt-BR', hasTouch: true, viewport: { width: 320, height: 900 }, timezoneId: 'America/Sao_Paulo' })
   const page = await context.newPage()
   try {
     await page.goto(env.frontendURL)
-    const service = page.getByRole('radio', { name: /Corte E2E/ })
+    const service = page.getByRole('checkbox', { name: /Corte E2E/ })
     await service.locator('..').tap(); await expect(service).toBeChecked()
     let release!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
     await page.route('**/api/availability?*', async route => { await gate; await route.continue().catch(() => {}) })
-    await page.getByRole('button', { name: 'Continuar', exact: true }).tap()
-    const date = page.getByLabel('Data do atendimento')
-    await expect(date).toBeDisabled()
-    await expect(page.getByText('Consultando os limites de datas…')).toBeVisible()
+    await page.getByRole('button', { name: 'Próximo', exact: true }).tap()
+    const month = page.getByLabel('Mês do atendimento')
+    await expect(page.getByText('Consultando horários…')).toBeVisible()
+    await expect(month).toHaveCount(0)
     release()
-    await expect(date).toBeEnabled()
+    await expect(month).toBeEnabled()
     await page.unroute('**/api/availability?*')
-    await date.fill(integration.date)
-    await expect(page.locator('#booking-date-context')).toContainText(integration.date.split('-').reverse().join('/'))
-    expect(await date.getAttribute('aria-describedby')).toContain('booking-date-hint')
-    expect(await date.getAttribute('aria-describedby')).toContain('booking-timezone')
+    await expect(page.getByText('Consultando horários…')).toHaveCount(0)
+    const chosen = page.getByRole('group', { name: 'Escolher dia' }).locator('[aria-pressed="true"]')
+    await expect(chosen).toBeInViewport()
     let mode = 'one'
     let releaseSlots!: () => void
     const slotsGate = new Promise<void>(resolve => { releaseSlots = resolve })
@@ -172,21 +177,23 @@ test('touch selection, native date descriptions, loading, empty slots and read f
       payload.data.slots = mode === 'empty' ? [] : payload.data.slots.slice(0, 1)
       await route.fulfill({ response, json: payload })
     })
-    await page.getByRole('button', { name: 'Continuar', exact: true }).tap()
+    await pickDay(page, integration.date)
+    await expect(chosen).toContainText(integration.date.slice(8))
     await expect(page.getByText('Consultando horários…')).toBeVisible()
     releaseSlots()
     await expect(page.getByRole('radio')).toHaveCount(1)
     const slot = page.getByRole('radio', { name: '09:00', exact: true })
     await slot.locator('..').tap(); await expect(slot).toBeChecked()
+    await expect(page.getByRole('button', { name: 'Atualizar horários', exact: true })).toHaveCount(0)
     mode = 'empty'
-    await page.getByRole('button', { name: 'Atualizar horários', exact: true }).tap()
-    await expect(page.getByText('Não há horários disponíveis nesta data. Escolha outro dia.')).toBeVisible()
+    await chosen.tap()
+    await expect(page.getByText('Não há horários em que o atendimento caiba nesta data. Escolha outro dia.')).toBeVisible()
     await expect(page.getByRole('radio')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeDisabled()
     mode = 'network'
-    await page.getByRole('button', { name: 'Atualizar horários', exact: true }).tap()
+    await chosen.tap()
     await expect(page.getByRole('alert')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Próximo', exact: true })).toBeDisabled()
     mode = '429'
     await page.getByRole('button', { name: 'Atualizar horários', exact: true }).tap()
     await expect(page.getByRole('button', { name: /Aguarde.*atualizar horários/ })).toBeDisabled()
@@ -194,13 +201,13 @@ test('touch selection, native date descriptions, loading, empty slots and read f
   } finally { await context.close() }
 })
 
-test('pt-BR native dates keep ISO input, Brazilian context, availability query and booking payload consistent', async ({ page, integration }, testInfo) => {
+test('pt-BR days keep the availability query and booking payload consistent', async ({ page, integration }, testInfo) => {
   await page.goto('/')
-  await page.getByRole('radio', { name: /Corte E2E/ }).check()
-  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-  const input = page.getByLabel('Data do atendimento')
-  await expect(input).toBeEnabled()
-  const min = (await input.getAttribute('min'))!, max = (await input.getAttribute('max'))!
+  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+  await expect(page.getByLabel('Mês do atendimento')).toBeEnabled()
+  const read = await page.request.get(`${env.backendURL}/api/availability?date=${integration.date}`)
+  const { minDate: min, maxDate: max } = (await read.json()).data.policy as { minDate: string; maxDate: string }
   // Select future dates inside the API policy; prefer day 6 (ambiguous) and 16.
   // Pure ISO string construction avoids timezone conversion and keeps the test valid as time advances.
   const months = [...new Set([min.slice(0, 7), max.slice(0, 7)])]
@@ -219,34 +226,32 @@ test('pt-BR native dates keep ISO input, Brazilian context, availability query a
   for (const [index, value] of dates.entries()) {
     if (index > 0) {
       await page.goto('/')
-      await page.getByRole('radio', { name: /Corte E2E/ }).check()
-      await page.getByRole('button', { name: 'Continuar', exact: true }).click()
-      await expect(input).toBeEnabled()
+      await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+      await page.getByRole('button', { name: 'Próximo', exact: true }).click()
     }
-    await input.fill(value)
-    await expect(input).toHaveValue(value)
-    const brazilianDate = value.split('-').reverse().join('/')
-    await expect(page.locator('#booking-date-context')).toHaveText(`Data escolhida: ${brazilianDate}`)
     const read = page.waitForRequest(request => new URL(request.url()).pathname === '/api/availability' && new URL(request.url()).searchParams.get('date') === value)
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await pickDay(page, value)
+    await expect(page.getByRole('group', { name: 'Escolher dia' }).locator('[aria-pressed="true"]')).toContainText(value.slice(8))
     const query = new URL((await read).url()).searchParams.get('date')
     expect(query).toBe(value)
     await page.getByRole('radiogroup', { name: 'Horário disponível' }).getByRole('radio').first().check()
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await page.getByRole('button', { name: 'Próximo', exact: true }).click()
     await page.getByLabel('Nome completo').fill('Cliente sintético locale')
     await page.getByLabel('Telefone', { exact: true }).fill('71999997777')
     await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+    const brazilianDate = value.split('-').reverse().join('/')
+    await expect(page.getByText(brazilianDate, { exact: true })).toBeVisible()
     const response = page.waitForResponse(result => new URL(result.url()).pathname === '/api/bookings' && result.request().method() === 'POST')
     await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
     const written = await response
     expect(written.status()).toBe(201)
     const sent = written.request().postDataJSON() as { localDate: string }
     expect(sent.localDate).toBe(value)
-    await expect(page.getByRole('heading', { name: 'Agendamento confirmado', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!', exact: true })).toBeVisible()
     const persisted = rows('SELECT local_date FROM bookings WHERE local_date=?', [value])
     expect(persisted).toHaveLength(1)
     expect(persisted[0].local_date).toBe(value)
-    records.push({ inputValue: value, brazilianDate, availabilityDate: query, postedLocalDate: sent.localDate, persistedLocalDate: persisted[0].local_date })
+    records.push({ chosenDate: value, brazilianDate, availabilityDate: query, postedLocalDate: sent.localDate, persistedLocalDate: persisted[0].local_date })
   }
   await testInfo.attach('native-date-locale-consistency', { body: JSON.stringify({ ...metadata, records }, null, 2), contentType: 'application/json' })
 })

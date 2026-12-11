@@ -40,15 +40,12 @@ function mockApi(handler?: Handler) {
   vi.stubGlobal('fetch', mock)
   return mock
 }
+// No section of the panel opens the editor for now, so it is rendered on its own.
 async function open() {
-  window.history.replaceState(null, '', '/admin')
-  render(
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>,
-  )
-  fireEvent.click(await screen.findByRole('button', { name: 'Horários' }))
+  const onDenied = vi.fn()
+  const { unmount } = render(<ScheduleDashboard onDenied={onDenied} onBusy={vi.fn()} />)
   await screen.findByLabelText('Dia da semana')
+  return { onDenied, unmount }
 }
 function review() {
   fireEvent.submit(screen.getByRole('form', { name: 'Configurar dia semanal' }))
@@ -78,7 +75,7 @@ it('does not fetch calendar before session confirmation or when denied', async (
       <App />
     </BrowserRouter>,
   )
-  expect(screen.queryByRole('button', { name: 'Horários' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Config.' })).toBeNull()
   await act(async () => session.resolve(json({}, 401)))
   await screen.findByRole('heading', { name: 'Login do administrador' })
   expect(mock.mock.calls.every(([u]) => !u.includes('booking-settings'))).toBe(true)
@@ -147,21 +144,21 @@ it.each([401, 403])('clears private state on authorization failure %s', async (s
       ? json({ message: 'Negado' }, status)
       : undefined,
   )
-  await open()
+  const { onDenied } = await open()
   denied = true
   fireEvent.click(screen.getByRole('button', { name: 'Recarregar calendário' }))
-  await screen.findByRole('heading', { name: 'Login do administrador' })
+  await waitFor(() => expect(onDenied).toHaveBeenCalledOnce())
   expect(screen.queryByLabelText('Abertura')).toBeNull()
 })
 it('keeps CSRF failure distinct from authorization and never auto-retries', async () => {
   const mock = mockApi((_u, i) =>
     i?.method === 'PATCH' ? json({ code: 'E_BAD_CSRF_TOKEN' }, 403) : undefined,
   )
-  await open()
+  const { onDenied } = await open()
   review()
   confirm()
   expect((await screen.findByRole('alert')).textContent).toContain('CSRF')
-  expect(screen.getByRole('heading', { name: 'Área administrativa' })).toBeTruthy()
+  expect(onDenied).not.toHaveBeenCalled()
   expect(mock.mock.calls.filter(([, i]) => i?.method === 'PATCH')).toHaveLength(1)
 })
 it.each([404, 409, 503])('requires successful reload after %s', async (status) => {
@@ -236,12 +233,11 @@ it('ignores late reads after newer consultation even if abort is ignored', async
   await act(async () => first.resolve(response({ ...weekly, timezone: 'UTC' })))
   expect(screen.queryByRole('alert')).toBeNull()
 })
-it('clears section data and avoids storage on logout', async () => {
+it('clears section data and avoids storage when the panel closes', async () => {
   const storage = vi.spyOn(Storage.prototype, 'setItem')
   mockApi()
-  await open()
-  fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
-  await screen.findByRole('heading', { name: 'Login do administrador' })
+  const { unmount } = await open()
+  unmount()
   expect(screen.queryByLabelText('Abertura')).toBeNull()
   expect(storage).not.toHaveBeenCalled()
 })

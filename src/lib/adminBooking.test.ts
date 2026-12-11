@@ -1,10 +1,18 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import { adjacentDate, canCancel, rangeError } from './adminBooking'
+import {
+  adjacentDate,
+  bookingState,
+  isAdminBooking,
+  daysAroundMonth,
+  summarizeBookings,
+} from './adminBooking'
+import { longDate, monthLabel, shortDate } from './dateLabels'
 import {
   ApiError,
-  CancellationOutcomeUnknownError,
-  cancelAdminBooking,
+  BookingActionUnknownError,
+  changeAdminBooking,
   getAdminBookings,
+  getAllAdminBookings,
   isSessionDenied,
 } from './api'
 import { booking, day, json, list } from '@/test/adminBookingFixtures'
@@ -20,21 +28,50 @@ it('uses Gregorian date arithmetic for leap days, month/year transitions and the
   expect(adjacentDate('2027-01-01', -1)).toBe('2026-12-31')
   expect(adjacentDate('0001-01-01', -1)).toBeNull()
   expect(adjacentDate('9999-12-31', 1)).toBeNull()
-  expect(rangeError('2028-02-29', '2028-03-30')).toBeNull()
-  for (const [from, to] of [
-    ['2028-02-29', '2028-03-31'],
-    ['2026-02-29', '2026-03-01'],
-    ['2026-12-28', '2026-12-27'],
-  ])
-    expect(rangeError(from, to)).toContain('31 dias')
 })
-it('uses the offset-aware server instant and rejects exact start, ongoing and cancelled records', () => {
-  const value = booking()
-  const start = Date.parse(value.startsAtLocal)
-  expect(canCancel(value, start - 1)).toBe(true)
-  expect(canCancel(value, start)).toBe(false)
-  expect(canCancel(value, start + 1800000)).toBe(false)
-  expect(canCancel(booking(11, 'cancelled'), start - 1)).toBe(false)
+it('lists the whole month of a date with ten days on each side', () => {
+  const days = daysAroundMonth('2028-02-29')
+  expect(days).toHaveLength(49)
+  expect([days[0], days[10], days[38], days.at(-1)]).toEqual([
+    '2028-01-22',
+    '2028-02-01',
+    '2028-02-29',
+    '2028-03-10',
+  ])
+  expect(daysAroundMonth('2026-12-01').at(-1)).toBe('2027-01-10')
+  expect(daysAroundMonth('9999-12-31').at(-1)).toBe('9999-12-31')
+  expect(daysAroundMonth('0001-01-05')[0]).toBe('0001-01-01')
+})
+it('writes dates in Portuguese without shifting them', () => {
+  expect(shortDate('2026-12-01')).toBe('Ter, 01 de Dez')
+  expect(longDate('2026-12-01')).toBe('Terça-feira, 01 de Dezembro')
+  expect(longDate('2026-12-05')).toBe('Sábado, 05 de Dezembro')
+  expect(monthLabel('2026-03-31')).toBe('Março / 2026')
+})
+it('counts each state and takes revenue only from completed records', () => {
+  const completed = { ...booking(12), completedAtUtc: Date.now() }
+  const all = [booking(), completed, { ...completed, id: 13 }, booking(14, 'cancelled')]
+  expect(all.map(bookingState)).toEqual(['pending', 'completed', 'completed', 'cancelled'])
+  expect(summarizeBookings(all)).toEqual({
+    pending: 1,
+    completed: 2,
+    cancelled: 1,
+    revenueCents: 9000,
+  })
+  expect(all.every(isAdminBooking)).toBe(true)
+  expect(isAdminBooking({ ...booking(), completedAtUtc: undefined })).toBe(false)
+  expect(isAdminBooking({ ...booking(14, 'cancelled'), completedAtUtc: 1 })).toBe(false)
+})
+it('reads every page of a period once', async () => {
+  const mock = vi.fn(async (url: string) => {
+    const page = Number(new URL(url, location.origin).searchParams.get('page'))
+    return json(list(page === 1 ? [booking(1), booking(2)] : [booking(2), booking(3)], page, 2, 4))
+  })
+  vi.stubGlobal('fetch', mock)
+  const result = await getAllAdminBookings({ ...filters, perPage: 2 })
+  expect(result.data.map(({ id }) => id)).toEqual([1, 2, 3])
+  expect(result.meta).toEqual({ page: 1, perPage: 2, total: 3, lastPage: 1 })
+  expect(mock).toHaveBeenCalledTimes(2)
 })
 it('reads an explicitly paginated protected URL with cookies and no CSRF preparation', async () => {
   document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
@@ -65,7 +102,7 @@ it('prepares shared CSRF and sends only reason; accepts the original server audi
     return json({ data: first })
   })
   vi.stubGlobal('fetch', mock)
-  const result = await cancelAdminBooking(11, '  Outro motivo  ')
+  const result = await changeAdminBooking(11, 'cancel', { reason: 'Outro motivo' })
   expect(result.cancellation).toEqual(first.cancellation)
   expect(
     mock.mock.calls.filter(([url]) => url.endsWith('/cancel')),
@@ -76,7 +113,7 @@ it.each([401, 403, 404, 409, 422, 429, 503])(
   async (status) => {
     const mock = vi.fn().mockResolvedValue(json({}, status))
     vi.stubGlobal('fetch', mock)
-    await expect(cancelAdminBooking(11, 'Motivo')).rejects.toMatchObject({
+    await expect(changeAdminBooking(11, 'cancel', { reason: 'Motivo' })).rejects.toMatchObject({
       status,
     })
     expect(mock).toHaveBeenCalledTimes(1)
@@ -126,8 +163,8 @@ it.each(['network', 'wrong-id', 'confirmed', 'malformed'])(
             ),
       )
     vi.stubGlobal('fetch', mock)
-    await expect(cancelAdminBooking(11, 'Motivo')).rejects.toBeInstanceOf(
-      CancellationOutcomeUnknownError,
+    await expect(changeAdminBooking(11, 'cancel', { reason: 'Motivo' })).rejects.toBeInstanceOf(
+      BookingActionUnknownError,
     )
     expect(mock).toHaveBeenCalledTimes(1)
   },
