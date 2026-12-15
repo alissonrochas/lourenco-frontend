@@ -126,3 +126,7 @@ A fixture E2E de paginação foi corrigida no repositório para 51 contatos sint
 Consulte [inventário e plano de PRs](docs/full-functional-inventory.md). Contatos são configurados pelas variáveis públicas de `.env.example`; execute `npm run check:public-contact` antes do build de release. O comando valida sintaxe, não conta/entrega. WhatsApp/e-mail abrem clientes externos, sem envio automático. Notificações, coleta de avaliações e recuperação self-service ainda não estão implementadas.
 
 WhatsApp no lançamento: somente contato manual via `wa.me`. A saudação pública opcional usa `VITE_BARBERSHOP_WHATSAPP_MESSAGE`; nenhum dado de cliente é incluído automaticamente. Não implementar Cloud API, automação, filas ou webhooks. Saudação/ausência do WhatsApp Business são configuradas fora do sistema.
+
+## Preparação de produção
+
+Consulte [docs/production.md](docs/production.md) para build de mesma origem, CI sem deploy, limitações e gates de lançamento. Esta preparação não autoriza publicação pública. As decisões e contratos das funcionalidades restantes estão em [docs/remaining-features-implementation-plan.md](docs/remaining-features-implementation-plan.md).
