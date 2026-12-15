@@ -1542,3 +1542,90 @@ test('U6 — public review stacks readable values in constrained text space whil
   expect(rows('SELECT COUNT(*) AS total FROM bookings')[0].total).toBe(0)
   await info.attach('public-review-reflow',{body:JSON.stringify(measurements,null,2),contentType:'application/json'})
 })
+
+// A handoff verifies recipient/URL only. No message is sent to a real external account.
+test('F1 — authenticated customer WhatsApp requires an explicit country and hands off without sending or changing records', async ({ page, context }) => {
+  await login(page)
+  const created = await post(context, '/api/admin/customers', { name: 'Contato sintético', phone: '12025550101' })
+  expect(created.status()).toBe(201)
+  const before = rows('SELECT * FROM customers')
+  await page.getByRole('button', { name: 'Clientes', exact: true }).click()
+  const trigger = page.getByRole('button', { name: 'WhatsApp de Contato sintético' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog')
+  const number = dialog.getByLabel('Número internacional do WhatsApp')
+  await expect(number).toHaveValue('12025550101')
+  await expect(dialog.getByRole('link')).toHaveCount(0)
+  await number.fill('12025550101')
+  await number.press('Tab')
+  await expect(dialog.getByRole('alert')).toContainText('código do país')
+  await number.fill('+1 (202) 555-0101')
+  const link = dialog.getByRole('link', { name: 'Abrir conversa no WhatsApp' })
+  await expect(link).toHaveAttribute('href', 'https://wa.me/12025550101')
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  const handoffs: string[] = []
+  await context.route('https://wa.me/**', async route => {
+    handoffs.push(route.request().url())
+    await route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Synthetic handoff</title>' })
+  })
+  const popup = context.waitForEvent('page')
+  await link.click()
+  const tab = await popup
+  await tab.waitForLoadState()
+  expect(handoffs).toEqual(['https://wa.me/12025550101'])
+  expect(rows('SELECT * FROM customers')).toEqual(before)
+  expect(rows('SELECT * FROM bookings')).toEqual([])
+  await tab.close()
+  await dialog.getByRole('button', { name: 'Voltar sem abrir' }).click()
+  await expect(trigger).toBeFocused()
+})
+
+test('F3 — customer contact dialog preserves readable controls and keyboard focus at five widths and two text sizes', async ({ page, context }, info) => {
+  await login(page)
+  const created = await post(context, '/api/admin/customers', { name: 'Contato sintético com nome extenso para validação responsiva', phone: '12025550101' })
+  expect(created.status()).toBe(201)
+  await page.getByRole('button', { name: 'Clientes', exact: true }).click()
+  await page.getByRole('button', { name: /^WhatsApp de Contato sintético/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Número internacional do WhatsApp').fill('+1 202 555 0101')
+  const measurements = []
+  for (const width of [320, 360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 })
+    for (const font of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value }, font)
+      const measured = await dialog.evaluate(element => {
+        const rect = element.getBoundingClientRect()
+        const style = getComputedStyle(element.querySelector('a')!)
+        const luminance = (color: string) => {
+          const channels = color.match(/[\d.]+/g)!.slice(0, 3).map(value => {
+            const channel = Number(value) / 255
+            return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+          })
+          return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
+        }
+        const light = luminance(style.color), dark = luminance(style.backgroundColor)
+        const contrast = (Math.max(light, dark) + .05) / (Math.min(light, dark) + .05)
+        return { width: innerWidth, client: element.clientWidth, scroll: element.scrollWidth, contrast,
+          controls: [...element.querySelectorAll('input, a, button')].map(control => {
+            const box = control.getBoundingClientRect()
+            return { left: box.left, right: box.right, min: rect.left, max: rect.right }
+          }) }
+      })
+      measurements.push({font,...measured})
+      expect(measured.scroll).toBeLessThanOrEqual(measured.client + 1)
+      expect(measured.contrast).toBeGreaterThanOrEqual(4.5)
+      for (const control of measured.controls) {
+        expect(control.left).toBeGreaterThanOrEqual(control.min - 1)
+        expect(control.right).toBeLessThanOrEqual(control.max + 1)
+      }
+      await dialog.getByLabel('Número internacional do WhatsApp').focus()
+      await page.keyboard.press('Tab')
+      await expect(dialog.getByRole('link')).toBeFocused()
+      if ((width === 320 && font === '200%') || (width === 1440 && font === '100%'))
+        await page.screenshot({ path: info.outputPath(`contact-${width}-${font}.png`), fullPage: true })
+    }
+  }
+  await info.attach('contact-reflow', { body: JSON.stringify(measurements), contentType: 'application/json' })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /^WhatsApp de Contato sintético/ })).toBeFocused()
+})

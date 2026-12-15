@@ -292,28 +292,21 @@ it('starts another booking from the beginning after a confirmation', async () =>
   expect(postCount(mock)).toBe(1)
 })
 
-it('opens the real contacts, and links nowhere while they are missing', async () => {
-  mockApi()
-  open()
-  await review()
+it('offers only validated configured destinations and no fake success for unavailable contact', async () => {
+  mockApi();open();await review()
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
-  fireEvent.click(await screen.findByRole('button', { name: /Fale comigo/ }))
-  expect(screen.getByRole('status').textContent).toContain('WhatsApp')
-  fireEvent.click(screen.getByRole('button', { name: /Estamos aqui/ }))
-  expect(screen.getByRole('status').textContent).toContain('localização')
-  contact.whatsapp = '5500000000000'
-  contact.maps = 'https://maps.example.test/'
-  fireEvent.click(screen.getByRole('button', { name: 'Voltar ao início' }))
-  await review()
-  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
-  expect(
-    (await screen.findByRole('link', { name: /Fale comigo/ })).getAttribute(
-      'href',
-    ),
-  ).toBe('https://wa.me/5500000000000')
-  const map = screen.getByRole('link', { name: /Estamos aqui/ })
-  expect(map.getAttribute('href')).toBe('https://maps.example.test/')
-  expect(map.getAttribute('rel')).toBe('noreferrer')
+  await screen.findByRole('heading', {name:'Seu agendamento foi realizado com sucesso!'})
+  expect(screen.queryByRole('button',{name:/Fale comigo|Estamos aqui/})).toBeNull()
+  expect(screen.getByText('O WhatsApp ainda não está disponível por aqui.')).toBeTruthy()
+  contact.whatsapp='+12025550101';contact.maps='https://www.google.com/maps?cid=123'
+  fireEvent.click(screen.getByRole('button',{name:'Voltar ao início'}));await review()
+  fireEvent.click(screen.getByRole('button',{name:'Confirmar agendamento'}))
+  const link=await screen.findByRole('link',{name:/Fale comigo/})
+  expect(link.getAttribute('href')).toBe('https://wa.me/12025550101')
+  const map=screen.getByRole('link',{name:/Estamos aqui/})
+  expect(map.getAttribute('href')).toBe('https://www.google.com/maps?cid=123')
+  expect(map.getAttribute('rel')).toBe('noopener noreferrer')
+  expect(screen.getByText(/o site não confirma a entrega/)).toBeTruthy()
 })
 
 const nameField = () =>

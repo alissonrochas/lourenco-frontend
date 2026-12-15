@@ -123,7 +123,7 @@ it('shows the real totals, no invented rating, and only the planned data on each
   const actions = within(card).getAllByRole<HTMLButtonElement>('button')
   expect(actions.map((action) => [action.ariaLabel, action.disabled])).toEqual([
     ['Novo agendamento para Carlos Ferreira', false],
-    ['WhatsApp de Carlos Ferreira (em breve)', true],
+    ['WhatsApp de Carlos Ferreira', false],
   ])
 })
 

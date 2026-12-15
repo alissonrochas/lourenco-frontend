@@ -1044,3 +1044,15 @@ body {
   outline: var(--focus-width) solid var(--ring); outline-offset: var(--focus-offset);
 }
 .schedule-date-results h5, .schedule-date-feedback { scroll-margin-top: var(--space-4); }
+
+.public-contact { margin-top: var(--space-6); display: grid; gap: var(--space-2); overflow-wrap: anywhere; font-size: var(--text-label); color: var(--muted-foreground); }
+.public-contact a { text-decoration: underline; text-underline-offset: .2em; padding-block: .5rem; }
+
+.customer-contact-dialog h3 { overflow-wrap: anywhere; }
+.customer-contact-dialog .booking-actions { flex-direction: column; align-items: stretch; }
+.customer-contact-dialog .booking-actions :is(a, button) { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+.customer-contact-dialog a.booking-primary { color: var(--primary-foreground); text-decoration: none; }
+
+/* Missing public contact is information, never an interactive button. */
+.booking-confirmed .confirmed-contact:not(a) { cursor: default; transform: none; }

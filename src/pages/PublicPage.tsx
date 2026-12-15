@@ -4,6 +4,7 @@ import { DayStrip } from '@/components/DayStrip'
 import { FormField } from '@/components/FormField'
 import { MonthPicker } from '@/components/MonthPicker'
 import { Feedback } from '@/components/Feedback'
+import { PublicContactLinks } from '@/components/booking/PublicContactLinks'
 import { BookingConfirmed } from '@/components/booking/BookingConfirmed'
 import { BookingSummary } from '@/components/booking/BookingSummary'
 import { ServiceIcon } from '@/components/ServiceIcon'
@@ -327,6 +328,7 @@ export function PublicPage() {
           </button>
         </div>
       </form>
+      <PublicContactLinks />
     </div>
   )
 }
