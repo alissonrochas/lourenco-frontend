@@ -27,3 +27,8 @@ dist-ssr
 # Playwright: temporary traces, screenshots, cookies and reports
 playwright-report/
 test-results/
+
+# Environment variants must never contain production secrets in Git.
+.env.*
+!.env.example
+!.env.test
