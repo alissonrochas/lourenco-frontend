@@ -1580,6 +1580,25 @@ test('F1 — authenticated customer WhatsApp requires an explicit country and ha
   await expect(trigger).toBeFocused()
 })
 
+test('F2 — configuration states are truthful and unconfigured public contact is noninteractive', async ({ page }) => {
+  await page.goto('/')
+  const contact = page.getByRole('complementary', { name: 'Contato da barbearia' })
+  await expect(contact).toContainText('WhatsApp da barbearia não configurado.')
+  await expect(contact.getByRole('link')).toHaveCount(0)
+  await login(page)
+  await page.getByRole('button', { name: 'Config.', exact: true }).click()
+  await page.getByRole('button', { name: /Sobre Versão/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Versão de desenvolvimento')
+  await expect(dialog).toContainText('Política de privacidade ainda não publicada.')
+  await expect(dialog).not.toContainText('pipipopopo')
+  await expect(dialog).not.toContainText('v1.0.0')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Segurança Login/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('ainda não está disponível')
+  await page.keyboard.press('Escape')
+})
+
 test('F3 — customer contact dialog preserves readable controls and keyboard focus at five widths and two text sizes', async ({ page, context }, info) => {
   await login(page)
   const created = await post(context, '/api/admin/customers', { name: 'Contato sintético com nome extenso para validação responsiva', phone: '12025550101' })
