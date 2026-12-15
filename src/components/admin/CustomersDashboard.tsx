@@ -18,7 +18,7 @@ import { plain } from '@/lib/text'
 import { CustomerBookingForm } from './CustomerBookingForm'
 import { CustomerForm } from './CustomerForm'
 import { CustomerIdentity } from './CustomerIdentity'
-import { WhatsAppIcon } from '@/components/WhatsAppIcon'
+import { CustomerWhatsApp } from './CustomerWhatsApp'
 
 export function CustomersDashboard({
   onDenied,
@@ -207,17 +207,7 @@ export function CustomersDashboard({
                 >
                   <CalendarPlus aria-hidden="true" />
                 </Button>
-                {/* Opening the conversation is planned in TODO.md. */}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="customer-whatsapp"
-                  aria-label={`WhatsApp de ${customer.name} (em breve)`}
-                  disabled
-                >
-                  <WhatsAppIcon />
-                </Button>
+                <CustomerWhatsApp customer={customer} />
               </div>
             </li>
           ))}

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "node scripts/run-real-e2e.mjs",
-    "typecheck": "tsc -b && tsc --noEmit -p tsconfig.e2e.json"
+    "typecheck": "tsc -b && tsc --noEmit -p tsconfig.e2e.json",
+    "check:public-contact": "node scripts/check-public-contact.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -1,9 +1,11 @@
-import { useState, type ReactNode, type RefObject } from 'react'
+import { type ReactNode, type RefObject } from 'react'
 import { Calendar, ChevronRight, Clock, MapPin, Scissors } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { formatTime, type BookingConfirmation } from '@/lib/booking'
 import { playClick } from '@/lib/clickSound'
 import { contact } from '@/lib/contact'
+import { whatsappHref, mapsHref, reviewsHref } from '@/lib/contactConfig'
+import { PublicContactLinks } from './PublicContactLinks'
 import { shortWeekdayDate } from '@/lib/dateLabels'
 
 type Props = {
@@ -13,12 +15,11 @@ type Props = {
 }
 /** Replaces the booking form after the server confirms the booking. */
 export function BookingConfirmed({ booking, title, onRestart }: Props) {
-  const [missing, setMissing] = useState('')
   const contactButton = (
     icon: ReactNode,
     name: string,
     hint: string,
-    href: string,
+    href: string | null,
     unavailable: string,
   ) => {
     const content = (
@@ -36,22 +37,15 @@ export function BookingConfirmed({ booking, title, onRestart }: Props) {
         className="confirmed-contact"
         href={href}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         onClick={playClick}
       >
         {content}
       </a>
     ) : (
-      <button
-        type="button"
-        className="confirmed-contact"
-        onClick={() => {
-          playClick()
-          setMissing(unavailable)
-        }}
-      >
-        {content}
-      </button>
+      <div className="confirmed-contact" aria-label={`${name}: indisponível`}>
+        {icon}<span><strong>{name}</strong><small>{unavailable}</small></span>
+      </div>
     )
   }
   return (
@@ -87,19 +81,18 @@ export function BookingConfirmed({ booking, title, onRestart }: Props) {
         <WhatsAppIcon />,
         'Fale comigo',
         'Clique para conversar no WhatsApp',
-        contact.whatsapp && `https://wa.me/${contact.whatsapp}`,
+        whatsappHref(contact.whatsapp, contact.whatsappMessage),
         'O WhatsApp ainda não está disponível por aqui.',
       )}
       {contactButton(
         <MapPin aria-hidden="true" />,
         'Estamos aqui',
         'Abrir localização no Maps',
-        contact.maps,
+        mapsHref(contact.maps),
         'A localização ainda não está disponível por aqui.',
       )}
-      <p role="status" className="booking-note" hidden={!missing}>
-        {missing}
-      </p>
+      {reviewsHref(contact.reviews) && <a className="booking-text-button" href={reviewsHref(contact.reviews)!} target="_blank" rel="noopener noreferrer">Avaliações no Google</a>}
+      <PublicContactLinks />
       <button
         type="button"
         className="booking-secondary confirmed-home"
