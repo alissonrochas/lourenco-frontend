@@ -120,3 +120,9 @@ Requer o contrato de calendário já integrado na main backend validada (`8ec82e
 O agendamento público consome `data.policy` e os novos erros 422 da [PR #18 do backend](https://github.com/alissonrochas/lourenco-backend/pull/18), ainda dependência desta etapa. Os limites de data são descobertos ao entrar no calendário; a data do dispositivo é só uma tentativa inicial, corrigida pelos limites públicos do servidor. A interface valida a janela antes das consultas e revalida disponibilidade antes de cada POST, preservando dados ao corrigir datas ou receber recusa genérica da política. Não calcula uma janela própria nem armazena dados pessoais em storage.
 
 A fixture E2E de paginação foi corrigida no repositório para 51 contatos sintéticos determinísticos, preservando a primeira identidade e todas as asserções. Execute `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` e `E2E_BROWSER_CHANNEL=chrome npm run test:e2e` com a versão compatível do backend. Leia [docs/public-booking-flow.md](docs/public-booking-flow.md) para descoberta/atualização da política, erros, preservação, integração real e limitações. Não há declaração de prontidão para produção.
+
+## Fechamento funcional antes do lançamento
+
+Consulte [inventário e plano de PRs](docs/full-functional-inventory.md). Contatos são configurados pelas variáveis públicas de `.env.example`; execute `npm run check:public-contact` antes do build de release. O comando valida sintaxe, não conta/entrega. WhatsApp/e-mail abrem clientes externos, sem envio automático. Notificações, coleta de avaliações e recuperação self-service ainda não estão implementadas.
+
+WhatsApp no lançamento: somente contato manual via `wa.me`. A saudação pública opcional usa `VITE_BARBERSHOP_WHATSAPP_MESSAGE`; nenhum dado de cliente é incluído automaticamente. Não implementar Cloud API, automação, filas ou webhooks. Saudação/ausência do WhatsApp Business são configuradas fora do sistema.
