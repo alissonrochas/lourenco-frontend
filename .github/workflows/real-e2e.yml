@@ -1,0 +1,43 @@
+name: Real E2E (manual, no deployment)
+on:
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: Reviewed backend commit (full SHA)
+        required: true
+        default: 8ec82e3f98d27f2253beb8bca0d2aabf2a791285
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: frontend
+          persist-credentials: false
+      - name: Require immutable backend revision
+        env:
+          BACKEND_REF: ${{ inputs.backend_ref }}
+        run: node -e "if (!/^[a-f0-9]{40}$/.test(process.env.BACKEND_REF)) process.exit(1)"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: alissonrochas/lourenco-backend
+          ref: ${{ inputs.backend_ref }}
+          path: backend
+          token: ${{ secrets.BACKEND_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend
+        env:
+          E2E_BACKEND_PATH: ${{ github.workspace }}/backend
