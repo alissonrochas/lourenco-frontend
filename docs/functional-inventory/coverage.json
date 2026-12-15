@@ -1,0 +1,16 @@
+{
+  "feature_count": 65,
+  "classification_counts": {
+    "FUNCIONAL": 29,
+    "PARCIAL": 18,
+    "BLOQUEADA POR CONFIGURAÇÃO EXTERNA": 5,
+    "NÃO IMPLEMENTADA": 11,
+    "SIMULADA": 2
+  },
+  "ts_tsx_source_files": 96,
+  "spa_reachable_source_files": 75,
+  "control_templates": 257,
+  "backend_route_declarations": 31,
+  "unclassified": 0,
+  "runtime_coverage_claim": "Não é 100% dos estados em execução; lacunas explícitas por funcionalidade e relatório."
+}

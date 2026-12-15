@@ -1,0 +1,412 @@
+[
+  {
+    "method": "GET",
+    "path": "/",
+    "line": 16,
+    "handler": "renderInertia chained",
+    "features": [
+      "L01"
+    ],
+    "status": [
+      "SIMULADA"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/availability",
+    "line": 18,
+    "handler": "[() => import('#controllers/availability_controller'), 'index']",
+    "features": [
+      "P03"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/bookings",
+    "line": 23,
+    "handler": "[() => import('#controllers/bookings_controller'), 'store']",
+    "features": [
+      "P05",
+      "P07"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/services",
+    "line": 27,
+    "handler": "[() => import('#controllers/services_controller'), 'index']",
+    "features": [
+      "P02"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/customers",
+    "line": 29,
+    "handler": "[() => import('#controllers/customers_controller'), 'store']",
+    "features": [
+      "P09"
+    ],
+    "status": [
+      "PARCIAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/customers/lookup",
+    "line": 33,
+    "handler": "[() => import('#controllers/customers_controller'), 'lookup']",
+    "features": [
+      "P04"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/customers",
+    "line": 37,
+    "handler": "[() => import('#controllers/customers_controller'), 'index']",
+    "features": [
+      "K01"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/login",
+    "line": 41,
+    "handler": "[() => import('#controllers/admin_auth_controller'), 'login']",
+    "features": [
+      "A01",
+      "A02",
+      "A03"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/logout",
+    "line": 47,
+    "handler": "[() => import('#controllers/admin_auth_controller'), 'logout']",
+    "features": [
+      "A01",
+      "A02",
+      "A03"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/bookings",
+    "line": 48,
+    "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'index',\n    ]",
+    "features": [
+      "D03",
+      "D07"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/bookings",
+    "line": 52,
+    "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'store',\n    ]",
+    "features": [
+      "K02"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/customers",
+    "line": 56,
+    "handler": "[\n      () => import('#controllers/admin_customers_controller'),\n      'store',\n    ]",
+    "features": [
+      "K01"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/bookings/:id/cancel",
+    "line": 60,
+    "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'cancel',\n    ]",
+    "features": [
+      "D03",
+      "D07"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/bookings/:id/complete",
+    "line": 64,
+    "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'complete',\n    ]",
+    "features": [
+      "D03",
+      "D07"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/bookings/:id/reopen",
+    "line": 68,
+    "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'reopen',\n    ]",
+    "features": [
+      "D03",
+      "D07"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/me",
+    "line": 72,
+    "handler": "[() => import('#controllers/admin_auth_controller'), 'me']",
+    "features": [
+      "A01",
+      "A02",
+      "A03"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/setup/complete",
+    "line": 73,
+    "handler": "[\n      () => import('#controllers/admin_setup_controller'),\n      'complete',\n    ]",
+    "features": [
+      "A06"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/calendar-exceptions",
+    "line": 77,
+    "handler": "[\n      () => import('#controllers/admin_calendar_exceptions_controller'),\n      'index',\n    ]",
+    "features": [
+      "H03",
+      "H04"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/calendar-exceptions",
+    "line": 81,
+    "handler": "[\n      () => import('#controllers/admin_calendar_exceptions_controller'),\n      'store',\n    ]",
+    "features": [
+      "H03",
+      "H04"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/booking-settings",
+    "line": 85,
+    "handler": "[\n      () => import('#controllers/admin_booking_settings_controller'),\n      'index',\n    ]",
+    "features": [
+      "H02",
+      "H04"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/booking-settings",
+    "line": 89,
+    "handler": "[\n      () => import('#controllers/admin_booking_settings_controller'),\n      'update',\n    ]",
+    "features": [
+      "H02",
+      "H04"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/services",
+    "line": 93,
+    "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'index',\n    ]",
+    "features": [
+      "S01",
+      "S02"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/services/:id",
+    "line": 97,
+    "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'show',\n    ]",
+    "features": [
+      "S01",
+      "S02"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/services/:id",
+    "line": 101,
+    "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'update',\n    ]",
+    "features": [
+      "S01",
+      "S02"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/services/:id",
+    "line": 105,
+    "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'destroy',\n    ]",
+    "features": [
+      "S03"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/services",
+    "line": 109,
+    "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'store',\n    ]",
+    "features": [
+      "S01",
+      "S02"
+    ],
+    "status": [
+      "FUNCIONAL",
+      "FUNCIONAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "login",
+    "line": 118,
+    "handler": "[controllers.Session, 'create']",
+    "features": [
+      "L02"
+    ],
+    "status": [
+      "PARCIAL"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "login",
+    "line": 119,
+    "handler": "[controllers.Session, 'store']",
+    "features": [
+      "L02"
+    ],
+    "status": [
+      "PARCIAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/dashboard",
+    "line": 125,
+    "handler": "renderInertia chained",
+    "features": [
+      "L01"
+    ],
+    "status": [
+      "SIMULADA"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "logout",
+    "line": 126,
+    "handler": "[controllers.Session, 'destroy']",
+    "features": [
+      "L02"
+    ],
+    "status": [
+      "PARCIAL"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/csrf",
+    "line": 130,
+    "handler": "({ response }) => response.json({ ok: true })",
+    "features": [
+      "A02"
+    ],
+    "status": [
+      "FUNCIONAL"
+    ]
+  }
+]

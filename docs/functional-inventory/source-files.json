@@ -1,0 +1,1593 @@
+[
+  {
+    "repository": "frontend",
+    "file": "src/App.tsx",
+    "controls": 4,
+    "imports": [
+      "react-router",
+      "@/layouts/SiteLayout",
+      "@/pages/PublicPage",
+      "@/pages/AdminPage",
+      "@/pages/NotFoundPage"
+    ],
+    "features": [
+      "P01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/DayStrip.tsx",
+    "controls": 2,
+    "imports": [
+      "react",
+      "@/lib/adminBooking",
+      "@/lib/booking",
+      "@/lib/dateLabels"
+    ],
+    "features": [
+      "P03",
+      "D03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/Feedback.tsx",
+    "controls": 1,
+    "imports": [],
+    "features": [
+      "P02",
+      "A07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/FormField.tsx",
+    "controls": 2,
+    "imports": [
+      "react",
+      "cn"
+    ],
+    "features": [
+      "P02",
+      "A07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/MonthPicker.tsx",
+    "controls": 1,
+    "imports": [
+      "lucide-react",
+      "@/lib/dateLabels"
+    ],
+    "features": [
+      "P03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/ServiceIcon.tsx",
+    "controls": 0,
+    "imports": [
+      "@/lib/serviceIcon"
+    ],
+    "features": [
+      "P02",
+      "S04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/WhatsAppIcon.tsx",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "C01",
+      "C02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/AdminPanel.tsx",
+    "controls": 9,
+    "imports": [
+      "react",
+      "react-dom",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/hooks/useAdminSession",
+      "@/lib/api",
+      "@/lib/booking",
+      "./BookingDashboard",
+      "./CustomersDashboard",
+      "./HomeDashboard",
+      "./NotificationsButton",
+      "./ProfileMenu",
+      "./ServicesDashboard",
+      "./SettingsDashboard",
+      "./ScheduleDashboard",
+      "@/hooks/useScheduleNavigationGuard",
+      "@/hooks/useAdminFocusVisibility"
+    ],
+    "features": [
+      "A03",
+      "A07",
+      "A08"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/BookingDashboard.tsx",
+    "controls": 4,
+    "imports": [
+      "react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useAdminBookings",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminBooking",
+      "@/lib/dateLabels",
+      "./BookingList",
+      "./DatePicker",
+      "@/components/DayStrip"
+    ],
+    "features": [
+      "D03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/BookingDetailsDialog.tsx",
+    "controls": 6,
+    "imports": [
+      "react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useModalDialog",
+      "@/lib/adminBooking",
+      "@/lib/booking",
+      "./BookingStateBadge"
+    ],
+    "features": [
+      "D05",
+      "D06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/BookingList.tsx",
+    "controls": 7,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/ui/button",
+      "@/hooks/useAdminBookings",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminBooking",
+      "./BookingDetailsDialog",
+      "./BookingRow",
+      "./CancelBookingDialog"
+    ],
+    "features": [
+      "D07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/BookingRow.tsx",
+    "controls": 2,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/ui/button",
+      "@/lib/adminBooking",
+      "@/lib/booking",
+      "./BookingStateBadge"
+    ],
+    "features": [
+      "D07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/BookingStateBadge.tsx",
+    "controls": 0,
+    "imports": [
+      "lucide-react",
+      "@/lib/adminBooking"
+    ],
+    "features": [
+      "D05"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/CancelBookingDialog.tsx",
+    "controls": 5,
+    "imports": [
+      "react",
+      "@/components/Feedback",
+      "@/hooks/useModalDialog",
+      "@/lib/booking",
+      "@/lib/adminBooking"
+    ],
+    "features": [
+      "D07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/CustomerBookingForm.tsx",
+    "controls": 13,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useAdminWrite",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminBooking",
+      "@/lib/adminService",
+      "@/lib/api",
+      "@/lib/booking",
+      "@/lib/dateLabels",
+      "./CustomerIdentity",
+      "./DatePicker",
+      "@/components/DayStrip",
+      "./PanelFormHeader"
+    ],
+    "features": [
+      "K02",
+      "K03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/CustomerForm.tsx",
+    "controls": 5,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useAdminWrite",
+      "@/hooks/useRetryCountdown",
+      "@/lib/api",
+      "@/lib/booking",
+      "./PanelFormHeader"
+    ],
+    "features": [
+      "K01",
+      "K04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/CustomerIdentity.tsx",
+    "controls": 0,
+    "imports": [
+      "@/lib/api",
+      "@/lib/customer"
+    ],
+    "features": [
+      "K01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/CustomerWhatsApp.tsx",
+    "controls": 8,
+    "imports": [
+      "react",
+      "@/components/ui/button",
+      "@/components/WhatsAppIcon",
+      "@/hooks/useModalDialog",
+      "@/lib/contactConfig",
+      "@/lib/api"
+    ],
+    "features": [
+      "C02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/CustomersDashboard.tsx",
+    "controls": 9,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminBooking",
+      "@/lib/api",
+      "@/lib/booking",
+      "@/lib/dateLabels",
+      "@/lib/text",
+      "./CustomerBookingForm",
+      "./CustomerForm",
+      "./CustomerIdentity",
+      "./CustomerWhatsApp"
+    ],
+    "features": [
+      "V02",
+      "K01",
+      "K05"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/DatePicker.tsx",
+    "controls": 1,
+    "imports": [
+      "lucide-react",
+      "@/lib/booking"
+    ],
+    "features": [
+      "D03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/DeleteServiceDialog.tsx",
+    "controls": 3,
+    "imports": [
+      "react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useModalDialog",
+      "@/lib/adminService"
+    ],
+    "features": [
+      "S03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/HomeDashboard.tsx",
+    "controls": 8,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useAdminBookings",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminBooking",
+      "@/lib/booking",
+      "@/lib/dateLabels",
+      "./BookingList",
+      "./DatePicker"
+    ],
+    "features": [
+      "D01",
+      "D02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/NotificationsButton.tsx",
+    "controls": 2,
+    "imports": [
+      "react",
+      "lucide-react",
+      "./PlannedDialog"
+    ],
+    "features": [
+      "N01",
+      "N05"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/PanelFormHeader.tsx",
+    "controls": 1,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/ui/button"
+    ],
+    "features": [
+      "K01",
+      "S01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/PlannedDialog.tsx",
+    "controls": 2,
+    "imports": [
+      "react",
+      "@/components/ui/button",
+      "@/hooks/useModalDialog"
+    ],
+    "features": [
+      "N01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ProfileMenu.tsx",
+    "controls": 3,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/ui/button",
+      "@/lib/api"
+    ],
+    "features": [
+      "A03",
+      "A04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ScheduleConfirmDialog.tsx",
+    "controls": 3,
+    "imports": [
+      "react",
+      "@/components/Feedback"
+    ],
+    "features": [
+      "H04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ScheduleDashboard.tsx",
+    "controls": 17,
+    "imports": [
+      "react",
+      "@/components/Feedback",
+      "@/hooks/useAdminSchedule",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminSchedule",
+      "@/lib/booking",
+      "./ScheduleForms",
+      "@/hooks/useScheduleNavigationGuard",
+      "./ScheduleConfirmDialog"
+    ],
+    "features": [
+      "H01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ScheduleForms.tsx",
+    "controls": 17,
+    "imports": [
+      "react",
+      "@/components/Feedback",
+      "@/lib/adminSchedule",
+      "@/lib/booking"
+    ],
+    "features": [
+      "H02",
+      "H03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ServiceEditor.tsx",
+    "controls": 10,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/lib/adminService",
+      "@/lib/serviceIcon",
+      "./PanelFormHeader",
+      "./ServiceIconPicker"
+    ],
+    "features": [
+      "S01",
+      "S02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ServiceIconPicker.tsx",
+    "controls": 4,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/hooks/useModalDialog",
+      "@/lib/serviceIcon",
+      "@/components/ServiceIcon"
+    ],
+    "features": [
+      "S04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/ServicesDashboard.tsx",
+    "controls": 10,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useAdminServices",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminService",
+      "@/lib/serviceIcon",
+      "@/lib/text",
+      "./DeleteServiceDialog",
+      "./ServiceEditor",
+      "@/components/ServiceIcon"
+    ],
+    "features": [
+      "S01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SettingsDashboard.tsx",
+    "controls": 6,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/hooks/useModalDialog",
+      "@/components/ui/button",
+      "@/lib/contact",
+      "@/lib/contactConfig"
+    ],
+    "features": [
+      "A04",
+      "H01",
+      "G01",
+      "G02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupBreaksStep.tsx",
+    "controls": 6,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useDaySelection",
+      "@/hooks/useSetupWeek",
+      "@/lib/api",
+      "@/lib/adminSchedule",
+      "./SetupIntro",
+      "./SetupWeekCalendar",
+      "./TimeRangeSlider"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupIntro.tsx",
+    "controls": 1,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/ui/button",
+      "./SetupOrnament"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupOrnament.tsx",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupScheduleStep.tsx",
+    "controls": 5,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useDaySelection",
+      "@/hooks/useSetupWeek",
+      "@/lib/api",
+      "@/lib/adminSchedule",
+      "./SetupIntro",
+      "./SetupWeekCalendar",
+      "./TimeRangeSlider"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupServicesStep.tsx",
+    "controls": 8,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/FormField",
+      "@/components/ui/button",
+      "@/hooks/useAdminServices",
+      "@/hooks/useRetryCountdown",
+      "@/lib/adminService",
+      "./SetupIntro"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupWeekCalendar.tsx",
+    "controls": 5,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/Feedback",
+      "@/components/ui/button",
+      "@/hooks/useSetupWeek",
+      "@/lib/adminSchedule",
+      "@/lib/booking"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/SetupWizard.tsx",
+    "controls": 5,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/ui/button",
+      "@/hooks/useAdminServices",
+      "@/hooks/useSetupWeek",
+      "@/lib/api",
+      "./SetupBreaksStep",
+      "./SetupIntro",
+      "./SetupScheduleStep",
+      "./SetupServicesStep"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/admin/TimeRangeSlider.tsx",
+    "controls": 3,
+    "imports": [
+      "@base-ui/react/slider",
+      "lucide-react",
+      "@/components/ui/button",
+      "@/lib/booking"
+    ],
+    "features": [
+      "H02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/booking/BookingConfirmed.tsx",
+    "controls": 3,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/WhatsAppIcon",
+      "@/lib/booking",
+      "@/lib/clickSound",
+      "@/lib/contact",
+      "@/lib/contactConfig",
+      "./PublicContactLinks",
+      "@/lib/dateLabels"
+    ],
+    "features": [
+      "P06",
+      "C01",
+      "C03",
+      "V01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/booking/BookingSummary.tsx",
+    "controls": 0,
+    "imports": [
+      "@/lib/booking"
+    ],
+    "features": [
+      "P05"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/booking/PublicContactLinks.tsx",
+    "controls": 3,
+    "imports": [
+      "@/lib/contact",
+      "@/lib/contactConfig"
+    ],
+    "features": [
+      "C01",
+      "C04",
+      "G02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/components/ui/button.tsx",
+    "controls": 0,
+    "imports": [
+      "@base-ui/react/button",
+      "class-variance-authority",
+      "cn"
+    ],
+    "features": [
+      "P02",
+      "A07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useAdminBookings.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/api",
+      "@/lib/adminBooking"
+    ],
+    "features": [
+      "D04",
+      "D07",
+      "D08"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useAdminFocusVisibility.ts",
+    "controls": 0,
+    "imports": [
+      "react"
+    ],
+    "features": [
+      "H05",
+      "M01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useAdminSchedule.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/api",
+      "@/lib/booking",
+      "@/lib/adminSchedule"
+    ],
+    "features": [
+      "H02",
+      "H03",
+      "H04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useAdminServices.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/api",
+      "@/lib/adminService"
+    ],
+    "features": [
+      "S01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useAdminSession.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/api"
+    ],
+    "features": [
+      "A01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useAdminWrite.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/api"
+    ],
+    "features": [
+      "D08"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useDaySelection.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/adminSchedule",
+      "./useSetupWeek"
+    ],
+    "features": [
+      "P03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useModalDialog.ts",
+    "controls": 0,
+    "imports": [
+      "react"
+    ],
+    "features": [
+      "M01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/usePublicBooking.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/lib/bookingOffer",
+      "@/lib/api",
+      "@/lib/booking"
+    ],
+    "features": [
+      "P03",
+      "P06",
+      "P07",
+      "P08"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useRetryCountdown.ts",
+    "controls": 0,
+    "imports": [
+      "react"
+    ],
+    "features": [
+      "P07",
+      "D08"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useScheduleNavigationGuard.ts",
+    "controls": 0,
+    "imports": [
+      "react"
+    ],
+    "features": [
+      "A08",
+      "H05",
+      "H06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/hooks/useSetupWeek.ts",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@/hooks/useRetryCountdown",
+      "@/lib/api",
+      "@/lib/adminSchedule"
+    ],
+    "features": [
+      "A06"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/layouts/SiteLayout.tsx",
+    "controls": 2,
+    "imports": [
+      "react-router"
+    ],
+    "features": [
+      "P01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/adminBooking.ts",
+    "controls": 0,
+    "imports": [
+      "./booking"
+    ],
+    "features": [
+      "D02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/adminSchedule.ts",
+    "controls": 0,
+    "imports": [
+      "./booking"
+    ],
+    "features": [
+      "H04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/adminService.ts",
+    "controls": 0,
+    "imports": [
+      "./booking",
+      "./serviceIcon"
+    ],
+    "features": [
+      "S01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/api.ts",
+    "controls": 0,
+    "imports": [
+      "./adminSchedule",
+      "./adminService",
+      "./adminBooking",
+      "./booking"
+    ],
+    "features": [
+      "P07",
+      "P08",
+      "A02",
+      "D01",
+      "D04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/booking.ts",
+    "controls": 0,
+    "imports": [
+      "./serviceIcon"
+    ],
+    "features": [
+      "P03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/bookingOffer.ts",
+    "controls": 0,
+    "imports": [
+      "./booking"
+    ],
+    "features": [
+      "P05"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/clickSound.ts",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "P10"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/contact.ts",
+    "controls": 0,
+    "imports": [
+      "./contactConfig"
+    ],
+    "features": [
+      "C01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/contactConfig.ts",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "C01",
+      "C03",
+      "C04",
+      "V01",
+      "G03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/customer.ts",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "P04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/dateLabels.ts",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "P03"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/serviceIcon.ts",
+    "controls": 0,
+    "imports": [
+      "./text"
+    ],
+    "features": [
+      "P02"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/text.ts",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "P02",
+      "A07"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/lib/utils.ts",
+    "controls": 0,
+    "imports": [],
+    "features": [
+      "P02",
+      "A07"
+    ],
+    "spa_reachable": false,
+    "role": "Código sem import alcançável pelo entrypoint SPA"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/main.tsx",
+    "controls": 0,
+    "imports": [
+      "react",
+      "react-dom/client",
+      "react-router",
+      "./index.css",
+      "./App.tsx"
+    ],
+    "features": [
+      "P01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/pages/AdminPage.tsx",
+    "controls": 7,
+    "imports": [
+      "@/components/admin/AdminPanel",
+      "@/components/admin/SetupWizard",
+      "react",
+      "react-dom",
+      "@/components/ui/button",
+      "@/components/FormField",
+      "@/components/Feedback",
+      "@/hooks/useAdminSession"
+    ],
+    "features": [
+      "A01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/pages/NotFoundPage.tsx",
+    "controls": 1,
+    "imports": [
+      "react-router"
+    ],
+    "features": [
+      "P01"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "frontend",
+    "file": "src/pages/PublicPage.tsx",
+    "controls": 19,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@/components/DayStrip",
+      "@/components/FormField",
+      "@/components/MonthPicker",
+      "@/components/Feedback",
+      "@/components/booking/PublicContactLinks",
+      "@/components/booking/BookingConfirmed",
+      "@/components/booking/BookingSummary",
+      "@/components/ServiceIcon",
+      "@/hooks/usePublicBooking",
+      "@/hooks/useRetryCountdown",
+      "@/lib/booking",
+      "@/lib/clickSound",
+      "@/lib/serviceIcon"
+    ],
+    "features": [
+      "P02",
+      "P04"
+    ],
+    "spa_reachable": true,
+    "role": "SPA produção"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/app.tsx",
+    "controls": 0,
+    "imports": [
+      "./css/app.css",
+      "./client",
+      "react-dom/client",
+      "@adonisjs/inertia/react",
+      "@adonisjs/inertia/helpers",
+      "@inertiajs/react"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/client.ts",
+    "controls": 0,
+    "imports": [
+      "@generated/registry",
+      "@tuyau/core/client"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/components/flash_toasts.tsx",
+    "controls": 0,
+    "imports": [
+      "react",
+      "sonner",
+      "@inertiajs/react",
+      "lucide-react"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/components/logo.tsx",
+    "controls": 1,
+    "imports": [
+      "@adonisjs/inertia/react"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/components/nav_link.tsx",
+    "controls": 1,
+    "imports": [
+      "~/client",
+      "@inertiajs/react",
+      "lucide-react",
+      "react",
+      "@adonisjs/inertia/react"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/components/page.tsx",
+    "controls": 0,
+    "imports": [
+      "react",
+      "@inertiajs/react"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/components/section.tsx",
+    "controls": 0,
+    "imports": [
+      "react"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/components/theme_toggle.tsx",
+    "controls": 1,
+    "imports": [
+      "react",
+      "lucide-react",
+      "@inertiajs/react"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/layouts/app.tsx",
+    "controls": 3,
+    "imports": [
+      "~/components/logo",
+      "react",
+      "lucide-react",
+      "@adonisjs/inertia/react",
+      "~/components/flash_toasts",
+      "~/components/theme_toggle",
+      "~/components/nav_link"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/layouts/auth.tsx",
+    "controls": 1,
+    "imports": [
+      "~/components/logo",
+      "react",
+      "~/components/flash_toasts",
+      "~/components/theme_toggle"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/layouts/marketing.tsx",
+    "controls": 2,
+    "imports": [
+      "~/components/logo",
+      "react",
+      "@inertiajs/react",
+      "@adonisjs/inertia/react",
+      "~/components/flash_toasts",
+      "~/components/theme_toggle"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/layouts/settings.tsx",
+    "controls": 1,
+    "imports": [
+      "~/components/page",
+      "react",
+      "~/components/nav_link"
+    ],
+    "features": [
+      "L03"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/pages/auth/login.tsx",
+    "controls": 4,
+    "imports": [
+      "~/layouts/auth",
+      "@adonisjs/inertia/react"
+    ],
+    "features": [
+      "A05",
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/pages/auth/signup.tsx",
+    "controls": 1,
+    "imports": [
+      "~/layouts/auth",
+      "@adonisjs/inertia/react"
+    ],
+    "features": [
+      "L03"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/pages/dashboard.tsx",
+    "controls": 0,
+    "imports": [
+      "~/components/page",
+      "lucide-react",
+      "~/layouts/app"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/pages/errors/not_found.tsx",
+    "controls": 0,
+    "imports": [
+      "~/layouts/marketing"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/pages/errors/server_error.tsx",
+    "controls": 0,
+    "imports": [
+      "~/layouts/marketing"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/pages/home.tsx",
+    "controls": 9,
+    "imports": [
+      "lucide-react",
+      "~/layouts/marketing"
+    ],
+    "features": [
+      "L01"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/ssr.tsx",
+    "controls": 0,
+    "imports": [
+      "~/client",
+      "react-dom/server",
+      "@adonisjs/inertia/react",
+      "@adonisjs/inertia/helpers",
+      "@inertiajs/react"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  },
+  {
+    "repository": "backend",
+    "file": "inertia/types.ts",
+    "controls": 0,
+    "imports": [
+      "@generated/data",
+      "react",
+      "@adonisjs/core/types/transformers"
+    ],
+    "features": [
+      "L02"
+    ],
+    "spa_reachable": false,
+    "role": "Inertia legado: rotas/limitações L01–L03"
+  }
+]
