@@ -1,31 +1,31 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { ChevronRight, Clock, Info, ShieldCheck, type LucideIcon } from 'lucide-react'
-import { PlannedDialog } from './PlannedDialog'
+import { useModalDialog } from '@/hooks/useModalDialog'
+import { Button } from '@/components/ui/button'
+import { contact } from '@/lib/contact'
+import { policyHref, releaseLabel } from '@/lib/contactConfig'
 
-type Item = { title: string; summary: string; Icon: LucideIcon; plans: string[] }
+type Item = { title: string; summary: string; Icon: LucideIcon }
 
 const items: Item[] = [
   {
     title: 'Horário de funcionamento',
     summary: 'Dias e horários de atendimento',
     Icon: Clock,
-    plans: [],
   },
   {
     title: 'Segurança',
     summary: 'Login, senha e sessão',
     Icon: ShieldCheck,
-    plans: ['Alteração de e-mail, senha e duração da sessão.'],
   },
   {
     title: 'Sobre',
     summary: 'Versão do app, termos e privacidade',
     Icon: Info,
-    plans: ['pipipopopo'],
   },
 ]
 
-/** Calendar settings use the existing editor; other entries remain planned. */
+/** Shows actual information; no planned action is presented as an implemented setting. */
 export function SettingsDashboard({ onOpenSchedule }: { onOpenSchedule: () => void }) {
   const [selected, setSelected] = useState<Item | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -63,11 +63,10 @@ export function SettingsDashboard({ onOpenSchedule }: { onOpenSchedule: () => vo
           </li>
         ))}
       </ul>
-      <p className="settings-version">v1.0.0</p>
+      <p className="settings-version">{releaseLabel(contact.release)}</p>
       {selected && (
-        <PlannedDialog
+        <SettingsInfoDialog
           title={selected.title}
-          plans={selected.plans}
           triggerFocus={trigger}
           fallbackFocus={title}
           onClose={() => setSelected(null)}
@@ -75,4 +74,34 @@ export function SettingsDashboard({ onOpenSchedule }: { onOpenSchedule: () => vo
       )}
     </section>
   )
+}
+
+
+function SettingsInfoDialog({ title, triggerFocus, fallbackFocus, onClose }: {
+  title: string
+  triggerFocus: RefObject<HTMLElement | null>
+  fallbackFocus: RefObject<HTMLElement | null>
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useModalDialog(dialog, triggerFocus, fallbackFocus)
+  const privacy = policyHref(contact.privacy), terms = policyHref(contact.terms)
+  return <dialog ref={dialog} className="cancel-dialog panel-dialog" aria-labelledby="settings-info-title"
+    onCancel={event => { event.preventDefault(); onClose() }}
+    onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+    <div>
+      <h3 id="settings-info-title">{title === 'Sobre' ? 'Sobre a Lourenço Barbearia' : 'Segurança e acesso'}</h3>
+      {title === 'Sobre' ? <>
+        <p>{releaseLabel(contact.release)}</p>
+        <p>Agendamentos e gestão da barbearia. A reserva só é confirmada após a resposta do servidor.</p>
+        {privacy ? <p><a href={privacy} target="_blank" rel="noopener noreferrer">Política de privacidade</a></p> : <p>Política de privacidade ainda não publicada.</p>}
+        {terms ? <p><a href={terms} target="_blank" rel="noopener noreferrer">Termos de uso</a></p> : <p>Termos de uso ainda não publicados.</p>}
+      </> : <>
+        <p>O acesso exige uma sessão administrativa válida. Permissões e expiração são verificadas pelo servidor.</p>
+        <p>Para encerrar a sessão, abra Perfil e use Sair da gestão.</p>
+        <p>Alterar e-mail, senha ou duração da sessão ainda não está disponível neste painel. A recuperação de acesso exige atendimento pelo responsável técnico.</p>
+      </>}
+      <Button type="button" className="panel-action" onClick={onClose}>Fechar</Button>
+    </div>
+  </dialog>
 }
