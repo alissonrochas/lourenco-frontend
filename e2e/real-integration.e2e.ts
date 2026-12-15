@@ -901,6 +901,7 @@ test('T3 — weekly/date conflicts rollback fully and preserve confirmed booking
   await confirmCalendar(page, 409)
   await expect(page.getByRole('alert')).toContainText('reservas confirmadas')
   expect(rows('SELECT * FROM weekly_opening_hours ORDER BY id')).toEqual(weekly)
+  page.once('dialog', async dialog => { expect(dialog.message()).toContain('Descartar'); await dialog.accept() })
   await page.getByRole('button', { name: 'Recarregar calendário', exact: true }).click()
   await expect(page.getByLabel('Dia da semana')).toBeVisible()
   await dateQuery(page, integration.date)
@@ -996,10 +997,10 @@ test('T6 — lost calendar write response requires successful real reconciliatio
   await page.getByRole('button', { name: 'Revisar bloqueios da data' }).click()
   await page.getByRole('button', { name: 'Confirmar calendário', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('Resultado não confirmado')
-  await expect(page.getByRole('button', { name: 'Revisar dia semanal' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Revisar dia semanal' })).toBeDisabled()
   await page.getByRole('button', { name: 'Recarregar calendário', exact: true }).click()
   await expect(page.getByRole('alert')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Revisar dia semanal' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Revisar dia semanal' })).toBeDisabled()
   failRead = false
   await page.getByRole('button', { name: 'Recarregar calendário', exact: true }).click()
   await expect(page.getByText('Dia inteiro · Bloqueado', { exact: true })).toBeVisible()
@@ -1273,6 +1274,8 @@ test('R2 — production schedule editor reflows at five widths with normal and e
   await schedule(page, integration)
   await dateQuery(page, integration.date)
   await page.getByLabel('Abrangência', { exact: true }).selectOption('slots')
+  // Exercise the longest weekday independently of the fixture's current date.
+  await page.getByLabel('Dia da semana').selectOption('1')
   const measurements = []
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -1291,15 +1294,20 @@ test('R2 — production schedule editor reflows at five widths with normal and e
         const available = date.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
         // Native segments are shadow UI: scrollWidth alone misses a truncated year.
         const required = canvas.measureText(dateText).width + parseFloat(style.fontSize) + 10
-        const selectsReadable = [...document.querySelectorAll<HTMLSelectElement>('.schedule-dashboard select')].every(select => {
+        const selectsMeasured = [...document.querySelectorAll<HTMLSelectElement>('.schedule-dashboard select')].map(select => {
           const font = getComputedStyle(select)
           canvas.font = font.font
           const text = select.selectedOptions[0]?.textContent ?? ''
-          return canvas.measureText(text).width + parseFloat(font.fontSize) + 8
-            <= select.clientWidth - parseFloat(font.paddingLeft) - parseFloat(font.paddingRight)
+          // CSS reserves the custom arrow inside right padding. Do not count it
+          // twice, but do include any arrow portion extending beyond that padding.
+          const arrowWidth = font.backgroundImage === 'none' ? 0 : parseFloat(font.backgroundSize) || 0
+          const arrowInset = parseFloat(font.backgroundPositionX.match(/([\d.]+)px\)?$/)?.[1] ?? '0')
+          const right = Math.max(parseFloat(font.paddingRight), arrowWidth ? arrowWidth + arrowInset : 0)
+          return {text,required:canvas.measureText(text).width,available:select.clientWidth - parseFloat(font.paddingLeft) - right,arrowWidth,arrowInset,appearance:font.appearance,background:font.backgroundImage,paddingLeft:font.paddingLeft,paddingRight:font.paddingRight}
         })
+        const selectsReadable = selectsMeasured.every(s=>s.required<=s.available)
         return {
-        selectsReadable, dateReadable: available >= required, dateAvailable: available, dateRequired: required,
+        selectsReadable, selectsMeasured, dateReadable: available >= required, dateAvailable: available, dateRequired: required,
         document:document.documentElement.scrollWidth, viewport:innerWidth,
         fields:[...document.querySelectorAll<HTMLElement>('.schedule-field,.schedule-hours label,.schedule-records li')].every(el=>el.scrollWidth<=el.clientWidth+1),
         actions:[...document.querySelectorAll<HTMLElement>('.schedule-dashboard button')].every(el=>el.getBoundingClientRect().right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+1),
@@ -1354,4 +1362,183 @@ test('R3 — dirty production drafts survive declined navigation and browser for
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('heading',{name:'Escolha seu cuidado.'})).toBeVisible()
   await expect(page.getByLabel('Dia da semana')).toHaveCount(0)
+})
+
+// These regressions run only against the runner's own fixture/server/database.
+function independentUxEnvironment() {
+  expect(env.root).not.toContain('lourenco-product-demo')
+  expect(new URL(env.backendURL).port).not.toBe('3355')
+  expect(new URL(env.frontendURL).port).not.toBe('5195')
+}
+const paint = (page: Page) => page.evaluate(() => new Promise<void>(resolve => {
+  let previous = scrollY, stable = 0
+  const frame = () => {
+    stable = scrollY === previous ? stable + 1 : 0
+    previous = scrollY
+    if (stable >= 3) resolve()
+    else requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+}))
+
+test('U1 — a slow date consultation keeps the weekly layout and draft, then reveals real records without a full reload', async ({page,integration},info)=>{
+  independentUxEnvironment()
+  await login(page);await schedule(page,integration)
+  await page.getByLabel('Abertura',{exact:true}).selectOption('480')
+  let prompts=0,weeklyReads=0,writes=0
+  page.on('dialog',async dialog=>{prompts++;await dialog.dismiss()})
+  page.on('request',request=>{
+    if(new URL(request.url()).pathname==='/api/admin/booking-settings'&&request.method()==='GET')weeklyReads++
+    if(['/api/admin/booking-settings','/api/admin/calendar-exceptions'].includes(new URL(request.url()).pathname)&&request.method()!=='GET')writes++
+  })
+  let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve})
+  await page.route('**/api/admin/calendar-exceptions?**',async route=>{await gate;await route.continue()})
+  await page.getByLabel('Data dos bloqueios').fill(integration.date)
+  await page.getByRole('button',{name:'Consultar data',exact:true}).scrollIntoViewIfNeeded()
+  await paint(page)
+  await page.evaluate(()=>{(window as unknown as {weeklyNode:Element|null}).weeklyNode=document.querySelector('form[aria-label="Configurar dia semanal"]')})
+  const before=await page.evaluate(()=>{
+    const button=document.querySelector('.schedule-query button')!,bar=document.querySelector('.admin-sections')!
+    document.querySelector('.schedule-query')!.addEventListener('submit',()=>{(window as unknown as {submitY:number}).submitY=scrollY},{capture:true,once:true})
+    return{y:scrollY,height:document.documentElement.scrollHeight,button:button.getBoundingClientRect().toJSON(),bar:bar.getBoundingClientRect().toJSON()}
+  })
+  await page.getByRole('button',{name:'Consultar data',exact:true}).click()
+  await expect(page.getByText(/^Consultando bloqueios de/)).toBeVisible()
+  const loading=await page.evaluate(()=>({y:scrollY,height:document.documentElement.scrollHeight,sameWeek:(window as unknown as {weeklyNode:Element|null}).weeklyNode===document.querySelector('form[aria-label="Configurar dia semanal"]'),submitY:(window as unknown as {submitY:number}).submitY}))
+  expect(loading.sameWeek).toBe(true)
+  expect(loading.height).toBeGreaterThanOrEqual(before.height-2)
+  // Native button focus may reveal it above fixed navigation before submit.
+  // Measure the request itself from its native submission, not before click.
+  expect(Math.abs(loading.y-loading.submitY)).toBeLessThanOrEqual(8)
+  await expect(page.getByText('Carregando calendário…',{exact:true})).toHaveCount(0)
+  await page.screenshot({path:info.outputPath('date-loading-after.png')})
+  release()
+  const heading=page.getByRole('heading',{name:'Registros de '+integration.date.split('-').reverse().join('/')})
+  await expect(heading).toBeFocused()
+  await expect(page.getByText('15:00–16:00 · Bloqueado',{exact:true})).toBeVisible()
+  await paint(page)
+  const after=await heading.evaluate(el=>({y:scrollY,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,viewport:innerHeight}))
+  expect(after.y).toBeGreaterThan(100)
+  expect(after.top).toBeGreaterThanOrEqual(0)
+  expect(after.bottom).toBeLessThan(after.viewport)
+  await expect(page.getByLabel('Abertura',{exact:true})).toHaveValue('480')
+  expect(weeklyReads).toBe(0);expect(writes).toBe(0);expect(prompts).toBe(0)
+  expect(await page.evaluate(()=>(window as unknown as {weeklyNode:Element|null}).weeklyNode===document.querySelector('form[aria-label="Configurar dia semanal"]'))).toBe(true)
+  await page.screenshot({path:info.outputPath('date-result-after.png')})
+  await page.unroute('**/api/admin/calendar-exceptions?**')
+  const today=await page.evaluate(()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()))
+  await dateQuery(page,today)
+  await expect(page.getByText('Nenhum bloqueio excepcional registrado nesta data.',{exact:true})).toBeVisible()
+  await expect(page.getByText('Data selecionada ainda não consultada.',{exact:false})).toHaveCount(0)
+  expect(weeklyReads).toBe(0);expect(writes).toBe(0)
+  await info.attach('date-query-layout-after',{body:JSON.stringify({before,loading,after,weeklyReads,writes,prompts},null,2),contentType:'application/json'})
+})
+
+test('U2 — customer summaries stay inside their container and above search and list at five widths and two text sizes', async ({page},info)=>{
+  independentUxEnvironment();await login(page)
+  const created=await post(page.context(),'/api/admin/customers',{name:'Cliente sintético de reflow com nome extenso',phone:'12025550101'})
+  expect(created.status()).toBe(201)
+  await page.getByRole('button',{name:'Clientes',exact:true}).click()
+  await expect(page.getByRole('list',{name:'Clientes',exact:true})).toBeVisible()
+  const measured=[]
+  for(const width of [320,360,390,768,1440]){
+    await page.setViewportSize({width,height:1000})
+    for(const font of ['100%','200%']){
+      await page.evaluate(v=>document.documentElement.style.fontSize=v,font);await paint(page)
+      const g=await page.evaluate(()=>{
+        const parent=document.querySelector('.customers .home-stats')!.getBoundingClientRect(),cards=[...document.querySelectorAll('.customers .home-stats > li')].map(el=>el.getBoundingClientRect()),search=document.querySelector('.customer-search')!.getBoundingClientRect(),list=document.querySelector('.customer-list')!.getBoundingClientRect()
+        return{height:parent.height,inside:cards.every(c=>c.bottom<=parent.bottom+1),searchClear:cards.every(c=>c.bottom<=search.top),listClear:cards.every(c=>c.bottom<=list.top),document:document.documentElement.scrollWidth}
+      })
+      measured.push({width,font,...g});expect.soft(g.inside,`${width}/${font}: card inside`).toBe(true);expect.soft(g.searchClear,`${width}/${font}: search`).toBe(true);expect.soft(g.listClear,`${width}/${font}: list`).toBe(true);expect.soft(g.document).toBeLessThanOrEqual(width+1)
+      if((width===320&&font==='200%')||(width===1440&&font==='100%'))await page.screenshot({path:info.outputPath(`customers-${width}-${font}.png`),fullPage:true})
+    }
+  }
+  await info.attach('customer-summary-intersections',{body:JSON.stringify(measured,null,2),contentType:'application/json'})
+})
+
+test('U3 — injected read failures stay next to the date and recover by consulting again, without a global reload', async ({page,integration},info)=>{
+  independentUxEnvironment();await login(page);await schedule(page,integration)
+  let mode:'network'|'503'|'429'|'ok'='network',reloads=0
+  page.on('request',r=>{if(new URL(r.url()).pathname==='/api/admin/booking-settings'&&r.method()==='GET')reloads++})
+  await page.route('**/api/admin/calendar-exceptions?**',async route=>{
+    if(mode==='network')await route.abort('failed')
+    else if(mode==='ok')await route.continue()
+    else await route.fulfill({status:Number(mode),headers:{'Access-Control-Allow-Origin':env.frontendURL,'Access-Control-Allow-Credentials':'true','Access-Control-Expose-Headers':'Retry-After',...(mode==='429'?{'Retry-After':'1'}:{})},contentType:'application/json',body:JSON.stringify({message:'Consulta temporariamente indisponível.'})})
+  })
+  for(const failure of ['network','503','429'] as const){
+    mode=failure
+    await page.getByLabel('Data dos bloqueios').fill(integration.date)
+    await page.getByRole('button',{name:'Consultar data',exact:true}).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('button',{name:'Revisar bloqueios da data'})).toBeDisabled()
+    const alert=await page.getByRole('alert').boundingBox();expect(alert!.y).toBeGreaterThanOrEqual(0);expect(alert!.y).toBeLessThan(page.viewportSize()!.height)
+    await page.screenshot({path:info.outputPath(`date-${failure}.png`)})
+    if(failure==='429')await expect(page.getByRole('button',{name:/Aguarde \d+s para consultar/})).toBeDisabled()
+    mode='ok'
+    await expect(page.getByRole('button',{name:'Consultar data',exact:true})).toBeEnabled()
+    await page.getByRole('button',{name:'Consultar data',exact:true}).click()
+    await expect(page.getByRole('heading',{name:'Registros de '+integration.date.split('-').reverse().join('/')})).toBeFocused()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(page.getByRole('button',{name:'Revisar bloqueios da data'})).toBeEnabled()
+  }
+  expect(reloads).toBe(0)
+})
+
+for(const denial of ['expire','revoke'] as const)test(`U4 — a real ${denial} on the next date read removes private state`,async({page,integration})=>{
+  independentUxEnvironment();await login(page);await schedule(page,integration)
+  await fixture(denial)
+  const denied=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/calendar-exceptions'&&r.request().method()==='GET')
+  await page.getByLabel('Data dos bloqueios').fill(integration.date)
+  await page.getByRole('button',{name:'Consultar data',exact:true}).click()
+  expect((await denied).status()).toBe(denial==='expire'?401:403)
+  await expect(page.getByRole('heading',{name:'Login do administrador'})).toBeVisible()
+  await expect(page.getByLabel('Dia da semana')).toHaveCount(0)
+})
+
+test('U5 — keyboard fields remain above fixed navigation, with visible focus and stable modal background',async({page,integration},info)=>{
+  independentUxEnvironment();await login(page);await schedule(page,integration)
+  const measured=[]
+  for(const width of [320,360,390,768,1440]){
+    await page.setViewportSize({width,height:1000})
+    for(const font of ['100%','200%']){
+      await page.evaluate(v=>document.documentElement.style.fontSize=v,font);await paint(page)
+      await page.getByLabel('Dia da semana').focus()
+      for(let index=0;index<6;index++){
+        await page.keyboard.press('Tab');await paint(page)
+        const g=await page.evaluate(()=>{const active=document.activeElement!,rect=active.getBoundingClientRect(),nav=document.querySelector('.admin-sections')!,bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight;return{top:rect.top,bottom:rect.bottom,limit:bottom,outline:getComputedStyle(active).outlineStyle}})
+        measured.push({width,font,index,...g});expect.soft(g.top,`${width}/${font}/${index}: top`).toBeGreaterThanOrEqual(0);expect.soft(g.bottom,`${width}/${font}/${index}: bottom`).toBeLessThanOrEqual(g.limit-8);expect.soft(g.outline).toBe('solid')
+        if(width===320&&font==='100%'&&index===2)await page.screenshot({path:info.outputPath('focus-field-after.png')})
+      }
+    }
+  }
+  await page.evaluate(()=>document.documentElement.style.fontSize='100%')
+  const review=page.getByRole('button',{name:'Revisar dia semanal'});await review.scrollIntoViewIfNeeded();await review.focus();await paint(page);const before=await page.evaluate(()=>scrollY)
+  await page.keyboard.press('Enter');await expect(page.getByRole('button',{name:'Voltar sem alterar'})).toBeFocused();await paint(page)
+  expect(await page.evaluate(()=>scrollY)).toBe(before)
+  await page.keyboard.press('Escape');await expect(review).toBeFocused()
+  await info.attach('keyboard-navigation-clearance',{body:JSON.stringify(measured,null,2),contentType:'application/json'})
+})
+
+test('U6 — public review stacks readable values in constrained text space while preserving every booking detail',async({page,integration},info)=>{
+  independentUxEnvironment();await prepareBooking(page,integration,'Cliente sintético com nome extenso para revisão')
+  const original=await page.locator('.booking-summary').innerText(),measurements=[]
+  for(const width of [320,360,390,768,1440]){
+    await page.setViewportSize({width,height:1000})
+    for(const font of ['100%','200%']){
+      await page.evaluate(v=>document.documentElement.style.fontSize=v,font);await paint(page)
+      const g=await page.locator('.booking-summary').evaluate(el=>{
+        const style=getComputedStyle(el),content=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),constrained=content<=24*parseFloat(getComputedStyle(document.documentElement).fontSize)
+        const rows=[...el.querySelectorAll(':scope > div')].map(row=>{const dt=row.querySelector('dt')!,dd=row.querySelector('dd')!,a=dt.getBoundingClientRect(),b=dd.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(dd);return{label:dt.textContent,value:dd.textContent,stacked:b.top>=a.bottom,singleLine:range.getClientRects().length===1,inside:dd.scrollWidth<=dd.clientWidth+1}})
+        return{constrained,rows,document:document.documentElement.scrollWidth}
+      })
+      measurements.push({width,font,...g})
+      expect(await page.locator('.booking-summary').innerText()).toBe(original)
+      expect.soft(g.document).toBeLessThanOrEqual(width+1)
+      for(const row of g.rows){expect.soft(row.inside).toBe(true);if(g.constrained)expect.soft(row.stacked,`${width}/${font}/${row.label}: stack`).toBe(true);if(g.constrained&&['Valor','Data','Horário','Telefone'].includes(row.label!))expect.soft(row.singleLine,`${width}/${font}/${row.label}: line`).toBe(true)}
+      if((width===320&&font==='200%')||(width===1440&&font==='100%'))await page.screenshot({path:info.outputPath(`review-${width}-${font}.png`),fullPage:true})
+    }
+  }
+  await expect(page.getByRole('button',{name:'Confirmar agendamento',exact:true})).toBeEnabled()
+  expect(rows('SELECT COUNT(*) AS total FROM bookings')[0].total).toBe(0)
+  await info.attach('public-review-reflow',{body:JSON.stringify(measurements,null,2),contentType:'application/json'})
 })

@@ -110,6 +110,8 @@ Veja [docs/admin-service-management.md](docs/admin-service-management.md) para c
 
 Em `/admin`, abrir **Config. → Horário de funcionamento** para editar o funcionamento semanal, intervalos, bloqueios semanais e exceções por data. Toda escrita exige confirmação, CSRF e revisão ETag/If-Match. Rascunhos pedem confirmação antes de descarte; uma escrita incerta exige reconciliação antes de nova tentativa. Reservas confirmadas conflitantes impedem a alteração inteira; nenhuma reserva é modificada automaticamente. Consulte [a documentação do editor](docs/admin-schedule-management.md) para contratos, limites e testes reais T1–T6 pela navegação de produção.
 
+A consulta de bloqueios é contextual: selecione a data e use **Consultar data**, sem recarregar a semana. O resultado informa a data confirmada e a consulta preserva o rascunho semanal. [Causas, testes de scroll/foco e auditoria de dependências](docs/schedule-date-ux-and-reflow.md).
+
 Requer o contrato de calendário já integrado na main backend validada (`8ec82e3f98d27f2253beb8bca0d2aabf2a791285`), incluindo ETag exposto por CORS e If-Match permitido. Não há novas migrations ou endpoints nesta integração.
 
 

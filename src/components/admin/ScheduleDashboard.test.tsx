@@ -58,6 +58,7 @@ beforeEach(() => {
   vi.spyOn(window, 'confirm').mockReturnValue(true)
 })
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -169,9 +170,9 @@ it.each([404, 409, 503])('requires successful reload after %s', async (status) =
   await open()
   review()
   confirm()
-  await waitFor(() => expect(screen.queryByLabelText('Abertura')).toBeNull())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Revisar dia semanal' }).matches(':disabled')).toBe(true))
   fireEvent.click(screen.getByRole('button', { name: 'Recarregar calendário' }))
-  await screen.findByLabelText('Abertura')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Revisar dia semanal' }).matches(':disabled')).toBe(false))
 })
 it('keeps 422 errors for correction', async () => {
   mockApi((_u, i) =>
@@ -203,9 +204,9 @@ it('blocks after a lost write response and failed reconciliation; then loads suc
   await screen.findByText(/Resultado não confirmado/)
   fireEvent.click(screen.getByRole('button', { name: 'Recarregar calendário' }))
   await waitFor(() => expect(reads).toBe(2))
-  expect(screen.queryByLabelText('Abertura')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Revisar dia semanal' }).matches(':disabled')).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Recarregar calendário' }))
-  await screen.findByLabelText('Abertura')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Revisar dia semanal' }).matches(':disabled')).toBe(false))
   expect(mock.mock.calls.filter(([, i]) => i?.method === 'PATCH')).toHaveLength(1)
 })
 it('rejects reads without a usable server revision', async () => {
@@ -260,7 +261,7 @@ it('opens through production settings only after authentication and returns focu
   fireEvent.click(screen.getByRole('button', { name: 'Voltar para Configurações' }))
   expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Horário de funcionamento/ }))
 })
-it('keeps dirty forms when changing weekday, reloading, consulting, leaving settings or logging out is declined', async () => {
+it('keeps dirty weekly forms when changing weekday, reloading, leaving settings or logging out is declined', async () => {
   const mock = mockApi()
   await openProduction()
   fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '480' } })
@@ -268,7 +269,7 @@ it('keeps dirty forms when changing weekday, reloading, consulting, leaving sett
   fireEvent.change(screen.getByLabelText('Dia da semana'), { target: { value: '2' } })
   expect((screen.getByLabelText('Dia da semana') as HTMLInputElement).value).toBe('1')
   const reads = mock.mock.calls.length
-  for (const name of ['Recarregar calendário', 'Consultar data', 'Voltar para Configurações', 'Serviços'])
+  for (const name of ['Recarregar calendário', 'Voltar para Configurações', 'Serviços'])
     fireEvent.click(screen.getByRole('button', { name }))
   fireEvent.click(screen.getByLabelText('Perfil'))
   fireEvent.click(screen.getByRole('button', { name: 'Sair da gestão' }))
@@ -331,4 +332,131 @@ it('blocks section navigation and logout until a pending save finishes', async (
   expect(mock.mock.calls.some(([url]) => url.includes('/api/admin/logout'))).toBe(false)
   await act(async () => pending.resolve(response(weekly)))
   await waitFor(() => expect((screen.getByRole('button', { name: 'Serviços' }) as HTMLButtonElement).disabled).toBe(false))
+})
+
+const queriedDate = '2028-02-29'
+const queriedDateText = '29/02/2028'
+function consultDate(date = queriedDate) {
+  fireEvent.change(screen.getByLabelText('Data dos bloqueios'), { target: { value: date } })
+  fireEvent.submit(screen.getByRole('form', { name: 'Consultar bloqueios por data' }))
+}
+it('consults only the selected date, retaining the mounted weekly draft while slow and after success', async () => {
+  const next = deferred<Response>()
+  let dateReads = 0
+  const mock = mockApi(u => u.pathname === '/api/admin/calendar-exceptions' && ++dateReads === 2 ? next.promise : undefined)
+  await openProduction()
+  const weeklyForm = screen.getByRole('form', { name: 'Configurar dia semanal' })
+  fireEvent.change(screen.getByLabelText('Abertura'), { target: { value: '480' } })
+  consultDate()
+  expect(screen.getByRole('form', { name: 'Configurar dia semanal' })).toBe(weeklyForm)
+  expect(screen.getByText(`Consultando bloqueios de ${queriedDateText}… A agenda não será alterada.`)).toBeTruthy()
+  expect(screen.queryByText('Carregando calendário…')).toBeNull()
+  expect((screen.getByLabelText('Abertura') as HTMLSelectElement).value).toBe('480')
+  expect(screen.getByRole('button', { name: 'Revisar bloqueios da data' }).matches(':disabled')).toBe(true)
+  await act(async () => next.resolve(response(dates)))
+  const heading = await screen.findByRole('heading', { name: `Registros de ${queriedDateText}` })
+  await waitFor(() => expect(document.activeElement).toBe(heading))
+  expect(screen.getByText(`Consulta concluída para ${queriedDateText}. Confira os bloqueios abaixo.`)).toBeTruthy()
+  expect(screen.getByRole('form', { name: 'Configurar dia semanal' })).toBe(weeklyForm)
+  expect((screen.getByLabelText('Abertura') as HTMLSelectElement).value).toBe('480')
+  expect(mock.mock.calls.filter(([url]) => url.includes('/api/admin/booking-settings'))).toHaveLength(1)
+  expect(mock.mock.calls.some(([, init]) => ['PATCH', 'POST'].includes(init?.method ?? ''))).toBe(false)
+})
+it('displays records for their confirmed date and requires a consultation before editing a newly selected date', async () => {
+  mockApi(u => u.pathname === '/api/admin/calendar-exceptions' && u.searchParams.get('from') === queriedDate ? response({ dateBlocks: [{id:1,localDate:queriedDate,isBlocked:true,reason:'Motivo administrativo',createdAt:'2026-01-01T00:00:00Z',updatedAt:null}],slotBlocks:[] }) : undefined)
+  await open()
+  fireEvent.change(screen.getByLabelText('Data dos bloqueios'), { target: { value: queriedDate } })
+  expect(screen.getByRole('button', { name: 'Revisar bloqueios da data' }).matches(':disabled')).toBe(true)
+  expect(screen.queryByRole('heading', { name: `Registros de ${queriedDateText}` })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Consultar data' }))
+  await screen.findByText('Dia inteiro · Bloqueado')
+  expect(screen.getByText('Motivo administrativo')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Revisar bloqueios da data' }).matches(':disabled')).toBe(false)
+})
+it('requires consent to discard the exceptional draft and does not consult when declined', async () => {
+  const mock = mockApi()
+  await open()
+  fireEvent.change(screen.getByLabelText('Motivo administrativo (opcional)'), { target: { value: 'Rascunho ainda não salvo' } })
+  vi.mocked(window.confirm).mockReturnValue(false)
+  const count = mock.mock.calls.length
+  consultDate()
+  expect(mock.mock.calls).toHaveLength(count)
+  expect((screen.getByLabelText('Motivo administrativo (opcional)') as HTMLTextAreaElement).value).toBe('Rascunho ainda não salvo')
+  vi.mocked(window.confirm).mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Consultar data' }))
+  await screen.findByRole('heading', { name: `Registros de ${queriedDateText}` })
+  expect((screen.getByLabelText('Motivo administrativo (opcional)') as HTMLTextAreaElement).value).toBe('')
+})
+it.each([401,403])('clears private data when the date consultation is denied with %s', async status => {
+  let fail = false
+  mockApi(u => fail && u.pathname === '/api/admin/calendar-exceptions' ? json({message:'Acesso negado'},status) : undefined)
+  const {onDenied} = await open();fail=true;consultDate()
+  await waitFor(() => expect(onDenied).toHaveBeenCalledOnce())
+  expect(screen.queryByLabelText('Abertura')).toBeNull()
+})
+it.each(['network',503,429,419])('retains the previous confirmed date and allows a local retry after %s', async failure => {
+  let fail = false
+  const mock = mockApi(u => fail && u.pathname === '/api/admin/calendar-exceptions'
+    ? failure === 'network' ? Promise.reject(new TypeError('Failed to fetch')) : json({message:'Consulta indisponível'},Number(failure),failure === 429 ? {'Retry-After':'60'} : {})
+    : undefined)
+  const {onDenied} = await open();fail=true;consultDate()
+  await screen.findByRole('alert')
+  expect(onDenied).not.toHaveBeenCalled()
+  expect(screen.queryByRole('heading', {name:`Registros de ${queriedDateText}`})).toBeNull()
+  expect(screen.getByRole('heading', {name:'Registros de '+todayInSaoPaulo().split('-').reverse().join('/')})).toBeTruthy()
+  expect(screen.getByRole('button', {name:'Revisar bloqueios da data'}).matches(':disabled')).toBe(true)
+  expect(mock.mock.calls.filter(([url])=>url.includes('/api/admin/booking-settings'))).toHaveLength(1)
+  if(failure===429){expect((screen.getByRole('button',{name:'Aguarde 60s para consultar'}) as HTMLButtonElement).disabled).toBe(true);return}
+  fail=false
+  fireEvent.click(screen.getByRole('button',{name:'Consultar data'}))
+  await screen.findByRole('heading',{name:`Registros de ${queriedDateText}`})
+  expect((screen.getByRole('button',{name:'Revisar bloqueios da data'}) as HTMLButtonElement).disabled).toBe(false)
+})
+it('times out only the date read, preserves the weekly form and never sends a write', async () => {
+  let slow = false
+  const mock = mockApi((u,init)=>slow && u.pathname === '/api/admin/calendar-exceptions' ? new Promise<Response>((_resolve,reject)=>init?.signal?.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')))) : undefined)
+  await open();vi.useFakeTimers();slow=true;consultDate()
+  await act(async()=>{await vi.advanceTimersByTimeAsync(20_001)})
+  expect(screen.getByRole('alert').textContent).toContain('demorou mais que o esperado')
+  expect(screen.getByLabelText('Abertura')).toBeTruthy()
+  expect((screen.getByRole('button',{name:'Consultar data'}) as HTMLButtonElement).disabled).toBe(false)
+  expect(mock.mock.calls.some(([,init])=>init?.method==='POST'||init?.method==='PATCH')).toBe(false)
+})
+it('ignores an old date response when a full refresh supersedes it', async () => {
+  const old=deferred<Response>();let datesRead=0
+  mockApi(u=>u.pathname==='/api/admin/calendar-exceptions'&&++datesRead===2?old.promise:undefined)
+  await open();consultDate()
+  fireEvent.click(screen.getByRole('button',{name:'Recarregar calendário'}))
+  await waitFor(()=>expect((screen.getByRole('button',{name:'Revisar dia semanal'}) as HTMLButtonElement).disabled).toBe(false))
+  await act(async()=>old.resolve(response(dates)))
+  expect(screen.queryByRole('heading',{name:`Registros de ${queriedDateText}`})).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+it('rejects an invalid date locally without querying or changing the confirmed records', async () => {
+  const mock=mockApi();await open();const count=mock.mock.calls.length
+  consultDate('')
+  await screen.findByText('Informe uma data local válida.')
+  expect(mock.mock.calls).toHaveLength(count)
+  expect(screen.getByRole('heading',{name:'Registros de '+todayInSaoPaulo().split('-').reverse().join('/')})).toBeTruthy()
+})
+it('rejects a date response without ETag and keeps the last confirmed snapshot read-only', async () => {
+  let fail=false
+  mockApi(u=>fail&&u.pathname==='/api/admin/calendar-exceptions'?json({data:dates}):undefined)
+  await open();fail=true;consultDate()
+  await screen.findByRole('alert')
+  expect(screen.getByRole('alert').textContent).toContain('revisão')
+  expect(screen.queryByRole('heading',{name:`Registros de ${queriedDateText}`})).toBeNull()
+  expect(screen.getByRole('button',{name:'Revisar bloqueios da data'}).matches(':disabled')).toBe(true)
+})
+it('offers contextual full reconciliation after an uncertain date write, never resending it', async () => {
+  const mock=mockApi((_u,init)=>init?.method==='POST'?Promise.reject(new TypeError('Network')):undefined)
+  await open();fireEvent.submit(screen.getByRole('form',{name:'Configurar bloqueios por data'}));confirm()
+  await screen.findByText(/Resultado não confirmado/)
+  expect(screen.getByRole('button',{name:'Revisar bloqueios da data'}).matches(':disabled')).toBe(true)
+  const reads=mock.mock.calls.length
+  fireEvent.submit(screen.getByRole('form',{name:'Consultar bloqueios por data'}))
+  expect(mock.mock.calls).toHaveLength(reads)
+  fireEvent.click(screen.getByRole('button',{name:'Atualizar dados e conferir'}))
+  await waitFor(()=>expect(screen.getByRole('button',{name:'Revisar bloqueios da data'}).matches(':disabled')).toBe(false))
+  expect(mock.mock.calls.filter(([,init])=>init?.method==='POST')).toHaveLength(1)
 })
