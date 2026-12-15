@@ -1028,3 +1028,19 @@ body {
 .schedule-dashboard .schedule-query .schedule-field { flex: 1 1 12rem; max-width: 100%; }
 .schedule-dashboard input[type='checkbox'] { flex-shrink: 0; }
 .schedule-dashboard .schedule-form fieldset { padding: clamp(8px, 2vw, 12px); }
+
+/* Direct flex items must size to their own content when the summary wraps. */
+.customers .home-stats > .home-stat { height: auto; }
+
+/* Query text space, including enlarged text, rather than just viewport pixels. */
+.booking-summary { container: booking-review / inline-size; }
+@container booking-review (max-width: 24rem) {
+  .booking-summary > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+  .booking-summary dd { text-align: left; margin: 0; }
+}
+.schedule-date-area > .booking-note { margin-bottom: var(--space-4); }
+.schedule-date-feedback { overflow-wrap: anywhere; }
+.schedule-date-feedback:focus-visible, .schedule-date-results h5:focus-visible {
+  outline: var(--focus-width) solid var(--ring); outline-offset: var(--focus-offset);
+}
+.schedule-date-results h5, .schedule-date-feedback { scroll-margin-top: var(--space-4); }

@@ -26,11 +26,11 @@ export function ScheduleConfirmDialog({
       origin = trigger.current,
       heading = fallback.current
     element.showModal()
-    back.current?.focus()
+    back.current?.focus({ preventScroll: true })
     return () => {
       element.close()
-      if (origin?.isConnected && !origin.matches(':disabled')) origin.focus()
-      else heading?.focus()
+      if (origin?.isConnected && !origin.matches(':disabled')) origin.focus({ preventScroll: true })
+      else heading?.focus({ preventScroll: true })
     }
   }, [trigger, fallback])
   return (

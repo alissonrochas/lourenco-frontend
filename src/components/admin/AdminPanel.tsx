@@ -14,6 +14,7 @@ import { ServicesDashboard } from './ServicesDashboard'
 import { SettingsDashboard } from './SettingsDashboard'
 import { ScheduleDashboard } from './ScheduleDashboard'
 import { useScheduleNavigationGuard } from '@/hooks/useScheduleNavigationGuard'
+import { useAdminFocusVisibility } from '@/hooks/useAdminFocusVisibility'
 
 const sections = [
   { id: 'home', label: 'Início', Icon: House },
@@ -42,6 +43,7 @@ export function AdminPanel({
   const content = useRef<HTMLDivElement>(null)
   const navigation = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const revealFocusedControl = useAdminFocusVisibility(navigation)
 
   useLayoutEffect(() => {
     const nav = navigation.current
@@ -90,7 +92,7 @@ export function AdminPanel({
   }
 
   return (
-    <div ref={panel} className="admin-app">
+    <div ref={panel} className="admin-app" onFocusCapture={revealFocusedControl}>
       <NotificationsButton />
       <ProfileMenu user={user} pending={session.pending} blocked={scheduleOpen && busy} onLogout={() => { if (allowNavigation()) void session.logout() }} />
       {!session.pending && (

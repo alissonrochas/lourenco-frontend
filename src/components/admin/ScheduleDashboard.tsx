@@ -27,10 +27,15 @@ export function ScheduleDashboard({
     input: DayPatch | ExceptionInput
     summary: string
   } | null>(null)
+  const resultsHeading = useRef<HTMLHeadingElement>(null)
+  const dateFeedback = useRef<HTMLDivElement>(null)
+  const queryAttempt = useRef(0)
+  const [feedbackArea, setFeedbackArea] = useState<'weekly' | 'date'>('weekly')
+  const [queryDone, setQueryDone] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null),
     trigger = useRef<HTMLElement | null>(null)
   const disabled =
-    flow.pending || flow.loading || !flow.data || flow.needsRefresh || wait > 0 || !!review
+    flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0 || !!review
   const [weeklyDirty, setWeeklyDirty] = useState(false)
   const [dateDirty, setDateDirty] = useState(false)
   const [weeklyReset, setWeeklyReset] = useState(0)
@@ -42,18 +47,57 @@ export function ScheduleDashboard({
     if (!confirmScheduleDiscard(kind === 'weekly' ? dateDirty : weeklyDirty)) return
     if (kind === 'weekly' && dateDirty) setDateReset(value => value + 1)
     if (kind === 'date' && weeklyDirty) setWeeklyReset(value => value + 1)
+    setFeedbackArea(kind)
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setReview({ kind, input, summary })
   }
-  async function confirm() {
-    if (review && (await flow.save(review.kind, review.input))) setReview(null)
+  function focusDateResult(success: boolean) {
+    const attempt = queryAttempt.current
+    requestAnimationFrame(() => {
+      if (attempt !== queryAttempt.current) return
+      const target = success ? resultsHeading.current : dateFeedback.current
+      if (!target?.isConnected) return
+      target.focus({ preventScroll: true })
+      const firstRecord = success ? target.parentElement?.querySelector('li, p') : target
+      const rect = target.getBoundingClientRect(), end = firstRecord?.getBoundingClientRect()
+      const bar = document.querySelector<HTMLElement>('.admin-sections')
+      const bottom = bar && getComputedStyle(bar).position === 'fixed'
+        ? bar.getBoundingClientRect().top : innerHeight
+      if (rect.height && (rect.top < 16 || (end?.bottom ?? rect.bottom) > bottom - 16))
+        target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
   }
-  function consult(e: FormEvent) {
-    e.preventDefault()
-    if (!flow.pending && confirmScheduleDiscard(dirty)) {
+  async function confirm() {
+    if (!review) return
+    const kind = review.kind
+    const outcome = await flow.save(kind, review.input)
+    if (outcome !== 'edit') {
       setReview(null)
-      flow.refresh(queryDate)
+      if (kind === 'date') focusDateResult(outcome === 'saved')
     }
+  }
+  async function reload(area: 'weekly' | 'date') {
+    if (flow.pending || wait > 0 || !confirmScheduleDiscard(dirty)) return
+    const attempt = ++queryAttempt.current
+    setFeedbackArea(area)
+    setQueryDone(false)
+    setReview(null)
+    const success = await flow.refresh()
+    if (area === 'date' && attempt === queryAttempt.current) focusDateResult(success)
+  }
+  async function consult(e: FormEvent) {
+    e.preventDefault()
+    if (flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0) return
+    // A date consultation never changes/reloads the weekly draft.
+    if (!confirmScheduleDiscard(dateDirty)) return
+    const attempt = ++queryAttempt.current
+    setFeedbackArea('date')
+    setQueryDone(false)
+    setReview(null)
+    const success = await flow.consultDate(queryDate)
+    if (attempt !== queryAttempt.current) return
+    setQueryDone(success)
+    focusDateResult(success)
   }
   return (
     <section className="admin-dashboard schedule-dashboard" aria-labelledby="schedule-title">
@@ -71,24 +115,21 @@ export function ScheduleDashboard({
           type="button"
           className="booking-secondary"
           disabled={flow.pending || wait > 0}
-          onClick={() => {
-            if (!confirmScheduleDiscard(dirty)) return
-            setReview(null)
-            flow.refresh()
-          }}
+          onClick={() => void reload('weekly')}
         >
           {wait ? `Aguarde ${wait}s para recarregar` : 'Recarregar calendário'}
         </button>
       </header>
+      <p className="booking-note">Recarregar calendário atualiza toda a semana e a data já consultada. Para escolher outra data, use Consultar data abaixo.</p>
       <p className="booking-note">
         O funcionamento semanal se repete nas próximas semanas. Exceções bloqueiam datas ou horas específicas; liberar um bloqueio não abre um dia fechado. Alterações não salvas exigem confirmação antes de sair ou recarregar.
       </p>
-      <Feedback message={flow.notice} />
-      {!review && <Feedback message={flow.error} error />}
-      {flow.loading && <p role="status">Carregando calendário…</p>}
-      {flow.needsRefresh && (
+      {feedbackArea === 'weekly' && <Feedback message={flow.notice} />}
+      {!review && feedbackArea === 'weekly' && <Feedback message={flow.error} error />}
+      {flow.loading && feedbackArea === 'weekly' && <p role="status">Carregando calendário…</p>}
+      {flow.needsRefresh && feedbackArea === 'weekly' && (
         <p role="status">
-          Recarregue e confira o estado do calendário antes de outra operação. Nada será reenviado
+          Os dados exibidos podem estar desatualizados e o formulário mantém o rascunho local. Recarregue e confira o calendário antes de outra operação. Nada será reenviado
           automaticamente.
         </p>
       )}
@@ -110,7 +151,7 @@ export function ScheduleDashboard({
             </select>
           </label>
           <WeeklyScheduleForm
-            key={`${weekday}:${flow.data.weekly.tag}:${weeklyReset}`}
+            key={`${weekday}:${flow.data.weekly.tag}:${flow.weekVersion}:${weeklyReset}`}
             onDirtyChange={setWeeklyDirty}
             day={flow.data.weekly.data.days[weekday - 1]}
             disabled={disabled}
@@ -118,11 +159,12 @@ export function ScheduleDashboard({
           />
         </div>
       )}
-      <div className="schedule-area">
+      <div className="schedule-area schedule-date-area">
         <h4>Bloqueios por data</h4>
+        <p className="booking-note">Selecione a data e consulte os bloqueios. Consultar não altera a agenda. Para bloquear ou liberar, revise e confirme a alteração abaixo.</p>
         <form
           className="schedule-query"
-          onSubmit={consult}
+          onSubmit={(event) => void consult(event)}
           aria-label="Consultar bloqueios por data"
           noValidate
         >
@@ -131,18 +173,31 @@ export function ScheduleDashboard({
             <input
               type="date"
               value={queryDate}
-              onChange={(e) => setQueryDate(e.target.value)}
-              disabled={flow.pending || wait > 0}
+              onChange={(e) => { queryAttempt.current++; setQueryDate(e.target.value); setQueryDone(false) }}
+              disabled={flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0}
               required
             />
           </label>
-          <button type="submit" className="booking-secondary" disabled={flow.pending || wait > 0}>
-            Consultar data
+          <button type="submit" className="booking-secondary" disabled={flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0}>
+            {flow.querying ? 'Consultando…' : wait > 0 ? `Aguarde ${wait}s para consultar` : 'Consultar data'}
           </button>
         </form>
+        <div ref={dateFeedback} tabIndex={-1} className="schedule-date-feedback">
+          {flow.querying && <p role="status">Consultando bloqueios de {formatDate(queryDate)}… A agenda não será alterada.</p>}
+          {flow.loading && feedbackArea === 'date' && <p role="status">Atualizando os bloqueios e a configuração da semana…</p>}
+          {!review && <Feedback message={flow.queryError || (feedbackArea === 'date' ? flow.error : null)} error />}
+          {feedbackArea === 'date' && <Feedback message={flow.notice} />}
+          {queryDone && !flow.querying && !flow.queryError && !flow.needsRefresh && <p role="status">Consulta concluída para {formatDate(flow.date)}. Confira os bloqueios abaixo.</p>}
+          {flow.needsRefresh && feedbackArea === 'date' && <>
+            <p role="status">Os registros e o rascunho abaixo podem estar desatualizados. Atualize os dados e confira o resultado antes de outra alteração. Nada será reenviado automaticamente.</p>
+            <button type="button" className="booking-secondary" disabled={flow.pending || flow.loading || wait > 0} onClick={() => void reload('date')}>Atualizar dados e conferir</button>
+          </>}
+          {flow.queryError && flow.data && <p>Não foi possível concluir a consulta. Os registros abaixo continuam sendo de {formatDate(flow.date)}. Tente Consultar data novamente.</p>}
+          {flow.data && queryDate !== flow.date && !flow.querying && !flow.queryError && <p>Data selecionada ainda não consultada. Os registros abaixo são de {formatDate(flow.date)}.</p>}
+        </div>
         {flow.data && (
-          <>
-            <h5>Registros de {formatDate(flow.date)}</h5>
+          <div aria-busy={flow.querying || flow.loading} className="schedule-date-results">
+            <h5 ref={resultsHeading} tabIndex={-1}>Registros de {formatDate(flow.date)}</h5>
             {!flow.data.dates.data.dateBlocks.length && !flow.data.dates.data.slotBlocks.length && (
               <p role="status">Nenhum bloqueio excepcional registrado nesta data.</p>
             )}
@@ -164,13 +219,13 @@ export function ScheduleDashboard({
               ))}
             </ul>
             <DateExceptionForm
-              key={`${flow.date}:${flow.data.dates.tag}:${dateReset}`}
+              key={`${flow.date}:${flow.data.dates.tag}:${flow.dateVersion}:${dateReset}`}
               onDirtyChange={setDateDirty}
               date={flow.date}
-              disabled={disabled}
+              disabled={disabled || queryDate !== flow.date || !!flow.queryError}
               onReview={(input, summary) => prepare('date', input, summary)}
             />
-          </>
+          </div>
         )}
       </div>
       {review && (
@@ -180,7 +235,7 @@ export function ScheduleDashboard({
           wait={wait}
           error={flow.error}
           trigger={trigger}
-          fallback={heading}
+          fallback={review.kind === 'date' ? resultsHeading : heading}
           onClose={() => setReview(null)}
           onConfirm={() => void confirm()}
         />
