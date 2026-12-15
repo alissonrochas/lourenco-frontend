@@ -911,4 +911,3 @@ Classificação do candidato local, não da main. FUNCIONAL descreve somente o c
 - **Testes / aceite:** CI real + revisão manual + restore total + contato/avalição/notificação entregues conforme produto aprovado
 - **Escopo de lançamento:** Ver critérios de aceite e decisões do plano de lançamento.
 - **Código:** /home/sid/.local/share/lourenco-production-readiness/reports/RELATORIO_PRONTIDAO.md
-
