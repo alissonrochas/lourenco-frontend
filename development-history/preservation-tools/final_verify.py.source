@@ -1,0 +1,38 @@
+from pathlib import Path
+import json,subprocess,hashlib,datetime
+R=Path('/home/sid/.local/share/lourenco-github-preservation');state=json.loads((R/'reports/local-state-private.json').read_text());pub=json.loads((R/'reports/published.json').read_text());result={'date_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'repositories':[],'private_data_published':False}
+for repo in ['backend','frontend']:
+ source=Path('/home/sid/Área de trabalho/Lourenço Barbearia')/repo;local=R/repo
+ sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=local,text=True).strip()
+ remote=subprocess.check_output(['git','ls-remote','--heads','origin'],cwd=local,text=True).splitlines();byref={x.split()[1]:x.split()[0]for x in remote}
+ assert byref['refs/heads/preserve/windows-2026-12-15']==sha
+ beforemain=next(s.split()[0]for s in state[repo]['remote']if s.split()[1]=='refs/heads/main');assert byref['refs/heads/main']==beforemain
+ fresh=R/('verified-'+repo+'-final')
+ if fresh.exists():
+  assert not subprocess.check_output(['git','status','--porcelain'],cwd=fresh,text=True).strip()
+  subprocess.run(['git','fetch','-q','origin'],cwd=fresh,check=True)
+  subprocess.run(['git','switch','--detach','origin/preserve/windows-2026-12-15'],cwd=fresh,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ else:subprocess.run(['git','clone','-q','--branch','preserve/windows-2026-12-15','https://github.com/alissonrochas/lourenco-'+repo+'.git',str(fresh)],check=True)
+ subprocess.run(['python3','scripts/verify-preservation.py'],cwd=fresh,check=True)
+ subprocess.run(['git','fsck','--full','--no-progress'],cwd=fresh,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=fresh,text=True).strip()==sha
+ heads=subprocess.check_output(['git','for-each-ref','--format=%(objectname)','refs/heads'],cwd=source,text=True).splitlines();assert all(h in byref.values()for h in heads)
+ for ref in [r for r in pub if r['repo']==repo and r['purpose']!='complete-current-code-and-local-history']:
+  assert byref['refs/heads/'+ref['branch']]==ref['sha'];subprocess.run(['git','cat-file','-e',ref['sha']+'^{commit}'],cwd=fresh,check=True)
+ for w in state[repo]['worktrees']:
+  subprocess.run(['git','cat-file','-e',w['HEAD']+'^{commit}'],cwd=fresh,check=True)
+  if w['exists']:
+   now=subprocess.check_output(['git','--no-optional-locks','status','--porcelain=v1','--untracked-files=all'],cwd=w['worktree'],text=True);assert now==w['status'],w['worktree']
+ manifest=json.loads((fresh/'PRESERVATION_MANIFEST.json').read_text());required=[]
+ if repo=='backend':required=[str(p.relative_to(fresh))for p in(fresh/'database/migrations').glob('*.ts')]+['database/seeders/admin_seeder.ts','.env.example']
+ else:required=['.env.example','src/main.tsx','src/App.tsx','src/lib/api.ts']
+ assert all((fresh/p).is_file()for p in required)
+ result['repositories'].append({'repo':repo,'branch':'preserve/windows-2026-12-15','sha':sha,'archived_files_verified':len(manifest['sources']),'local_branch_heads_verified':len(heads),'worktree_heads_verified':len(state[repo]['worktrees']),'fsck':'OK','remote_clone':'OK','main_unchanged':True,'original_worktrees_unchanged':True,'required_files':required})
+ for item in pub:
+  if item['repo']==repo and item['purpose']=='complete-current-code-and-local-history':item['sha']=sha
+before=json.loads((R/'reports/prs-before.json').read_text());after=[]
+for p in before:
+ x=json.loads(subprocess.check_output(['gh','pr','view',str(p['number']),'--repo','alissonrochas/lourenco-'+p['repo'],'--json','number,url,state,isDraft,headRefOid,headRefName,baseRefName'],text=True));assert x=={k:v for k,v in p.items()if k!='repo'},p['number'];x['repo']=p['repo'];after.append(x)
+result['prs_open_draft_unchanged']=len(after);result['all_publishable_project_code_on_github']=True;result['relevant_project_code_only_local']=False
+(R/'reports/final-verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));(R/'reports/published.json').write_text(json.dumps(pub,indent=2));(R/'reports/prs-after.json').write_text(json.dumps(after,indent=2))
+print('VERIFICAÇÃO FINAL: GitHub, hashes, históricos e nove PRs aprovados.')

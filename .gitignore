@@ -32,3 +32,6 @@ test-results/
 .env.*
 !.env.example
 !.env.test
+
+# Tracked history stays in Git; exclude archive from automatic source discovery.
+development-history/

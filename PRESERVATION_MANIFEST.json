@@ -5369,6 +5369,14 @@
       "original_sha256": "063b9e4b1ff6c1b7f043aef187e940569b47ce5714535bed8dc9b6f2cab878b7",
       "redacted": false,
       "purpose": "preservation-audit-tool"
+    },
+    {
+      "repo": "frontend",
+      "path": "development-history/preservation-tools/final_verify.py.source",
+      "sha256": "885b37c72747dee5b57894bd85c29021c513c79ce657df9f5390e751dbf41937",
+      "original_sha256": "885b37c72747dee5b57894bd85c29021c513c79ce657df9f5390e751dbf41937",
+      "redacted": false,
+      "purpose": "preservation-audit-tool"
     }
   ],
   "historical_refs": [
