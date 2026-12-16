@@ -1,0 +1,371 @@
+# CODEX — ETAPA 10.2A: PROTEÇÃO CONTRA RESERVAS ABUSIVAS (R04) — BACKEND
+
+## 1. Contexto
+
+Projeto: Lourenço Barbearia.
+
+Backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+A Etapa 10.1 foi concluída com o merge da PR #17.
+
+Commit de merge:
+`723431ac055adbc94c203820f5b37786dd93c838`
+
+Agora vamos implementar a correção R04, identificada na auditoria de preparação para produção.
+
+O diagnóstico técnico já foi realizado. As regras de negócio foram analisadas e aprovadas pelo responsável pelo projeto.
+
+**Nesta subetapa, implementar somente o backend.**
+
+Não alterar o frontend, não realizar deploy e não executar merge.
+
+## 2. Regras de negócio aprovadas
+
+### 2.1. Horizonte de agendamento
+
+Permitir reservas públicas apenas entre:
+
+- A data atual, no fuso `America/Sao_Paulo`.
+- A data atual + 30 dias corridos, inclusive.
+
+Exemplo: se hoje for 10/11, a última data permitida será 10/12.
+
+No dia atual, somente horários futuros e válidos poderão ser reservados.
+
+Datas anteriores ou posteriores ao horizonte deverão ser recusadas.
+
+O backend deve ser a autoridade sobre a regra, independentemente das restrições visuais do frontend.
+
+A política deve ser configurável no servidor, inicialmente sem interface administrativa.
+
+### 2.2. Limite por telefone
+
+Cada telefone normalizado poderá possuir no máximo **2 reservas futuras confirmadas simultaneamente**.
+
+Para essa contagem:
+
+- Considerar reservas com status `confirmed`.
+- Considerar somente reservas cujo `startsAtUtc` seja estritamente posterior ao instante atual.
+- Contar reservas independentemente do serviço ou da data.
+- Reservas canceladas não contam.
+- Reservas já iniciadas não contam.
+- Reservas antigas ainda futuras continuam contando, mesmo que estejam além do novo horizonte.
+- Não cancelar, excluir ou modificar automaticamente reservas existentes.
+
+Exemplos:
+
+- Telefone com zero reservas futuras: pode criar até duas.
+- Telefone com uma reserva futura: pode criar mais uma.
+- Telefone com duas reservas futuras: nova reserva pública recusada.
+- Telefone com uma reserva cancelada e uma futura confirmada: pode criar mais uma.
+- Telefone com duas reservas já iniciadas: pode criar novas reservas.
+
+O limite é compartilhado entre familiares que utilizam o mesmo telefone.
+
+Não criar exceções automáticas para determinados serviços.
+
+### 2.3. Rate limiting
+
+Preservar o limite atual de 10 tentativas de reserva por IP/minuto.
+
+Não adicionar limite diário por IP nesta etapa.
+
+Não modificar o rate limiter corrigido na PR #17, salvo se uma incompatibilidade concreta for demonstrada e previamente comunicada.
+
+Não adicionar CAPTCHA, SMS, autenticação obrigatória, Redis ou serviços pagos.
+
+## 3. Implementação da política
+
+Criar um módulo pequeno e bem delimitado para centralizar a configuração e as regras públicas de agendamento.
+
+Evitar números mágicos espalhados por controllers, validators e serviços.
+
+A implementação deve:
+
+- Utilizar o calendário `America/Sao_Paulo`.
+- Tratar corretamente viradas de mês e ano.
+- Tratar anos bissextos.
+- Evitar erros de fuso horário e horário de verão.
+- Utilizar uma referência temporal consistente por operação.
+- Não aplicar indiscriminadamente a restrição de 30 dias ao motor puro de disponibilidade utilizado por funcionalidades administrativas.
+
+Preservar a separação entre regras públicas de admissão e regras internas de calendário.
+
+## 4. Contagem por telefone normalizado
+
+Inspecionar a implementação atual em:
+
+- `app/services/phone.ts`
+- Serviço de criação de reservas.
+- Modelo de clientes.
+- Modelo de reservas.
+- Migrations relacionadas a telefone normalizado.
+
+A normalização atual remove caracteres não numéricos.
+
+Nesta PR:
+
+- Preservar o contrato de normalização existente.
+- Tratar formatações equivalentes que resultem na mesma chave normalizada.
+- Considerar registros legados equivalentes cujo `phoneNormalized` esteja nulo.
+- Evitar contar somente o `customerId` recém-resolvido, caso isso ignore reservas antigas associadas ao mesmo telefone.
+- Não fundir clientes automaticamente.
+- Não reescrever telefones históricos.
+- Não alterar reservas antigas.
+
+A equivalência entre telefones com e sem prefixo internacional `55` ainda não foi aprovada como uma nova regra. Não modificar silenciosamente essa semântica.
+
+Documentar essa limitação.
+
+Se houver necessidade de migration para desempenho, justificar com medições em banco descartável. Não criar índices sem evidência de necessidade.
+
+## 5. Atomicidade e concorrência
+
+Este é um requisito crítico.
+
+A verificação da cota e a criação da reserva devem ocorrer na mesma transação.
+
+Preservar o mecanismo atual de aquisição antecipada do bloqueio de escrita do SQLite.
+
+Fluxo esperado:
+
+1. Iniciar a transação.
+2. Adquirir o bloqueio de escrita existente.
+3. Capturar a referência temporal consistente.
+4. Validar o horizonte público.
+5. Resolver o telefone normalizado e seus equivalentes legados.
+6. Contar reservas futuras confirmadas.
+7. Recusar a operação caso a cota esteja esgotada.
+8. Validar serviço e disponibilidade.
+9. Criar a reserva.
+10. Confirmar a transação.
+
+Se a ordem ideal diferir por alguma característica real do código, justificar.
+
+Garantir que duas requisições simultâneas, disputando a última vaga da cota para horários diferentes, não consigam criar duas reservas.
+
+Preservar a restrição existente que impede duas confirmações para o mesmo horário UTC.
+
+Não implementar retries automáticos de POST que possam gerar duplicações.
+
+Uma recusa não pode deixar clientes, reservas ou outros registros parciais.
+
+## 6. Contratos HTTP
+
+Preservar os contratos existentes sempre que possível.
+
+Adotar:
+
+- `422`: data fora do horizonte público.
+- `422`: reserva recusada pela política de quantidade.
+- `409`: horário indisponível.
+- `429`: limite de tráfego, preservando `Retry-After`.
+- `503`: indisponibilidade temporária, quando aplicável ao contrato atual.
+
+Para o horizonte, disponibilizar um código de erro estável e os limites públicos de datas.
+
+Para a cota por telefone, utilizar um código de erro estável, mas uma mensagem pública genérica, por exemplo:
+
+"Não foi possível concluir a reserva pelo site. Entre em contato com a barbearia."
+
+Não retornar:
+
+- Quantidade de reservas associadas ao telefone.
+- Datas das reservas existentes.
+- Identificadores de reservas de terceiros.
+- Dados de outros clientes.
+- Detalhes internos da consulta.
+- Informações que facilitem enumeração de contatos.
+
+Reconhecer na documentação que uma resposta genérica não elimina completamente a inferência sobre a existência de reservas e que a posse do telefone não é verificada.
+
+Não utilizar `Retry-After` para a cota de reservas, pois sua liberação pode depender de cancelamentos.
+
+## 7. Disponibilidade pública
+
+A API pública de disponibilidade também deve respeitar o horizonte de 30 dias.
+
+Não permitir que a API continue oferecendo horários para datas que o POST de reservas obrigatoriamente recusará.
+
+Expor os limites públicos de datas de maneira consistente para o frontend futuro.
+
+Investigar a forma mais simples de disponibilizar:
+
+- Data mínima permitida.
+- Data máxima permitida.
+- Fuso horário da política.
+
+Preferir aproveitar contratos e endpoints existentes, evitando novos endpoints desnecessários.
+
+Considerar que o frontend precisará conhecer os limites antes ou durante a escolha de data.
+
+Não incluir telefone na consulta de disponibilidade.
+
+Não personalizar a disponibilidade por identidade do cliente.
+
+Não revelar dados de reservas existentes.
+
+**Importante:** o frontend ainda não será modificado nesta PR. Documentar claramente qualquer mudança de contrato e sua compatibilidade com a versão atual do frontend.
+
+## 8. Testes obrigatórios
+
+Adicionar testes unitários e funcionais cobrindo:
+
+### Horizonte
+
+- Data atual permitida.
+- Último dia do horizonte permitido.
+- Primeiro dia posterior ao horizonte recusado.
+- Data passada recusada.
+- Virada de mês.
+- Virada de ano.
+- Ano bissexto.
+- Virada de meia-noite em `America/Sao_Paulo`.
+- Horários já iniciados no dia atual.
+
+### Cota por telefone
+
+- Primeira reserva permitida.
+- Segunda reserva permitida.
+- Terceira reserva recusada.
+- Serviços diferentes compartilhando a mesma cota.
+- Reservas canceladas não consumindo a cota.
+- Reservas já iniciadas não consumindo a cota.
+- Reservas antigas futuras continuando na contagem.
+- Telefones com formatações equivalentes.
+- Registros legados com normalização nula.
+- Registros legados duplicados.
+- Ausência de alteração automática de dados históricos.
+
+### Concorrência
+
+- Duas requisições simultâneas para horários diferentes disputando a última vaga da cota.
+- Garantia de que somente uma seja confirmada.
+- Criação concorrente com cancelamento, respeitando a ordem efetiva das transações.
+- Ausência de registros parciais em falhas.
+
+### Segurança e privacidade
+
+- Resposta genérica ao exceder a cota.
+- Ausência de dados de terceiros no erro.
+- Disponibilidade sem informações pessoais.
+- Preservação de CSRF.
+- Preservação do rate limiting.
+- Preservação da autenticação administrativa.
+
+### Regressões
+
+- Criação pública de reservas.
+- Motor de disponibilidade.
+- Regras semanais.
+- Datas bloqueadas.
+- Calendário administrativo.
+- Cancelamentos.
+- Snapshots históricos.
+- Índice único de horário.
+- Sessões.
+- Contratos HTTP existentes.
+
+Executar os testes em SQLite descartável, nunca no banco original.
+
+## 9. Compatibilidade e qualidade
+
+Executar:
+
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+- Typecheck.
+
+Executar os testes E2E reais com frontend e backend integrados, se o ambiente estiver disponível.
+
+Atenção: o frontend ainda não conhecerá os novos códigos de erro. Avaliar e relatar qualquer incompatibilidade observada, sem alterar o frontend nesta PR.
+
+O backend possui oito erros TypeScript preexistentes do Inertia.
+
+Não corrigir esses erros nesta etapa.
+
+Não introduzir novos diagnósticos.
+
+Não reduzir a cobertura de testes para fazer a suíte passar.
+
+## 10. Preservação do ambiente
+
+Antes de qualquer alteração, verificar o estado dos repositórios.
+
+Há registros anteriores de lockfile modificado e diretório `types/` não rastreado no backend.
+
+Preservar essas alterações e quaisquer outros arquivos locais preexistentes.
+
+Não sobrescrever, apagar, limpar ou restaurar alterações locais do usuário.
+
+Não modificar `.env`, credenciais ou SQLite original.
+
+Não executar migrations no banco original.
+
+Não modificar o frontend.
+
+Não executar comandos destrutivos.
+
+Não realizar deploy.
+
+## 11. Estratégia de Git
+
+Criar uma branch nova a partir da `main` atualizada:
+
+`fix/booking-abuse-policy`
+
+Se houver alterações locais que impeçam a criação segura da branch, utilizar um worktree isolado ou outra estratégia não destrutiva.
+
+Não sobrescrever o workspace existente.
+
+Criar uma PR exclusivamente no backend.
+
+Não realizar merge.
+
+## 12. Documentação
+
+Criar documentação técnica da política de agendamento.
+
+Explicar:
+
+- Horizonte de 30 dias.
+- Limite de duas reservas futuras.
+- Regras de contagem.
+- Tratamento de cancelamentos.
+- Tratamento de reservas já iniciadas.
+- Compatibilidade com reservas antigas.
+- Tratamento de telefones legados.
+- Atomicidade e concorrência.
+- Contratos HTTP.
+- Limitações de privacidade.
+- Limitações de identidade sem verificação de telefone.
+- Configuração e eventual alteração futura dos limites.
+
+Atualizar a auditoria somente para indicar que R04 está sendo tratado nesta PR, sem declarar prontidão para produção.
+
+## 13. Entrega
+
+Ao concluir, informar:
+
+1. Diagnóstico inicial e decisões de implementação.
+2. Arquivos modificados.
+3. Regras efetivamente implementadas.
+4. Como a contagem por telefone funciona.
+5. Como a concorrência foi protegida.
+6. Contratos HTTP novos ou modificados.
+7. Compatibilidade com o frontend atual.
+8. Testes adicionados.
+9. Resultado completo das verificações.
+10. Riscos e limitações residuais.
+11. Link da PR.
+12. SHA do commit final.
+
+**Não realizar merge nem deploy. Aguardar revisão técnica do ChatGPT.**
+
+O objetivo desta etapa é entregar uma proteção de reservas segura, testada e compatível com a arquitetura existente, sem introduzir complexidade desnecessária.

@@ -1,0 +1,27 @@
+{
+  "backend": {
+    "head": "70bdfe5cd23a3fe816bdb0516f4017787bd85ea2",
+    "branch": "fix/pr22-stabilization",
+    "files": {
+      "app/controllers/admin_bookings_controller.ts": "2535f60c264fb2c4f6cf4de1dd4ff9e03f745a3a9166238fcc6a831bc69c1451",
+      "app/controllers/bookings_controller.ts": "9c118cb570b3d2893802eab4ed7d2cd02fffb2f1d70d5b225b261df8ab2c12af",
+      "app/services/booking_creation_service.ts": "62aca4fb53d1b8ecf7adc0095d5e38c84351dbfff0451346555919cd319955e0",
+      "app/services/booking_services.ts": "1885899682121e93ddf21c37cd4f1892dab53e940dcb2c8b049ea95497e60a5c",
+      "docs/admin-booking-management-api.md": "2db1de051aee19a09eabcfdcca52cfc93c63c332b2b27ad700fe0e6b73561adf",
+      "docs/public-booking-creation-api.md": "3ec4f734a78c848c2ed94234656f48469c9bcd2503e58727447b0051538eba16",
+      "tests/functional/admin_customers_booking.spec.ts": "eb520d9f13e3420db0341b652f0722183e227b75649c3d478b302eab6338e593",
+      "tests/functional/public_booking_creation.spec.ts": "a200a3b8905f778b575c21b9bf2cfc71f90722244feef0c87eb6b69a4eb509df",
+      "tests/unit/booking_services_price.spec.ts": "d90ecfa006101a47a73500b5510dda040a7ec504a7c5af70415244d276a513bd"
+    }
+  },
+  "frontend": {
+    "head": "aceb54c8d37c4b14f5ef7587a460db1264aa8cdc",
+    "branch": "fix/pr14-stabilization",
+    "files": {
+      "docs/admin-booking-dashboard.md": "d2af3859be2c1be963c16434e08cdf8c4aa49956bda022d1cf697eda4df7dc71",
+      "e2e/real-integration.e2e.ts": "429d39474aef06e84c6334017911ba19e4285c6ded5c41d3ebeb869126b8d657",
+      "src/components/admin/AdminPanel.tsx": "c669def4f11e636906c45a969434e1b859894a6cd347be95c31e524e8c5d153d",
+      "src/index.css": "5418fbe53a1adf6945631df987b56727a2b4b2d12740d060d80c474c004b6fc8"
+    }
+  }
+}

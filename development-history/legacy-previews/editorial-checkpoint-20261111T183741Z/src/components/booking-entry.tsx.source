@@ -1,0 +1,12 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+
+// Only the URL bridge suspends. The form remains in the exported HTML.
+export function BookingQuery({ onServiceChange }: { onServiceChange: (value: string | null) => void }) {
+  const searchParams = useSearchParams();
+  const service = searchParams.get('servico');
+  useEffect(() => { onServiceChange(service); }, [service, onServiceChange]);
+  return null;
+}

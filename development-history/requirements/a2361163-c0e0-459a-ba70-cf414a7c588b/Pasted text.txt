@@ -1,0 +1,339 @@
+# CODEX — ETAPA 10.2B: INTEGRAÇÃO DO FRONTEND COM A POLÍTICA DE RESERVAS (R04)
+
+## 1. Contexto
+
+Projeto: Lourenço Barbearia.
+
+Backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+A Etapa 10.2A foi implementada no backend:
+
+PR #18:
+https://github.com/alissonrochas/lourenco-backend/pull/18
+
+Commit:
+`f823e60e745ba36932eea4eced5b5ce9032601ff`
+
+A PR #18 ainda está aberta e não foi integrada à main.
+
+**Objetivo desta etapa:** adaptar o frontend às novas regras públicas de agendamento e corrigir a fixture E2E original que ficou incompatível com o limite de reservas.
+
+Não realizar merge nem deploy.
+
+## 2. Contratos do backend
+
+A PR #18 estabelece:
+
+- Horizonte público: hoje até hoje + 30 dias corridos, inclusive, em `America/Sao_Paulo`.
+- Máximo de duas reservas futuras confirmadas por telefone normalizado.
+- Reservas canceladas ou já iniciadas não consomem a cota.
+- Disponibilidade pública com `data.policy`.
+- Erro `422 BOOKING_DATE_OUT_OF_RANGE`, com limites públicos.
+- Erro `422 PUBLIC_BOOKING_NOT_ACCEPTED`, com mensagem genérica.
+- Contratos existentes de 201, 409, 429 e 503 preservados.
+
+O frontend deve consumir esses contratos, sem duplicar regras de negócio de forma independente.
+
+## 3. Inspeção obrigatória
+
+Antes de modificar código, inspecionar:
+
+- `src/pages/PublicPage.tsx`
+- `src/hooks/usePublicBooking.ts`
+- `src/lib/api.ts`
+- `src/lib/booking.ts`
+- Testes unitários e de integração da interface pública.
+- `e2e/backend-fixture.stub`
+- `e2e/real-integration.e2e.ts`
+- Código e documentação efetivos da PR #18.
+
+Identificar todas as dependências da interface pública com o contrato anterior.
+
+Não assumir que a PR #18 já está na main.
+
+## 4. Limites de datas
+
+A interface deve permitir somente datas dentro do horizonte informado pelo backend.
+
+Implementar:
+
+1. Leitura e validação de `data.policy.minDate`, `maxDate` e `timezone`.
+2. Aplicação dos limites ao seletor de datas.
+3. Validação antes da consulta de disponibilidade.
+4. Validação antes da confirmação da reserva.
+5. Tratamento de virada de dia em São Paulo.
+6. Tratamento de datas que deixem de ser válidas enquanto o formulário estiver aberto.
+
+O backend continua sendo a autoridade final.
+
+Não confiar exclusivamente no atributo HTML `min` ou `max`.
+
+Não utilizar o fuso horário do navegador para calcular a data da barbearia.
+
+### Descoberta inicial da política
+
+Como o backend fornece os limites por meio de `GET /api/availability`, avaliar a maneira mais simples de descobrir a política ao entrar na etapa de escolha de data.
+
+Evitar chamadas excessivas ou repetitivas.
+
+Não criar endpoint novo no backend nesta etapa.
+
+Se a data inicialmente consultada estiver fora da janela, aproveitar os limites públicos retornados pelo erro `BOOKING_DATE_OUT_OF_RANGE`.
+
+Não presumir que a data local do dispositivo esteja correta.
+
+## 5. Tratamento dos novos erros
+
+### BOOKING_DATE_OUT_OF_RANGE
+
+Ao receber esse código:
+
+- Informar que a data escolhida não está mais disponível para agendamento.
+- Atualizar os limites com os dados válidos recebidos do servidor.
+- Voltar à escolha de data.
+- Invalidar horário anteriormente selecionado.
+- Preservar serviço, nome e telefone.
+- Permitir selecionar outra data sem reiniciar todo o agendamento.
+
+### PUBLIC_BOOKING_NOT_ACCEPTED
+
+Ao receber esse código:
+
+- Mostrar a mensagem genérica do backend ou uma orientação equivalente.
+- Informar que o cliente pode entrar em contato com a barbearia.
+- Não exibir a quantidade de reservas associadas ao telefone.
+- Não revelar datas, horários, identificadores ou outros dados de terceiros.
+- Não afirmar que o telefone está incorreto.
+- Não apagar nome, telefone, serviço ou data.
+- Não voltar automaticamente à escolha de serviço.
+- Não tentar reenviar a reserva automaticamente.
+
+A recusa é definitiva para aquela tentativa, não um erro de conexão com resultado desconhecido.
+
+### Preservar os demais contratos
+
+- 409: horário indisponível, solicitar atualização.
+- 429: respeitar `Retry-After`.
+- 503: indisponibilidade temporária.
+- Falha de rede após envio: preservar o estado de resultado desconhecido e não reenviar automaticamente.
+- CSRF: preservar o fluxo atual.
+
+Não alterar mensagens administrativas sem necessidade.
+
+## 6. Validação dos dados recebidos
+
+Atualizar os tipos e validadores de resposta.
+
+Validar:
+
+- Datas reais no formato `YYYY-MM-DD`.
+- `minDate` menor ou igual a `maxDate`.
+- Fuso `America/Sao_Paulo`.
+- Formato e estrutura dos novos códigos de erro.
+- Consistência da política retornada pelo servidor.
+
+Não confiar cegamente em objetos JSON.
+
+Evitar que dados malformados sejam tratados como política válida.
+
+Preservar compatibilidade com os contratos existentes quando isso não comprometer a segurança.
+
+## 7. Experiência visual
+
+Manter a identidade visual atual.
+
+Esta etapa não é o redesign premium da interface.
+
+Não modificar desnecessariamente:
+
+- Tipografia.
+- Cores.
+- Componentes administrativos.
+- Navegação geral.
+- Layout de outras páginas.
+
+Apenas ajustar o necessário para apresentar corretamente as novas regras.
+
+Priorizar mensagens claras, acessíveis e responsivas.
+
+Verificar desktop e mobile.
+
+## 8. Corrigir a fixture E2E original
+
+A PR #18 revelou duas falhas na suíte E2E original.
+
+Causa identificada:
+
+`e2e/backend-fixture.stub` tenta criar 51 reservas futuras usando o mesmo telefone:
+
+`71970000000`
+
+A terceira reserva passa a ser corretamente recusada pela nova política.
+
+Corrigir a fixture versionada para utilizar telefones sintéticos distintos nas reservas de paginação.
+
+Requisitos:
+
+- Preservar as 51 reservas.
+- Preservar a primeira identidade esperada pelos testes existentes.
+- Não alterar as asserções de paginação para esconder problemas.
+- Não enfraquecer o limite real de duas reservas.
+- Não introduzir exceções de teste no backend de produção.
+- Não criar dados pessoais reais.
+- Manter a fixture determinística.
+- Não alterar os cenários de autenticação, sessão, cancelamento e auditoria sem necessidade.
+
+A alteração deve fazer parte da PR do frontend, não ficar apenas em uma cópia temporária.
+
+## 9. Testes obrigatórios
+
+Adicionar testes para:
+
+### Política de datas
+
+- Primeiro dia permitido.
+- Último dia permitido.
+- Primeiro dia posterior ao horizonte.
+- Data anterior ao início.
+- Virada de mês e ano.
+- Ano bissexto.
+- Virada de meia-noite em São Paulo.
+- Política malformada.
+- Política atualizada pelo servidor.
+
+### Fluxo de reserva
+
+- Sucesso 201.
+- Horário indisponível 409.
+- Data fora da janela 422.
+- Cota recusada 422.
+- Limite de tráfego 429.
+- Indisponibilidade 503.
+- Resultado desconhecido após envio.
+- Preservação dos dados preenchidos.
+- Ausência de reenvio automático.
+
+### Integração real
+
+Executar o frontend com o backend da PR #18.
+
+Verificar:
+
+- Fluxo completo de reserva.
+- Restrição de datas.
+- Recusa da terceira reserva.
+- Mensagem genérica.
+- Calendário administrativo.
+- Paginação de reservas.
+- Cancelamento administrativo.
+- Desktop e mobile.
+
+**Critério obrigatório: os 44 testes E2E reais devem passar com a fixture original agora corrigida e versionada.**
+
+Não utilizar alterações temporárias externas à PR para obter o resultado final.
+
+## 10. Qualidade e regressões
+
+Executar os comandos de qualidade existentes:
+
+- Lint.
+- Typecheck.
+- Build.
+- Testes unitários.
+- Testes de integração.
+- E2E reais.
+
+Não remover testes.
+
+Não reduzir cobertura.
+
+Não aumentar timeouts arbitrariamente para mascarar falhas.
+
+Não modificar o backend para facilitar a execução dos testes.
+
+Se algum teste continuar falhando, relatar exatamente o motivo.
+
+## 11. Preservação do ambiente
+
+Antes de modificar arquivos, verificar o estado dos dois repositórios.
+
+Preservar:
+
+- `.env`.
+- Credenciais.
+- Banco SQLite original.
+- Lockfiles preexistentes.
+- Alterações locais não commitadas.
+- Branches anteriores.
+- Arquivos não rastreados.
+
+Não executar migrations no banco original.
+
+Não sobrescrever o workspace do usuário.
+
+Utilizar worktree ou cópia isolada quando necessário.
+
+## 12. Estratégia Git
+
+Criar branch no frontend:
+
+`fix/public-booking-policy-ui`
+
+Basear na `main` atualizada do frontend.
+
+A PR deve conter somente mudanças necessárias à integração da política pública e à correção da fixture E2E.
+
+Não modificar a branch da PR #18.
+
+Não fazer merge de nenhuma PR.
+
+Não realizar deploy.
+
+## 13. Documentação
+
+Documentar brevemente:
+
+- Como o frontend descobre os limites do backend.
+- Como os limites são atualizados.
+- Como são tratados os dois novos erros 422.
+- Como o fluxo preserva os dados preenchidos.
+- Como a fixture E2E foi corrigida.
+- Quais limitações continuam existentes.
+
+Não declarar o sistema pronto para produção.
+
+## 14. Entrega obrigatória
+
+Ao concluir, informar:
+
+1. Branch criada.
+2. Link da PR.
+3. SHA do commit.
+4. Arquivos modificados.
+5. Resumo da implementação.
+6. Estratégia de descoberta da política.
+7. Tratamento de cada erro HTTP.
+8. Testes adicionados.
+9. Resultados de lint, typecheck e build.
+10. Resultado da suíte E2E real, com contagem exata.
+11. Limitações e riscos restantes.
+12. Confirmação de preservação do ambiente.
+
+**Não realizar merge nem deploy. Aguardar revisão técnica do ChatGPT.**
+
+## 15. Critério de conclusão
+
+A Etapa 10.2B estará pronta para revisão quando:
+
+- O frontend respeitar os limites do backend.
+- Os dois novos erros forem tratados corretamente.
+- Os dados preenchidos forem preservados.
+- A fixture E2E estiver corrigida no repositório.
+- Os 44 E2E reais passarem com o backend da PR #18.
+- Nenhuma regressão relevante tiver sido introduzida.
+
+Aguardar aprovação antes de integrar.

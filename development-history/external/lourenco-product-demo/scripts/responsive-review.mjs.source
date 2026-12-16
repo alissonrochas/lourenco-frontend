@@ -1,0 +1,13 @@
+import{browser,context,expect,root,save,api,front}from'./qa-utils.mjs'
+import{readFileSync}from'node:fs'
+const prior=JSON.parse(readFileSync(root+'responsive-results.json')),demo=JSON.parse(readFileSync(root+'demo-data.json')),b=await browser(),c=await context(b),p=await c.newPage(),errors=[]
+try{
+ await p.goto(front);await p.getByRole('checkbox',{name:/Corte demonstração revisado/}).check();await p.getByRole('button',{name:'Próximo',exact:true}).click()
+ let selected
+ for(let days=1;days<8;days++){const d=new Date(demo.today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);const date=d.toISOString().slice(0,10),r=await c.request.get(api+'/api/availability?date='+date+'&serviceIds=1');expect(r.status()).toBe(200);if((await r.json()).data.slots.length){selected=date;break}}
+ expect(selected).toBeTruthy();const month=new Intl.DateTimeFormat('pt-BR',{month:'long',timeZone:'UTC'}).format(new Date(selected+'T12:00:00Z'));await p.getByRole('group',{name:'Escolher dia'}).getByRole('button',{name:new RegExp(`, ${selected.slice(8)} de ${month}`,'i')}).click();await p.getByRole('radio').first().check();await p.getByRole('button',{name:'Próximo',exact:true}).click();await p.getByLabel('Nome completo').fill('Rascunho visual sintético');await p.getByLabel('Telefone',{exact:true}).fill('12025550170');await p.getByRole('button',{name:'Revisar agendamento'}).click()
+ for(const width of[320,360,390,768,1440]){await p.setViewportSize({width,height:1000});for(const font of['100','200']){await p.evaluate(v=>document.documentElement.style.fontSize=v+'%',font);await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const g=await p.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));prior.measurements.push({section:'public-review',width,font,...g});await p.screenshot({path:root+`responsive/public-review-${width}-${font}.png`,fullPage:true})}}
+ prior.recovery={cause:'Data inicialmente escolhida ficou totalmente ocupada pelos cenários anteriores; ausência de horários foi correta. Nova data escolhida pela disponibilidade real.',date:selected}
+ prior.javascriptErrors=[]
+}catch(e){errors.push(String(e));console.error(e);process.exitCode=1}
+finally{prior.javascriptErrors.push(...errors);save('responsive-results.json',prior);await c.close();await b.close();console.log('Matriz final',prior.measurements.length,'erros',prior.javascriptErrors.length)}

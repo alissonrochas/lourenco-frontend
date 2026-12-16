@@ -1,0 +1,30 @@
+from pathlib import Path
+import sys,json,re,base64,zipfile,io,shutil
+project=sys.argv[1]
+assert project in ['desktop','mobile']
+base=Path('/home/sid/.local/share/lourenco-product-demo')
+source=base/'qa-source/frontend'
+html=(source/'playwright-report/index.html').read_text()
+encoded=re.search(r'data:application/zip;base64,([A-Za-z0-9+/=]+)',html)[1]
+z=zipfile.ZipFile(io.BytesIO(base64.b64decode(encoded)))
+report=json.loads(z.read('report.json'))
+assert report['stats']['expected']==40 and report['stats']['unexpected']==0 and report['stats']['skipped']==0,report['stats']
+assert json.loads((source/'test-results/preservation.json').read_text())['preserved']
+out=base/'reports'/project
+out.mkdir()
+for folder in ['test-results','playwright-report']:shutil.copytree(source/folder,out/folder)
+(out/'stats.json').write_text(json.dumps(report['stats'],indent=2))
+for name in z.namelist():
+ if name=='report.json':continue
+ data=json.loads(z.read(name))
+ for test in data['tests']:
+  for result in test['results']:
+   for attachment in result.get('attachments',[]):
+    if attachment['name'] in ['schedule-editor-reflow','administrative-reflow-50','native-date-locale-consistency'] and 'body' in attachment:
+     (out/(attachment['name']+'.json')).write_text(attachment['body'])
+captures=base/'reports/captures';captures.mkdir(exist_ok=True)
+for p in (out/'test-results').rglob('*.png'):
+ if p.name=='schedule-dashboard.png':shutil.copyfile(p,captures/(project+'-editor.png'))
+ elif p.name in ['schedule-320-100%.png','schedule-320-200%.png','schedule-1440-100%.png','schedule-1440-200%.png']:
+  shutil.copyfile(p,captures/(project+'-'+p.name.replace('%','percent')))
+print(json.dumps({'project':project,'stats':report['stats'],'preserved':True}))

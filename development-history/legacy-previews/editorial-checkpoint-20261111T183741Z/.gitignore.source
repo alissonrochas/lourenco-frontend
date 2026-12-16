@@ -1,0 +1,29 @@
+node_modules/
+.next/
+.env*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Estado local de ferramentas e credenciais
+.agents/
+.codex/
+.aws/
+.vercel/
+.supabase/
+supabase/.temp/
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Logs e arquivos do sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Export estático gerado pelo Next.js
+out/

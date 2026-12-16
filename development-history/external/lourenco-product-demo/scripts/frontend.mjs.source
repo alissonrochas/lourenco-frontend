@@ -1,0 +1,7 @@
+import {createServer} from '../frontend/node_modules/vite/dist/node/index.js'
+import {readFileSync} from 'node:fs'
+const c=JSON.parse(readFileSync(new URL('../config.json',import.meta.url)))
+process.env.VITE_API_URL=c.api
+const s=await createServer({root:c.root+'/frontend',cacheDir:c.root+'/cache/vite',server:{host:'127.0.0.1',port:c.frontendPort,strictPort:true}})
+await s.listen();s.printUrls()
+for(const sig of ['SIGTERM','SIGINT'])process.once(sig,async()=>{await s.close();process.exit(0)})

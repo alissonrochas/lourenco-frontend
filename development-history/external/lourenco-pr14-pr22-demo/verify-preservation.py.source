@@ -1,0 +1,20 @@
+from pathlib import Path
+import json,subprocess,hashlib
+root=Path(__file__).resolve().parent
+before=json.loads((root/'preservation-before.json').read_text());report={}
+for name in ['backend','frontend']:
+ repo=Path('/home/sid/Área de trabalho/Lourenço Barbearia')/name
+ def git(*a):return subprocess.check_output(['git',*a],cwd=repo,text=True)
+ prev=before[name]
+ assert git('rev-parse','HEAD').strip()==prev['head']
+ assert git('status','--short')==prev['status']
+ assert git('for-each-ref','--format=%(refname) %(objectname)','refs/heads/')==prev['branches']
+ for record in prev['worktrees'].strip().split('\n\n'):assert record in git('worktree','list','--porcelain')
+ for file,digest in prev['hashes'].items():assert hashlib.sha256((repo/file).read_bytes()).hexdigest()==digest,(name,file)
+ assert subprocess.check_output(['git','diff','--name-only'],cwd=root/name,text=True)==''
+ assert hashlib.sha256((root/name/'package-lock.json').read_bytes()).digest()==hashlib.sha256(subprocess.check_output(['git','show','HEAD:package-lock.json'],cwd=root/name)).digest()
+ report[name]={'originalHeadStatusBranchesWorktreesAndFilesPreserved':True,'prTrackedFilesAndLockfileUnchanged':True}
+old=Path('/home/sid/.local/share/lourenco-manual')
+for file,digest in before['existingManual'].items():assert hashlib.sha256((old/file).read_bytes()).hexdigest()==digest,file
+report['existingManualConfigAndProcessRecordsPreserved']=True
+(root/'final-preservation.json').write_text(json.dumps(report,indent=2));print(json.dumps(report))

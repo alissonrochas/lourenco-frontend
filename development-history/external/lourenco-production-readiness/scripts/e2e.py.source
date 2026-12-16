@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess,os,json,re,base64,zipfile,io,shutil,sys
+r=Path('/home/sid/.local/share/lourenco-production-readiness');name=sys.argv[1]
+if name=='mobile':
+ e=os.environ.copy();e.update(TMPDIR='/dev/shm',E2E_BACKEND_PATH=str(r/'backend'),E2E_BROWSER_CHANNEL='chrome')
+ with (r/'reports/e2e-mobile.log').open('w') as log:p=subprocess.run(['npm','run','test:e2e','--','--project=mobile'],cwd=r/'frontend',env=e,stdout=log,stderr=subprocess.STDOUT)
+ (r/'reports/e2e-mobile-exit.json').write_text(json.dumps({'exitCode':p.returncode}));assert p.returncode==0
+out=r/'reports'/name;out.mkdir()
+for name in ['test-results','playwright-report']:shutil.copytree(r/'frontend'/name,out/name)
+s=(out/'playwright-report/index.html').read_text();z=zipfile.ZipFile(io.BytesIO(base64.b64decode(re.search(r'data:application/zip;base64,([A-Za-z0-9+/=]+)',s)[1])));stats=json.loads(z.read('report.json'))['stats'];assert stats['expected']==47 and stats['unexpected']==stats['skipped']==stats['flaky']==0
+(out/'stats.json').write_text(json.dumps(stats,indent=2));print(out,stats)

@@ -1,0 +1,37 @@
+import {createRequire} from 'node:module'
+import {pathToFileURL} from 'node:url'
+import {readFileSync,existsSync,writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const root=new URL('../',import.meta.url),APP_ROOT=new URL('backend/',root)
+const config=JSON.parse(readFileSync(new URL('config.json',root)))
+Object.assign(process.env,config.backendEnv)
+const require=createRequire(new URL('package.json',APP_ROOT))
+const load=name=>import(pathToFileURL(require.resolve(name)).href)
+await load('reflect-metadata')
+const {Ignitor}=await load('@adonisjs/core/ignitor')
+const app=new Ignitor(APP_ROOT,{importer:p=>p.startsWith('./')||p.startsWith('../')?import(new URL(p,APP_ROOT).href):load(p)}).createApp('console')
+await app.init();await app.boot();await app.start(()=>{})
+try{
+ const {default:db}=await load('@adonisjs/lucid/services/db')
+ assert.equal(app.config.get('database.connections.sqlite.connection.filename'),config.root+'/backend/tmp/db.sqlite3')
+ const {default:User}=await import(new URL('app/models/user.ts',APP_ROOT))
+ if(process.argv.includes('--historical')){
+  const {DateTime}=await load('luxon')
+  const {default:Service}=await import(new URL('app/models/service.ts',APP_ROOT))
+  const {default:Creation}=await import(new URL('app/services/booking_creation_service.ts',APP_ROOT))
+  const {default:Admin}=await import(new URL('app/services/admin_booking_service.ts',APP_ROOT))
+  const admin=await User.findByOrFail('email',config.credentials.email),service=await Service.query().where('isActive',true).firstOrFail()
+  const historicalNow=DateTime.now().setZone('America/Sao_Paulo').minus({days:3}).startOf('day')
+  const localDate=historicalNow.plus({days:1}).toISODate()
+  const booking=await new Creation(db,()=>historicalNow).create({serviceIds:[service.id],reviewedServices:[{id:service.id,name:service.name,priceCents:service.priceCents,durationMinutes:service.durationMinutes}],localDate,startsAtMinute:540,name:'Histórico Sintético Demonstração',phone:'12025550120'})
+  await new Admin().complete(booking.id,admin.id)
+  writeFileSync(new URL('reports/historical.json',root),JSON.stringify({id:booking.id,localDate,method:'BookingCreationService com relógio histórico explícito, validações e transação reais; conclusão pelo AdminBookingService'},null,2))
+ }else{
+  assert.equal(existsSync(new URL('bootstrap-completed.json',root)),false,'Bootstrap já executado; não alterar demonstração existente.')
+  const {MigrationRunner}=await load('@adonisjs/lucid/migration')
+  const runner=new MigrationRunner(db,app,{direction:'up'});await runner.run();assert.ifError(runner.error)
+  assert.equal(await User.query().count('* as total').then(rows=>Number(rows[0].$extras.total)),0)
+  const user=await User.create({fullName:'Administrador Demonstração',email:config.credentials.email,password:config.credentials.password,role:'admin'})
+  writeFileSync(new URL('bootstrap-completed.json',root),JSON.stringify({adminId:user.id,migrations:runner.status},null,2))
+ }
+}finally{await app.terminate()}

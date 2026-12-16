@@ -1,0 +1,104 @@
+import { test, expect } from '@playwright/test';
+test.beforeEach(async ({ page }) => { page.on('pageerror', error => console.error('Browser error:', error.message)); });
+test('agendamento curto sem criar reservas ou enviar dados', async ({ page }, testInfo) => {
+ const mutations: string[] = [];
+ page.on('request', request => { if (['POST','PUT','PATCH','DELETE'].includes(request.method())) mutations.push(request.url()); });
+ await page.goto('/');
+ const cta = page.locator('main').getByRole('link',{name:'Agendar horário',exact:true}).first();
+ await expect(cta).toBeInViewport();
+ await page.screenshot({path: testInfo.outputPath('landing.png'), fullPage: true});
+ await cta.click();
+ await expect(page.getByRole('combobox',{name:'Profissional'})).toHaveCount(0);
+ await page.getByLabel('Corte + barba').check();
+ await page.getByLabel('Sex, 13 nov').check();
+ await page.getByLabel('09:00',{exact:true}).check();
+ await expect(page.locator('.booking-review')).toContainText('Corte + barba');
+ await expect(page.locator('.booking-review')).toContainText('75 minutos');
+ await expect(page.locator('.booking-review')).toContainText('09:00–10:15');
+ await page.getByRole('button',{name:'Concluir simulação'}).click();
+ await expect(page.getByText('Nenhuma reserva foi criada.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Simulação concluída.'})).toBeFocused();
+ await expect(page.getByRole('status')).toContainText('Nenhuma reserva foi criada.');
+ await page.getByRole('button',{name:'Explorar outro horário'}).click();
+ await expect(page.getByRole('radio',{name:/Corte \+ barba/})).toBeFocused();
+ expect(mutations).toEqual([]);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('dia fechado e painel com estado vazio', async ({ page }, testInfo) => {
+ await page.goto('/agendar');
+ await page.getByLabel('Dom, 15 nov').check();
+ await expect(page.getByText('Sem expediente nesta data.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Concluir simulação'})).toBeDisabled();
+ await page.goto('/admin');
+ await expect(page.getByText('Cliente exemplo 01')).toBeVisible();
+ await expect(page.getByText('Cliente exemplo 01')).toBeInViewport();
+ await page.screenshot({path: testInfo.outputPath('admin.png'), fullPage: true});
+ await page.getByRole('combobox',{name:'Dia da agenda'}).selectOption('2026-11-13');
+ await expect(page.getByText('Nenhum atendimento de exemplo.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('status')).toContainText('0 atendimentos fictícios');
+ await page.getByRole('button', { name: 'Ver 12 de novembro' }).click();
+ await expect(page.getByRole('combobox', { name: 'Dia da agenda' })).toHaveValue('2026-11-12');
+ await expect(page.locator('.appointment-list > li')).toHaveCount(3);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('atalho de teclado permite pular ao conteúdo principal', async ({ page }) => {
+ await page.goto('/');
+ await page.keyboard.press('Tab');
+ await expect(page.getByRole('link',{name:'Pular para o conteúdo'})).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(/#conteudo$/);
+ await expect(page.getByRole('main')).toHaveCount(1);
+});
+test('export preserva serviço pela URL, recarga e navegação do catálogo', async ({ page }) => {
+ await page.goto('/agendar/?servico=barba');
+ await expect(page.getByRole('radio', { name: 'Barba & cuidado', exact: false })).toBeChecked();
+ await page.reload();
+ await expect(page.getByRole('radio', { name: 'Barba & cuidado', exact: false })).toBeChecked();
+ await page.goto('/agendar/?servico=inexistente');
+ await expect(page.getByRole('radio', { name: 'Corte de cabelo', exact: false })).toBeChecked();
+ await page.goto('/');
+ await page.locator('#servicos').getByRole('link', { name: /Corte \+ barba/ }).click();
+ await expect(page.getByRole('radio', { name: 'Corte + barba', exact: false })).toBeChecked();
+ await page.reload();
+ await expect(page.getByRole('radio', { name: 'Corte + barba', exact: false })).toBeChecked();
+});
+
+test('hidratação mantém CLS abaixo de 0,1 com serviço pela URL', async ({ page }) => {
+ await page.addInitScript(() => {
+  const audit = window as unknown as { prototypeCLS: number };
+  audit.prototypeCLS = 0;
+  new PerformanceObserver(list => {
+   for (const item of list.getEntries()) {
+    const shift = item as PerformanceEntry & { value: number; hadRecentInput: boolean };
+    if (!shift.hadRecentInput) audit.prototypeCLS += shift.value;
+   }
+  }).observe({ type: 'layout-shift', buffered: true });
+ });
+ await page.goto('/agendar/?servico=barba', { waitUntil: 'networkidle' });
+ await expect(page.getByRole('radio', { name: /Barba & cuidado/ })).toBeChecked();
+ const cls = await page.evaluate(() => (window as unknown as { prototypeCLS: number }).prototypeCLS);
+ expect(cls).toBeLessThanOrEqual(0.1);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('barba na sexta preserva resumo, teclado e nome completo do dia', async ({ page }) => {
+ const mutations: string[] = [];
+ page.on('request', request => { if (!['GET', 'HEAD'].includes(request.method())) mutations.push(request.method()); });
+ await page.goto('/agendar/?servico=barba');
+ await expect(page.getByRole('radio', { name: /Barba & cuidado/ })).toBeChecked();
+ await page.getByLabel('Sex, 13 nov').check();
+ await expect(page.locator('.time-choice')).toHaveCount(15);
+ await page.getByLabel('17:30', { exact: true }).check();
+ await expect(page.locator('.booking-review')).toContainText('17:30–18:00');
+ const targets = await page.locator('.time-choice, .date-choice, .service-choice, .booking-submit').evaluateAll(elements => elements.map(el => ({ width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
+ expect(targets.every(target => target.width >= 44 && target.height >= 44)).toBe(true);
+ await page.getByRole('button', { name: 'Concluir simulação' }).focus();
+ await page.keyboard.press('Enter');
+ await expect(page.getByRole('heading', { name: 'Simulação concluída.' })).toBeFocused();
+ await expect(page.locator('.confirmation')).toContainText('sexta-feira, 13 de novembro de 2026');
+ await page.getByRole('button', { name: 'Explorar outro horário' }).focus();
+ await page.keyboard.press('Enter');
+ await expect(page.getByRole('radio', { name: /Barba & cuidado/ })).toBeFocused();
+ await expect(page.getByRole('button', { name: 'Concluir simulação' })).toBeDisabled();
+ expect(mutations).toEqual([]);
+});

@@ -1,0 +1,11 @@
+import { BookingDemo } from '@/components/booking-demo';
+
+export const metadata = { title: 'Agendar horário' };
+
+export default function BookingPage() {
+  return <main id="conteudo" className="wrap inner-page booking-page">
+    <div className="page-heading"><h1>Escolha seu horário.</h1><p>Um profissional já selecionado. Nenhum cadastro.</p></div>
+    <BookingDemo />
+    <noscript><p className="notice">Ative o JavaScript para explorar os horários. Esta agenda é apenas demonstrativa.</p></noscript>
+  </main>;
+}

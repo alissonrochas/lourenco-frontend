@@ -1,0 +1,2 @@
+import{browser,expect,root,save,front}from'./qa-utils.mjs'
+const b=await browser(),c=await b.newContext({storageState:root+'qa-session.json',locale:'pt-BR',timezoneId:'America/Sao_Paulo'}),p=await c.newPage();try{await p.goto(front+'/admin');await expect(p.getByRole('navigation',{name:'Seções administrativas'})).toBeVisible();save('session-after-restart.json',{authenticatedWithoutNewLogin:true});console.log('Sessão em SQLite preservada após reiniciar ambos os servidores.')}finally{await c.close();await b.close()}

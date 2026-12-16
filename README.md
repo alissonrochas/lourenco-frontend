@@ -130,3 +130,8 @@ WhatsApp no lançamento: somente contato manual via `wa.me`. A saudação públi
 ## Preparação de produção
 
 Consulte [docs/production.md](docs/production.md) para build de mesma origem, CI sem deploy, limitações e gates de lançamento. Esta preparação não autoriza publicação pública. As decisões e contratos das funcionalidades restantes estão em [docs/remaining-features-implementation-plan.md](docs/remaining-features-implementation-plan.md).
+
+
+## Preservação e execução no Windows
+
+Consulte [README_WINDOWS.md](README_WINDOWS.md). Histórico publicável em development-history/; bancos, env reais e credenciais não estão no GitHub.

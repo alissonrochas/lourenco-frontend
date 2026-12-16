@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /home/sid/.local/share/lourenco-stabilization/frontend
+test "$(git remote get-url origin)" = "https://github.com/alissonrochas/lourenco-frontend.git"
+test "$(git branch --show-current)" = "fix/pr14-stabilization"
+test "$(git rev-parse HEAD)" = "41bf8764da11703216b2e5dd19f16bb785218dbf"
+git diff --cached --quiet
+git fetch origin refs/heads/feat/admin-panel
+test "$(git rev-parse FETCH_HEAD)" = "41bf8764da11703216b2e5dd19f16bb785218dbf"
+git diff --check
+git add -- docs/admin-schedule-management.md docs/public-booking-flow.md e2e/backend-fixture.stub e2e/booking-selection.e2e.ts e2e/fixtures/calendar-integration.html e2e/real-integration.e2e.ts src/components/admin/CustomersDashboard.tsx src/components/admin/ProfileMenu.tsx src/hooks/usePublicBooking.ts src/index.css src/lib/api.test.ts src/lib/api.ts src/lib/booking.ts src/lib/bookingOffer.ts src/lib/bookingPolicy.test.ts src/pages/PublicPage.test.tsx src/pages/PublicPage.tsx src/test/CalendarIntegrationPreview.tsx src/test/bookingFixtures.ts
+git diff --cached --check
+git diff --cached --stat
+git commit -m 'fix: stabilize booking UI and require renewed offer confirmation'
+git merge-base --is-ancestor 41bf8764da11703216b2e5dd19f16bb785218dbf HEAD
+git push origin HEAD:refs/heads/feat/admin-panel

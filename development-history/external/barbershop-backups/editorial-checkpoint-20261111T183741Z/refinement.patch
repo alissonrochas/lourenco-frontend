@@ -1,0 +1,303 @@
+diff --git a/docs/prototype-direction.md b/docs/prototype-direction.md
+index 381d29f..2a688ef 100644
+--- a/docs/prototype-direction.md
++++ b/docs/prototype-direction.md
+@@ -4,11 +4,11 @@
+ 
+ Marfim #F5F1E8 como tela, azul-marinho #0D1020 como texto/ação e área institucional, dourado #C5A46D como acento decorativo. Grafite e neutros apoiam a hierarquia; dourado não é usado para textos pequenos sobre marfim. Tipografia local Georgia para identidade/editorial e Arial/Helvetica para controles, sem download ou nova dependência. Uma futura família dedicada requer validação de licença e peso.
+ 
+-Abertura tipográfica inteira, sem hero 50/50, seguida de estudo de retrato original em SVG, identificado como placeholder e sem pessoa real. Sem tesouras decorativas, slogans abstratos, itálicos recorrentes ou animações de rolagem. Serviços têm conteúdo concreto e links que mantêm ?servico=.
++Abertura tipográfica inteira, sem hero 50/50, seguida de composição tipográfica conceitual da marca, identificada na legenda e sem retrato ou assinatura pessoal. O tratamento de mídia por tenant mantém a alternativa de retrato para fotografia futura autorizada. Sem tesouras decorativas, slogans abstratos, itálicos recorrentes ou animações de rolagem. Serviços têm conteúdo concreto e links que mantêm ?servico=.
+ 
+ ## Experiência
+ 
+-- Landing: marca, oferta, CTA Agendar horário, retrato editorial e serviços. CTA precisa estar visível em 320/360/390 × 780.
++- Landing: marca, oferta, CTA Agendar horário, composição tipográfica conceitual e serviços. CTA precisa estar visível em 320/360/390 × 780.
+ - Agenda: serviço com duração/preço, dia, horários, revisão completa e conclusão simulada. Resumo imediatamente antes da ação inclui serviço, profissional, data, início/fim, duração e valor. Não há cadastro ou seleção do único profissional. O seletor permanece disponível para futura configuração com vários profissionais.
+ - Painel: data, próximo atendimento, lista cronológica e indicadores secundários. Relógio demonstrativo fixo às 08:30, explicitamente identificado; não representa operação ao vivo.
+ - Foco: concluir leva ao título do resultado; reiniciar leva ao serviço selecionado. Regiões role=status anunciam disponibilidade, seleção, conclusão e contagem de atendimentos.
+@@ -23,4 +23,12 @@ TenantConfig separa brand de theme. Cores por papel (canvas/surface/ink/action/o
+ 
+ ## Limites
+ 
+-Protótipo local: sem commit, push, deploy, dependências novas, fontes remotas, Supabase ou reservas reais. Fotos e biografia ainda dependem de autorização. Todos os valores e clientes são fictícios. A versão publicada não é modificada por estes arquivos locais. O modo export estático continua ativo e o preview lê out/. Resultados e comparação com a auditoria anterior ficam em docs/validation.md.
++Protótipo local: sem commit, push, deploy, dependências novas, fontes remotas, Supabase ou reservas reais. Fotos e biografia ainda dependem de autorização; a composição conceitual funciona sem esses materiais e não anuncia conteúdo pendente. Todos os valores e clientes são fictícios. A versão publicada não é modificada por estes arquivos locais. O modo export estático continua ativo e o preview lê out/. Resultados e comparação com a auditoria anterior ficam em docs/validation.md.
++
++## Refinamento final local — 11/11/2026
++
++A identidade se concentra no nome da marca sobre uma placa marinho, com uma única linha dourada. O restante permanece silencioso: abertura alinhada à esquerda, título com largura controlada e quebra balanceada, leitura confortável e serviços acessíveis diretamente. Não foram adicionados depoimentos, prêmios, informações comerciais ou imagens reais. A referência ao único profissional aparece uma vez na home, na apresentação.
++
++`brand.headline`, `brand.presentationTitle` e `brand.presentation` guardam o conteúdo por estabelecimento. `theme.media.treatment` alterna entre composição tipográfica e retrato; cores, fontes, raios e espaçamento continuam semânticos. Nenhum texto específico da Lourenço foi acrescentado aos componentes compartilhados.
++
++A agenda mantém controles e estados selecionados validados; a compactação reduz intervalos entre blocos, preenchimento e espaçamento do resumo. Não reduz alvos de toque ou tamanho dos textos. O painel vazio oferece “Ver 12 de novembro”; a confirmação escreve o nome completo do dia com data determinística em UTC. Regras de disponibilidade, seleção automática do profissional, query de serviço e natureza demonstrativa permanecem preservadas.
+diff --git a/docs/validation.md b/docs/validation.md
+index cc30c14..112db4e 100644
+--- a/docs/validation.md
++++ b/docs/validation.md
+@@ -91,3 +91,34 @@ CLS 0 também foi observado na landing e no painel em todas as larguras. A image
+ | `/admin/` | 511567 / 155948 bytes | 510289 / 155294 bytes |
+ 
+ O custo de JavaScript permanece praticamente estável, dominado pelo runtime compartilhado. Não afirmamos redução substancial de bundle ou melhora de LCP: os tempos são amostras locais curtas e a imagem passou a participar da primeira tela em alguns tamanhos. Gzip foi calculado separadamente; o preview não comprime HTTP. Prefetch adiciona recursos além dos scripts iniciais. Não foram medidos INP de campo, rede móvel real, Safari/iOS real, Lighthouse ou métricas do site publicado. Não houve novas dependências, fontes externas, conexão Supabase ou reservas reais.
++
++## Refinamento final local — 11/11/2026
++
++Branch `preview/assinatura-caderno`, commit base `fa0e926c1e945e9b4f432df4dc149811a4c0df1f`; alterações locais sem commit, push, merge ou deploy. Nenhuma dependência adicionada. Versão publicada não acessada nem alterada.
++
++### Execuções
++
++- Lint, typecheck, nove testes unitários e build aprovados. `out/index.html`, `out/agendar/index.html`, `out/admin/index.html` e `out/_headers` presentes.
++- 24 testes Playwright aprovados, seis cenários em desktop 1440×900 e mobile 320/360/390×780. Foram ampliados os testes de recuperação do painel vazio, sexta-feira com 15 horários de barba, alvos ≥44 px, nome completo do dia e confirmação/reinício por teclado.
++- A porta 3001 já estava ocupada; a suíte usou configuração temporária fora do repositório em `/tmp/lourenco-refinement.playwright.cjs`, porta 3002, com dois workers e Chrome instalado. Comando: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome npm run test:e2e -- --config=/tmp/lourenco-refinement.playwright.cjs`. O build precisou de execução fora da restrição de subprocessos do sandbox; nenhuma configuração de build foi modificada.
++- Auditoria adicional em preview isolado na porta 3003, com Playwright/axe já disponíveis: 20 análises WCAG selecionadas (três rotas, query barba e confirmação nas quatro resoluções), sem violações detectadas. Sem overflow horizontal ou erros JavaScript; textos operacionais avaliados ≥14 px. Capturas da landing e agenda revisadas visualmente.
++- 467 requisições registradas na auditoria adicional, incluindo auxiliares do axe; todas locais GET/HEAD. Nenhuma tentativa de mutação ou requisição externa observada. Nenhuma escrita de Web Storage instrumentada, cookies ou itens em local/sessionStorage. Simulação mantém três atendimentos fictícios no painel e zero na sexta-feira; retorno pelo botão restaura a data preenchida.
++- Foco no título do resultado e no serviço ao reiniciar; resumo completo imediatamente antes da conclusão; domingo fechado, query/recarga e navegação do catálogo aprovados. Controles da agenda ≥44×44 px; horários 48 px e conclusão 50 px de altura.
++- Paleta e pares de contraste preservados: texto principal 16,75:1, secundário 6,03:1, limites 3,39:1. A composição nova usa marfim sobre marinho; dourado permanece decorativo.
++
++### Comparação com a última auditoria somente leitura
++
++Posições do topo no documento em pixels CSS, antes de rolar; valores arredondados. Sexta-feira com 15 horários refere-se a barba (30 min); corte (45 min) continua com 13.
++
++| Indicador mobile (320 / 360 / 390) | Antes | Refinamento |
++| --- | --- | --- |
++| Primeiro horário, data inicial | 655 / 655 / 631 | 651 / 651 / 627 |
++| Último horário, sexta com barba | 823 / 823 / 799 | 819 / 819 / 795 |
++| Conclusão, data inicial | 1141 / 1096 / 1073 | 1109 / 1064 / 1041 |
++| Conclusão, sexta com barba | 1245 / 1200 / 1177 | 1213 / 1168 / 1145 |
++| CLS nas rotas padrão | 0 / 0 / 0 | 0 / 0 / 0 |
++| CLS com `?servico=barba` | 0,014 / 0,016 / 0,018 | 0,014 / 0,016 / 0,018 |
++
++O CTA principal da home ficou em y≈335 nas três larguras, inteiramente visível. A compactação antecipou a conclusão em cerca de 32 px; continua exigindo rolagem para preservar o resumo completo. O pequeno CLS da query permanece abaixo de 0,1: opções inicialmente renderizadas são reposicionadas quando o serviço da URL é aplicado. Não foi alegada eliminação desse residual.
++
++Medições locais em Chrome headless, sem throttling; não representam dados de campo, Lighthouse, Safari/iOS real ou teste com leitor de tela. A soma de layout shifts observados serve como indicador local de hidratação, sem afirmar Core Web Vitals de produção. Evidências temporárias: `/tmp/lourenco-refinement-audit.json`, `/tmp/lourenco-refinement-results/`, `/tmp/lourenco-refined-desktop.png` e `/tmp/lourenco-refined-booking390.png`. Não são arquivos versionados.
+diff --git a/src/app/globals.css b/src/app/globals.css
+index b690945..475e7e3 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -34,14 +34,14 @@ p { text-wrap: pretty; }
+ .nav-book { border-bottom: 2px solid var(--accent); }
+ .opening { padding-block: 44px 50px; }
+ .opening-note { color: var(--muted); margin-bottom: 20px; }
+-.opening h1 { max-width: 1000px; font-size: clamp(2.6rem, 6.9vw, 6.4rem); line-height: 1.04; letter-spacing: -.05em; }
++.opening h1 { max-width: 16ch; text-wrap: balance; font-size: clamp(2.6rem, 6.9vw, 6.4rem); line-height: 1.04; letter-spacing: -.05em; }
+ .opening-action { display: flex; align-items: center; gap: 25px; margin-top: 28px; }
+ .opening-action p { color: var(--muted); font-size: .875rem; }
+ .button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: var(--control-height); padding: 12px 24px; border: 1px solid transparent; border-radius: var(--radius-control); font-size: 1rem; font-weight: 600; line-height: 1.5; }
+ .button-primary { background: var(--action); color: var(--on-action); }
+ .button-primary:hover:not(:disabled) { background: var(--muted); }
+ .button-outline { color: var(--ink); background: transparent; border-color: var(--boundary); }
+-.portrait-spread { display: grid; grid-template-columns: 1.7fr 1fr; align-items: center; gap: 6%; padding-bottom: var(--space-section); }
++.portrait-spread { display: grid; grid-template-columns: 1.7fr 1fr; align-items: center; gap: 7%; padding-block: 16px var(--space-section); }
+ .portrait-image { position: relative; overflow: hidden; background: var(--selected); }
+ .portrait-image img { width: 100%; height: auto; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+ .portrait-label { position: absolute; left: 20px; top: 18px; font-size: .875rem; background: var(--canvas); padding: 5px 10px; }
+@@ -98,12 +98,12 @@ legend { font-size: 1.125rem; font-weight: 600; margin-bottom: 12px; }
+ .time-choice { font-size: 1rem; }
+ .time-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+ .slots-area { min-height: 112px; }
+-.booking-review { margin-top: 26px; padding: 22px; background: var(--surface); border-top: 2px solid var(--accent); }
++.booking-review { margin-top: 22px; padding: 20px; background: var(--surface); border-top: 2px solid var(--accent); }
+ .booking-review h2 { font-family: var(--font-body); font-size: 1.125rem; font-weight: 600; letter-spacing: 0; margin-bottom: 16px; }
+ .review-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: .9375rem; }
+ .review-details dt { color: var(--muted); font-size: .875rem; }
+-.review-details dd { margin-top: 4px; }
+-.booking-review .field-help { margin-top: 20px; }
++.review-details dd { margin-top: 2px; }
++.booking-review .field-help { margin-top: 14px; }
+ .booking-submit { width: 100%; margin-top: 12px; }
+ .simulation-note { text-align: center; font-size: .875rem; color: var(--muted); margin-top: 12px; }
+ .notice, .empty { padding: 16px; background: var(--selected); font-size: .9375rem; border-radius: var(--radius-panel); }
+@@ -187,13 +187,13 @@ select { min-height: var(--control-height); border: 1px solid var(--boundary); b
+   .page-heading { margin-bottom: 22px; }
+   .page-heading h1 { font-size: 2rem; }
+   .page-heading p { font-size: .9375rem; margin-top: 8px; }
+-  .booking-fields { grid-template-columns: 1fr; gap: 20px; }
++  .booking-fields { grid-template-columns: 1fr; gap: 16px; }
+   .service-choice { min-height: 52px; padding: 7px 10px; gap: 9px; }
+   .choice-name { font-size: .9375rem; }
+   .date-options { gap: 7px; margin-block: 10px; }
+   .date-choice { min-height: 60px; padding-block: 4px; }
+-  .booking-review { padding: 18px 14px; margin-top: 22px; }
+-  .review-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
++  .booking-review { padding: 16px 14px; margin-top: 16px; }
++  .review-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 10px; }
+   .review-details dd { overflow-wrap: anywhere; }
+   .admin-toolbar { display: block; }
+   .admin-date { margin-top: 14px; }
+@@ -216,3 +216,17 @@ select { min-height: var(--control-height); border: 1px solid var(--boundary); b
+ @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after { transition: none!important; animation: none!important; scroll-behavior: auto!important; }
+ }
++
++/* Conceptual brand plate: tenant content, no implied portrait or signature. */
++.brand-study { aspect-ratio: 3 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(20px, 4vw, 50px); background: var(--institutional); color: var(--inverse); border-radius: var(--radius-panel); }
++.brand-study-descriptor { font-size: .9375rem; margin-bottom: clamp(18px, 3vw, 40px); }
++.brand-study-wordmark { font-family: var(--font-display); font-size: clamp(2.8rem, 7vw, 6.8rem); letter-spacing: -.055em; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
++.brand-study-caption { border-top: 1px solid var(--accent); margin-top: clamp(18px, 3vw, 40px); padding-top: 14px; font-size: .9375rem; }
++.portrait-study figcaption { max-width: 62ch; }
++.portrait-copy h2 { text-wrap: balance; }
++.empty .button { margin-top: 16px; }
++@media (max-width: 760px) {
++  .opening h1 { max-width: 15ch; }
++  .portrait-spread { padding-top: 8px; }
++  .brand-study-wordmark { font-size: clamp(2.8rem, 12vw, 5rem); }
++}
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index fc5c390..35541f3 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -11,7 +11,7 @@ export default function Home() {
+   return <main id="conteudo">
+     <section className="opening wrap" aria-labelledby="opening-title">
+       <p className="opening-note">{tenant.brand.introduction}</p>
+-      <h1 id="opening-title">Corte e barba.<br />Atendimento pessoal.</h1>
++      <h1 id="opening-title">{tenant.brand.headline}</h1>
+       <div className="opening-action">
+         <Button asChild><Link href="/agendar/">Agendar horário</Link></Button>
+         <p>Sem cadastro.<br /> Agenda demonstrativa.</p>
+@@ -19,17 +19,19 @@ export default function Home() {
+     </section>
+     <section className="portrait-spread wrap" aria-labelledby="portrait-title">
+       <figure className="portrait-study">
+-        <div className="portrait-image">
++        {media.treatment === 'typographic' ? <div className="brand-study" aria-hidden="true">
++          <span className="brand-study-descriptor">{tenant.brand.descriptor}</span>
++          <span className="brand-study-wordmark">{tenant.brand.wordmark}</span>
++          <span className="brand-study-caption">Corte &amp; barba</span>
++        </div> : <div className="portrait-image">
+           <Image src={media.portrait} alt={media.alt} width={960} height={640} sizes="(max-width: 760px) 100vw, 70vw" style={{ objectPosition: media.objectPosition }} />
+-          <span className="portrait-label">Estudo de retrato</span>
+-        </div>
++        </div>}
+         <figcaption>{media.caption}</figcaption>
+       </figure>
+       <div className="portrait-copy">
+-        <p className="section-kicker">{tenant.name}</p>
+-        <h2 id="portrait-title">O atendimento<br /> é com a mesma pessoa.</h2>
+-        <p>Uma barbearia com um único profissional. Você escolhe o serviço e o horário; o atendimento já tem com quem contar.</p>
+-        <p className="editor-note">O retrato e a apresentação do profissional serão incluídos com autorização. Este espaço é um estudo editorial.</p>
++        <h2 id="portrait-title">{tenant.brand.presentationTitle}</h2>
++        <p>{tenant.brand.presentation}</p>
++        <Link href="#servicos" className="text-link">Conhecer os serviços</Link>
+       </div>
+     </section>
+     <section id="servicos" className="services wrap" aria-labelledby="services-title">
+diff --git a/src/components/admin-demo.tsx b/src/components/admin-demo.tsx
+index 038201e..cf07d0a 100644
+--- a/src/components/admin-demo.tsx
++++ b/src/components/admin-demo.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { useState } from 'react';
+ import Link from 'next/link';
++import { Button } from '@/components/ui/button';
+ import { appointments, demoDates, services, demoDay } from '@/data/demo/repository';
+ import { money, timeLabel } from '@/domain/availability';
+ 
+@@ -35,7 +36,7 @@ export function AdminDemo() {
+           <div className="appointment-body"><h3>{row.client}</h3><p>{service.name} · {service.duration} min</p><span className="status">Confirmado · fictício</span></div>
+           <span className="appointment-price">{money(service.price)}</span>
+         </li>;
+-      })}</ol> : <div className="empty"><h3>Nenhum atendimento de exemplo.</h3><p>Escolha 12 de novembro para explorar uma agenda preenchida.</p></div>}
++      })}</ol> : <div className="empty"><h3>Nenhum atendimento de exemplo.</h3><p>Explore a data com atendimentos fictícios.</p><Button type="button" variant="outline" onClick={() => setDate(demoDay)}>Ver 12 de novembro</Button></div>}
+       <p className="schedule-note">{date === '2026-11-15' ? 'Sem expediente demonstrativo nesta data.' : `Expediente: 09h–12h e 13h30–18h.${date === demoDay ? ' Bloqueio: 16h–16h30.' : ''}`}</p>
+     </section>
+     <section className="day-summary" aria-labelledby="day-summary-title"><h2 id="day-summary-title">Resumo ilustrativo</h2>
+diff --git a/src/components/booking-demo.tsx b/src/components/booking-demo.tsx
+index 859c15f..e252d9d 100644
+--- a/src/components/booking-demo.tsx
++++ b/src/components/booking-demo.tsx
+@@ -45,7 +45,7 @@ export function BookingDemo() {
+     {complete ? <section className="confirmation" aria-labelledby="demo-result">
+       <p className="section-kicker">Resultado demonstrativo</p>
+       <h2 id="demo-result" ref={resultHeading} tabIndex={-1}>Simulação concluída.</h2>
+-      <p>{service.name}, {dateLabel.toLowerCase()} de 2026, às {timeLabel(slot!)}.</p>
++      <p>{service.name}, {new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))}, às {timeLabel(slot!)}.</p>
+       <p className="notice"><strong>Nenhuma reserva foi criada.</strong><br />O horário não foi reservado. Não há confirmação de atendimento.</p>
+       <Button onClick={() => { focusPending.current = true; setComplete(false); setSlot(null); }}>Explorar outro horário</Button>
+     </section> : <form className="booking-form" onSubmit={event => {
+diff --git a/src/config/tenants.ts b/src/config/tenants.ts
+index 26798df..f6be32b 100644
+--- a/src/config/tenants.ts
++++ b/src/config/tenants.ts
+@@ -5,7 +5,7 @@ export type TenantConfig = {
+   slug: string;
+   name: string;
+   timezone: string;
+-  brand: { wordmark: string; descriptor: string; introduction: string };
++  brand: { wordmark: string; descriptor: string; introduction: string; headline: string; presentationTitle: string; presentation: string };
+   theme: {
+     scheme: 'light' | 'dark';
+     colors: {
+@@ -17,7 +17,7 @@ export type TenantConfig = {
+     typography: { display: string; body: string };
+     spacing: { page: string; section: string; gap: string; control: string };
+     radii: { control: string; panel: string };
+-    media: { portrait: string; alt: string; caption: string; objectPosition: string };
++    media: { treatment: 'typographic' | 'portrait'; portrait: string; alt: string; caption: string; objectPosition: string };
+     composition: 'signature' | 'service-first';
+     operations: 'notebook' | 'spacious';
+   };
+@@ -31,7 +31,10 @@ export const lourenco: TenantConfig = {
+   brand: {
+     wordmark: 'Lourenço',
+     descriptor: 'Barbearia',
+-    introduction: 'Um único profissional, do corte ao acabamento.',
++    introduction: 'Cabelo, barba e acabamento.',
++    headline: 'Corte e barba. Atendimento pessoal.',
++    presentationTitle: 'A marca de um atendimento pessoal.',
++    presentation: 'Na Lourenço, o atendimento é com um único profissional. Escolha o serviço e encontre um horário para experimentar a agenda.',
+   },
+   theme: {
+     scheme: 'light',
+@@ -46,9 +49,10 @@ export const lourenco: TenantConfig = {
+     spacing: { page: 'clamp(1.25rem, 4vw, 4rem)', section: 'clamp(3.5rem, 7vw, 6rem)', gap: '1.25rem', control: '3rem' },
+     radii: { control: '0.2rem', panel: '0.35rem' },
+     media: {
++      treatment: 'typographic',
+       portrait: '/images/portrait-placeholder.svg',
+       alt: 'Estudo gráfico de um retrato, sem representar uma pessoa real.',
+-      caption: 'Placeholder de retrato. Nenhuma fotografia real utilizada.',
++      caption: 'Composição tipográfica conceitual. Não representa uma fotografia ou assinatura pessoal.',
+       objectPosition: 'center',
+     },
+     composition: 'signature',
+diff --git a/tests/e2e/demo.spec.ts b/tests/e2e/demo.spec.ts
+index 9df53c2..a6a6da0 100644
+--- a/tests/e2e/demo.spec.ts
++++ b/tests/e2e/demo.spec.ts
+@@ -36,6 +36,9 @@ test('dia fechado e painel com estado vazio', async ({ page }, testInfo) => {
+  await page.getByRole('combobox',{name:'Dia da agenda'}).selectOption('2026-11-13');
+  await expect(page.getByText('Nenhum atendimento de exemplo.',{exact:true})).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('0 atendimentos fictícios');
++ await page.getByRole('button', { name: 'Ver 12 de novembro' }).click();
++ await expect(page.getByRole('combobox', { name: 'Dia da agenda' })).toHaveValue('2026-11-12');
++ await expect(page.locator('.appointment-list > li')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+ });
+ test('atalho de teclado permite pular ao conteúdo principal', async ({ page }) => {
+@@ -77,3 +80,25 @@ test('hidratação mantém CLS abaixo de 0,1 com serviço pela URL', async ({ pa
+  expect(cls).toBeLessThanOrEqual(0.1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+ });
++
++test('barba na sexta preserva resumo, teclado e nome completo do dia', async ({ page }) => {
++ const mutations: string[] = [];
++ page.on('request', request => { if (!['GET', 'HEAD'].includes(request.method())) mutations.push(request.method()); });
++ await page.goto('/agendar/?servico=barba');
++ await expect(page.getByRole('radio', { name: /Barba & cuidado/ })).toBeChecked();
++ await page.getByLabel('Sex, 13 nov').check();
++ await expect(page.locator('.time-choice')).toHaveCount(15);
++ await page.getByLabel('17:30', { exact: true }).check();
++ await expect(page.locator('.booking-review')).toContainText('17:30–18:00');
++ const targets = await page.locator('.time-choice, .date-choice, .service-choice, .booking-submit').evaluateAll(elements => elements.map(el => ({ width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
++ expect(targets.every(target => target.width >= 44 && target.height >= 44)).toBe(true);
++ await page.getByRole('button', { name: 'Concluir simulação' }).focus();
++ await page.keyboard.press('Enter');
++ await expect(page.getByRole('heading', { name: 'Simulação concluída.' })).toBeFocused();
++ await expect(page.locator('.confirmation')).toContainText('sexta-feira, 13 de novembro de 2026');
++ await page.getByRole('button', { name: 'Explorar outro horário' }).focus();
++ await page.keyboard.press('Enter');
++ await expect(page.getByRole('radio', { name: /Barba & cuidado/ })).toBeFocused();
++ await expect(page.getByRole('button', { name: 'Concluir simulação' })).toBeDisabled();
++ expect(mutations).toEqual([]);
++});

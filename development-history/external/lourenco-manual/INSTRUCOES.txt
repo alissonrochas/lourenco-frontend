@@ -1,0 +1,65 @@
+LOURENÇO BARBEARIA — AMBIENTE LOCAL DE TESTE MANUAL
+
+Agendamento: http://localhost:5173/
+Gestão: http://localhost:5173/admin
+API: http://localhost:3333
+
+Conta exclusiva deste banco fictício:
+E-mail: admin@lourenco.local.test
+Senha: CONFIGURE_PRIVATE_VALUE_EXTERNALLY
+
+Use localhost nas duas aplicações. Não misture localhost com 127.0.0.1.
+
+Parar:
+python3 ~/.local/share/lourenco-manual/manage.py stop
+
+Iniciar novamente:
+python3 ~/.local/share/lourenco-manual/manage.py start
+
+Consultar estado:
+python3 ~/.local/share/lourenco-manual/manage.py status
+
+Esses comandos não executam migrations nem recriam dados. Fechar o navegador
+não encerra os servidores. A reinicialização do computador encerra os processos;
+use start para retomar. Não é necessário sudo.
+
+VERSÕES EM EXECUÇÃO
+Frontend main: e007882ab9c50d70de385dc7f0f5bd809f6ec708 (merge PR #13)
+Backend main: de1c8c8d11718cd7d295a2dbd827dcdceaf3b7b9
+Worktrees isolados em detached HEAD; os checkouts originais permanecem intactos.
+
+DADOS E CONFIGURAÇÃO
+Banco exclusivo: ~/.local/share/lourenco-manual/backend/tmp/db.sqlite3
+Backend usa .env novo, não copiado do banco/ambiente original.
+Frontend: VITE_API_URL=http://localhost:3333
+CORS permite http://localhost:5173 com credenciais.
+Sessões no SQLite; cookies e CSRF originais preservados.
+Dependências existentes reaproveitadas por links; nenhum lockfile alterado.
+Cache Vite exclusivo em cache/vite.
+
+Criados em 30/11/2026, horário de São Paulo:
+- 4 serviços: corte, barba, corte+barba e um inativo.
+- Funcionamento fictício todos os dias, 09h–18h.
+- Almoço 12h–13h e bloqueio semanal às 16h.
+- Bloqueio excepcional em 02/12/2026 às 10h.
+- Dia inteiro fechado em 07/12/2026.
+- 8 reservas fictícias de 30/11 a 03/12; uma cancelada em 01/12 às 11h.
+- Algumas reservas de hoje podem estar no passado e não permitem cancelamento.
+- Reservas antigas mantêm os snapshots de serviço/preço.
+Todos os clientes e telefones são fictícios. Detalhes em demo-data.json.
+
+O administrador foi criado pelo database/seeders/admin_seeder.ts existente.
+As nove migrations reais foram aplicadas somente ao banco acima, com geração
+de schema desativada. O comando local commands/manual_demo.ts recusa sobrescrever
+um catálogo já populado; não é executado ao iniciar os servidores.
+O relógio de início do dia foi usado apenas na criação dos registros fictícios
+para permitir histórico de hoje. Os servidores usam o relógio real da aplicação.
+
+VERIFICAÇÕES
+Página pública e consulta real de catálogo/disponibilidade; CORS; login e logout;
+sessão após recarregar; Serviços e Horários; POST sem CSRF rejeitado com 403;
+mobile 320 px sem overflow ou erro JS. smoke-results.json não contém tokens.
+Parada e reinicialização verificadas, mantendo as contagens dos registros.
+
+Logs: backend.log e frontend.log. Os servidores escutam somente localhost.
+Este ambiente não faz merge, commit, push ou deploy.

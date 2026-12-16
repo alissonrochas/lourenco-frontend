@@ -1,0 +1,90 @@
+import { createRequire } from 'node:module'
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdirSync, writeFileSync, readFileSync, openSync, closeSync } from 'node:fs'
+import { resolve, join } from 'node:path'
+import { randomBytes } from 'node:crypto'
+import net from 'node:net'
+import https from 'node:https'
+import assert from 'node:assert/strict'
+const root='/home/sid/.local/share/lourenco-production-readiness',runtime=join(root,'runtime','stage-'+Date.now()),reports=join(root,'reports'),build=join(root,'backend/build')
+const require=createRequire(join(root,'frontend/package.json'))
+const {chromium,expect}=require('@playwright/test')
+const Database=createRequire(join(build,'package.json'))('better-sqlite3')
+const cases=[];let api,browser,containerStarted=false;const container='lourenco-readiness-https-20261215'
+function record(name,details={}){cases.push({name,passed:true,...details});console.log(name)}
+function command(args,env,cwd=build){const p=spawnSync(args[0],args.slice(1),{cwd,env,encoding:'utf8'});if(p.status!==0)throw new Error('Command failed: '+args.slice(0,4).join(' ')+'\n'+p.stderr+'\n'+p.stdout);return p.stdout}
+async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));assert(![5195,3355].includes(p));return p}
+function direct(url){return new Promise((res,rej)=>{https.get(url,{rejectUnauthorized:false},r=>{let text='';r.on('data',d=>text+=d);r.on('end',()=>res({status:r.statusCode,headers:r.headers,text,protocol:r.socket?.getProtocol?.()}))}).on('error',rej)})}
+const backendPort=await freePort(),tlsPort=await freePort(),origin=`https://localhost:${tlsPort}`
+mkdirSync(join(runtime,'data'),{recursive:true,mode:0o700});mkdirSync(join(runtime,'backups'),{recursive:true,mode:0o700});mkdirSync(join(runtime,'tls'),{recursive:true,mode:0o700})
+const env=Object.fromEntries(['PATH','HOME','LANG'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]))
+Object.assign(env,{NODE_ENV:'production',HOST:'127.0.0.1',PORT:String(backendPort),APP_URL:origin,APP_KEY:randomBytes(32).toString('hex'),SESSION_DRIVER:'database',LOG_LEVEL:'error',CORS_ALLOWED_ORIGINS:origin,TRUST_PROXY:'loopback',SQLITE_DATABASE_PATH:join(runtime,'data/application.sqlite3'),TZ:'UTC',ADMIN_EMAIL:'admin@stage.example.test',ADMIN_PASSWORD:randomBytes(24).toString('base64url')})
+writeFileSync(join(runtime,'synthetic.env.json'),JSON.stringify(env),{mode:0o600})
+function sql(query,args=[]){const d=new Database(env.SQLITE_DATABASE_PATH,{readonly:true,fileMustExist:true});try{return d.prepare(query).all(...args)}finally{d.close()}}
+async function start(){const fd=openSync(join(reports,'production-api.log'),'a');api=spawn(process.execPath,['bin/server.js'],{cwd:build,env,stdio:['ignore',fd,fd]});closeSync(fd);for(let n=0;n<100;n++){try{const r=await fetch(`http://127.0.0.1:${backendPort}/healthz`);if(r.status===200)return}catch{}await new Promise(r=>setTimeout(r,100))}throw new Error('Production API failed readiness')}
+async function stop(){if(!api||api.exitCode!==null)return;const p=api;await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('API did not stop gracefully')),15000);p.once('exit',()=>{clearTimeout(timer);resolve()});p.kill('SIGTERM')})}
+try {
+ const migrated=command([process.execPath,'ace.js','migration:run','--force'],env);writeFileSync(join(reports,'production-migrations.log'),migrated)
+ const seeded=command([process.execPath,'ace.js','db:seed','--files','database/seeders/admin_seeder'],env);writeFileSync(join(reports,'production-admin-bootstrap.log'),seeded)
+ command([process.execPath,'ace.js','db:seed','--files','database/seeders/admin_seeder'],{...env,ADMIN_PASSWORD:'AnotherSyntheticValue123!'})
+ assert.equal(sql('SELECT count(*) n FROM users')[0].n,1);record('14 migrations and idempotent existing admin seeder in disposable absolute path')
+ command(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',join(runtime,'tls/key.pem'),'-out',join(runtime,'tls/cert.pem'),'-days','2','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,IP:127.0.0.1'],env,runtime)
+ let config=readFileSync(join(root,'backend/deploy/nginx.conf.example'),'utf8').replace('listen 443 ssl;',`listen 127.0.0.1:${tlsPort} ssl;`).replaceAll('barbearia.example','localhost').replace('/etc/lourenco/tls/fullchain.pem','/stage/tls/cert.pem').replace('/etc/lourenco/tls/privkey.pem','/stage/tls/key.pem').replace('/srv/lourenco/current/frontend','/site').replace('127.0.0.1:3333',`127.0.0.1:${backendPort}`)
+ config='worker_processes 1;\npid /tmp/nginx-readiness.pid;\nevents { worker_connections 256; }\nhttp { include /etc/nginx/mime.types; '+config+'\n}'
+ writeFileSync(join(runtime,'nginx.conf'),config)
+ await start()
+ command(['docker','run','--detach','--name',container,'--network','host','--mount',`type=bind,src=${runtime},dst=/stage,readonly`,'--mount',`type=bind,src=${root}/frontend/dist,dst=/site,readonly`,'--mount',`type=bind,src=${runtime}/nginx.conf,dst=/etc/nginx/nginx.conf,readonly`,'nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce'],env,runtime);containerStarted=true
+ for(let n=0;n<100;n++){try{if((await direct(origin+'/healthz')).status===200)break}catch{}await new Promise(r=>setTimeout(r,100))}
+ const healthBefore=sql('SELECT count(*) n FROM sessions')[0].n
+ const h=await direct(origin+'/healthz');assert.equal(h.status,200);assert.equal(h.headers['set-cookie'],undefined);assert.equal(sql('SELECT count(*) n FROM sessions')[0].n,healthBefore)
+ assert((await direct(origin+'/')).headers['content-security-policy'].includes("script-src 'self'"));record('HTTPS same-origin proxy, CSP and stateless database readiness')
+ // Establish the remaining app-wide session limitation, without exploiting any real service.
+ const before=sql('SELECT count(*) n FROM sessions')[0].n
+ for(let i=0;i<5;i++)assert.equal((await direct(origin+'/api/services')).status,200)
+ record('Public catalogue still stateful (bounded at proxy, not fixed globally)',{requests:5,newSessions:sql('SELECT count(*) n FROM sessions')[0].n-before})
+ browser=await chromium.launch({channel:'chrome',headless:true,env:{...process.env,LANGUAGE:'pt_BR'}})
+ const admin=await browser.newContext({ignoreHTTPSErrors:true,locale:'pt-BR',timezoneId:'America/Sao_Paulo',viewport:{width:1440,height:1000}})
+ const page=await admin.newPage();const csp=[];page.on('console',m=>{if(/Content Security Policy|violates.*directive/i.test(m.text()))csp.push(m.text())})
+ await page.goto(origin+'/admin');await page.getByLabel('E-mail',{exact:true}).fill(env.ADMIN_EMAIL);await page.getByLabel('Senha',{exact:true}).fill(env.ADMIN_PASSWORD);const loginResponse=page.waitForResponse(r=>r.url()===origin+'/api/admin/login'&&r.request().method()==='POST');await page.getByRole('button',{name:'Entrar na gestão'}).click();assert.equal((await loginResponse).status(),200);await expect.poll(async()=> (await admin.request.get(origin+'/api/admin/me')).status()).toBe(200)
+ await expect(page.getByRole('button',{name:'Entrar na gestão'})).toHaveCount(0)
+ const cookies=await admin.cookies(origin);assert(cookies.find(c=>c.name==='adonis-session')?.secure);assert(cookies.find(c=>c.name==='adonis-session')?.httpOnly);assert(cookies.find(c=>c.name==='XSRF-TOKEN')?.secure)
+ async function write(context,method,path,data,tag){let cookie=(await context.cookies(origin)).find(c=>c.name==='XSRF-TOKEN');if(!cookie){assert.equal((await context.request.get(origin+'/api/csrf')).status(),200);cookie=(await context.cookies(origin)).find(c=>c.name==='XSRF-TOKEN')}
+ return context.request.fetch(origin+path,{method,data,headers:{Origin:origin,'X-XSRF-TOKEN':decodeURIComponent(cookie.value),...(tag?{'If-Match':tag}:{})}})}
+ const s1=await write(admin,'POST','/api/admin/services',{name:'Corte Homologacao',priceCents:4500,durationMinutes:30,isActive:true});assert.equal(s1.status(),201)
+ const s2=await write(admin,'POST','/api/admin/services',{name:'Barba Homologacao',priceCents:2500,durationMinutes:30,isActive:true});assert.equal(s2.status(),201)
+ const services=[(await s1.json()).data,(await s2.json()).data]
+ const settings=await admin.request.get(origin+'/api/admin/booking-settings');const tag=settings.headers()['etag']
+ assert.equal((await write(admin,'PATCH','/api/admin/booking-settings',{days:Array.from({length:7},(_,i)=>({weekday:i+1,isActive:true,opensAtMinute:540,closesAtMinute:1080,breaks:[{startsAtMinute:720,endsAtMinute:780,isActive:true}],slotBlocks:[]}))},tag)).status(),200)
+ assert.equal((await write(admin,'POST','/api/admin/setup/complete',{})).status(),200)
+ assert.equal((await admin.request.post(origin+'/api/admin/services',{data:{name:'No csrf'}})).status(),403)
+ assert.equal((await write(admin,'PATCH','/api/admin/booking-settings',{days:[{weekday:1,isActive:false}]},tag)).status(),409)
+ await page.reload();await expect(page.getByRole('heading',{name:'Olá, Gerente.'})).toBeVisible();assert.equal((await admin.request.get(origin+'/api/services',{headers:{Host:'untrusted.example'}})).status(),421);record('Real browser admin login, secure cookies, first setup, services, weekly breaks, CSRF, stale ETag and strict Host')
+ const publicContext=await browser.newContext({ignoreHTTPSErrors:true,locale:'pt-BR',timezoneId:'America/Sao_Paulo',viewport:{width:390,height:844}});const p=await publicContext.newPage()
+ const now=new Date();const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now.getTime()+7*86400000));const [year,month,day]=date.split('-').map(Number);const local=new Date(Date.UTC(year,month-1,day,12));const title=s=>s[0].toUpperCase()+s.slice(1);const label=title(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',weekday:'long'}).format(local))+', '+String(day).padStart(2,'0')+' de '+title(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',month:'long'}).format(local))
+ await p.goto(origin+'/');await p.getByRole('checkbox',{name:/Corte Homologacao/}).check();await p.getByRole('checkbox',{name:/Barba Homologacao/}).check();await p.getByRole('button',{name:'Próximo',exact:true}).click();const monthControl=p.getByLabel('Mês do atendimento');await expect(monthControl).toBeEnabled();const dayButton=p.getByRole('button',{name:label,exact:true});if(!await dayButton.count())await monthControl.selectOption(date.slice(0,7));await dayButton.click();await p.getByRole('radio',{name:'09:00',exact:true}).check();await p.getByRole('button',{name:'Próximo',exact:true}).click();await p.getByLabel('Nome completo').fill('Cliente Sintetico HTTPS');await p.getByLabel('Telefone',{exact:true}).fill('71999999999');await p.getByRole('button',{name:'Revisar agendamento'}).click()
+ const created=p.waitForResponse(r=>r.url()===origin+'/api/bookings'&&r.request().method()==='POST');await p.getByRole('button',{name:'Confirmar agendamento',exact:true}).click();assert.equal((await created).status(),201);await expect(p.getByRole('heading',{name:'Seu agendamento foi realizado com sucesso!'})).toBeVisible()
+ const booking=sql('SELECT * FROM bookings')[0];assert.equal(booking.service_price_cents_snapshot,7000);assert.equal(sql('SELECT count(*) n FROM booking_services')[0].n,2);record('Public multi-service booking in built SPA over HTTPS with server snapshots and CSRF')
+ await expect.poll(()=>p.getByRole('heading',{name:'Seu agendamento foi realizado com sucesso!'}).evaluate(el=>{let opacity=1;for(let node=el;node;node=node.parentElement)opacity*=Number(getComputedStyle(node).opacity);return opacity})).toBeGreaterThan(.99);await p.screenshot({path:join(reports,'https-public-confirmation.png'),fullPage:true})
+ assert.equal((await publicContext.request.get(origin+'/api/admin/bookings')).status(),401)
+ const lookup=await write(publicContext,'POST','/api/customers/lookup',{phone:'71999999999'});assert.deepEqual(await lookup.json(),{data:{name:null}})
+ assert.equal((await write(admin,'PATCH',`/api/admin/services/${services[0].id}`,{priceCents:5000})).status(),200)
+ const reviewedServices=services.map(({id,name,priceCents,durationMinutes})=>({id,name,priceCents,durationMinutes}))
+ const input={serviceIds:services.map(s=>s.id),reviewedServices,localDate:date,startsAtMinute:600,name:'Outro Cliente Sintetico',phone:'71988888888'}
+ const changed=await write(publicContext,'POST','/api/bookings',input);assert.equal(changed.status(),409);assert.equal((await changed.json()).code,'BOOKING_OFFER_CHANGED');assert.equal(sql('SELECT count(*) n FROM bookings')[0].n,1)
+ const invalid=await write(publicContext,'POST','/api/bookings',{...input,reviewedServices:[]});assert.equal(invalid.status(),422)
+ const latest=await admin.request.get(origin+'/api/admin/calendar-exceptions?from='+date+'&to='+date)
+ assert.equal((await write(admin,'POST','/api/admin/calendar-exceptions',{localDate:date,dayBlock:{isBlocked:true}},latest.headers()['etag'])).status(),409)
+ assert.equal(sql('SELECT service_price_cents_snapshot p FROM bookings')[0].p,7000)
+ record('Privacy, controlled 409/422, offer agreement and protected existing reservations')
+ await page.getByRole('button',{name:'Agenda',exact:true}).click();await expect(page.getByRole('heading',{name:'Agenda',exact:true})).toBeVisible();await page.getByLabel('Escolher data',{exact:true}).fill(date);await expect(page.getByText('Carregando reservas…')).toHaveCount(0);await expect(page.getByText('Cliente Sintetico HTTPS',{exact:true})).toBeVisible();await page.screenshot({path:join(reports,'https-admin-agenda.png'),fullPage:true})
+ const dbBefore=JSON.stringify(sql('SELECT * FROM bookings'));await stop();const unavailable=await admin.request.get(origin+'/api/services');assert.equal(unavailable.status(),502);await start();assert.equal((await admin.request.get(origin+'/api/admin/me')).status(),200);assert.equal(JSON.stringify(sql('SELECT * FROM bookings')),dbBefore);record('Graceful API restart preserves database and authenticated database session; upstream outage is controlled 502')
+ const restored=join(runtime,'data/restored.sqlite3');const snapshot=JSON.parse(command([process.execPath,'deploy/backup-run.mjs'],{...env,BACKUP_DIRECTORY:join(runtime,'backups')})).file;
+ await stop();command([process.execPath,'deploy/sqlite-copy.mjs','restore',snapshot,restored],env);env.SQLITE_DATABASE_PATH=restored;await start();assert.equal(JSON.stringify(sql('SELECT * FROM bookings')),dbBefore);assert.equal((await admin.request.get(origin+'/api/admin/me')).status(),200)
+ assert.equal(sql('PRAGMA integrity_check')[0].integrity_check,'ok');assert.equal(sql('PRAGMA foreign_key_check').length,0);record('Online consistent backup, restore to NEW database, integrity and session after restoration')
+ const fields=[];for(const width of [320,360,390,768,1440]){await page.setViewportSize({width,height:1000});for(const font of ['100%','200%']){await page.evaluate(v=>document.documentElement.style.fontSize=v,font);const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(overflow<=1);fields.push({width,font,overflow})}}record('Built administration responsive matrix over HTTPS',{combinations:fields.length});assert.deepEqual(csp,[])
+ const beforeRefusal=sql('SELECT count(*) n FROM sessions')[0].n;let refused=false
+ for(let i=0;i<200;i++){const response=await admin.request.get(origin+'/api/services',{headers:{'X-Forwarded-For':`198.51.100.${i%200+1}`}});if(response.status()===429){refused=true;assert.equal(response.headers()['set-cookie'],undefined);break}}
+ assert(refused);assert.equal(sql('SELECT count(*) n FROM sessions')[0].n,beforeRefusal);record('Proxy limiter rejects before application state and overwrites spoofed forwarded addresses')
+ writeFileSync(join(reports,'production-stage.json'),JSON.stringify({passed:true,node:process.version,backendPort,tlsPort,origin,syntheticDatabase:env.SQLITE_DATABASE_PATH,checks:cases,limitations:['self-signed certificate accepted only in test browser','local host; no public DNS, CA, firewall, offsite backup or external alert validated']},null,2))
+} catch(error){writeFileSync(join(reports,'production-stage.json'),JSON.stringify({passed:false,checks:cases,error:String(error.stack)},null,2));console.error(error.stack);process.exitCode=1}
+finally {await browser?.close();await stop().catch(()=>{});if(containerStarted)command(['docker','rm','--force',container],env,runtime)}

@@ -1,0 +1,233 @@
+Estamos desenvolvendo o sistema Lourenço Barbearia.
+
+Vamos implementar a **Fase 3 — Etapa 2: API administrativa para configuração do funcionamento semanal da barbearia**.
+
+Repositório:
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+A PR #7 já foi integrada à main.
+
+Commit de merge:
+`1ba74f6990da5998732410b1b65186bb01b5febc`
+
+Antes de implementar, leia:
+
+- `docs/booking-mvp-plan.md`
+- `docs/booking-schedule-model.md`
+
+Examine também os models, migrations, middlewares, validators, transformers e padrões de testes existentes.
+
+## 1. Preparação
+
+- Verifique o estado atual do Git.
+- Sincronize a main com origin/main de maneira segura.
+- Crie a branch `feat/admin-booking-settings-api`.
+- Preserve alterações locais, banco de desenvolvimento, `.env`, `package-lock.json`, `types/better_sqlite3.d.ts` e branches anteriores.
+- Não utilize reset --hard, clean -fd ou force push.
+- Não execute migrations no banco de desenvolvimento sem autorização.
+
+## 2. Objetivo
+
+Permitir que o administrador configure o funcionamento semanal da barbearia por meio de endpoints protegidos.
+
+O MVP terá:
+
+- Um barbeiro.
+- Uma agenda única.
+- Blocos de agendamento de 60 minutos.
+- Horários iniciados em horas cheias.
+- Fuso fixo `America/Sao_Paulo`.
+- Funcionamento configurável pelo administrador.
+
+Nenhum horário padrão deverá ser inventado.
+
+## 3. API administrativa
+
+Implemente:
+
+**GET /api/admin/booking-settings**
+
+Deve retornar:
+
+- Timezone.
+- Duração fixa do bloco.
+- Configuração dos sete dias da semana.
+- Horários de abertura e fechamento.
+- Intervalos recorrentes.
+- Bloqueios recorrentes de horários.
+
+Utilize envelope `{ "data": ... }`, camelCase e `Cache-Control: no-store`.
+
+Se não houver registros de configuração, represente os dias como fechados e não configurados, sem criar horários fictícios.
+
+A leitura não deve alterar o banco.
+
+**PATCH /api/admin/booking-settings**
+
+Permitir ao administrador atualizar a configuração semanal.
+
+O contrato deve permitir:
+
+- Ativar ou desativar dias.
+- Alterar abertura e fechamento.
+- Configurar intervalos recorrentes.
+- Ativar ou desativar intervalos.
+- Criar ou remover bloqueios recorrentes.
+- Bloquear e liberar horários específicos.
+
+Projete um payload JSON claro e documentado, preferencialmente com atualização atômica de um conjunto completo de dias enviados.
+
+Não permita alterar arbitrariamente:
+
+- Timezone.
+- Duração do bloco.
+- IDs internos.
+- Timestamps.
+- Outros campos administrativos.
+
+## 4. Validação obrigatória
+
+Utilize VineJS e tipos estritos.
+
+Validar:
+
+1. Dias ISO de 1 a 7.
+2. Ausência de dias duplicados no payload.
+3. Abertura anterior ao fechamento.
+4. Horários em horas cheias.
+5. Limites de 00:00 a 24:00.
+6. Blocos completos de 60 minutos.
+7. Intervalos dentro do funcionamento.
+8. Intervalos ativos sem sobreposição.
+9. Bloqueios dentro do funcionamento.
+10. Ausência de bloqueios duplicados.
+11. Dias fechados sem disponibilidade.
+12. Payload vazio ou sem alterações válidas.
+13. Campos desconhecidos sem mass assignment.
+
+Defina claramente a semântica de atualização:
+
+- Dias omitidos devem permanecer inalterados.
+- Um dia enviado deve ter comportamento previsível para intervalos e bloqueios omitidos.
+- Desativar um dia não deve apagar automaticamente seus horários e intervalos anteriores.
+- Reativar um dia deve respeitar as validações de funcionamento.
+- Liberar um bloqueio não pode ignorar fechamento ou intervalo.
+- Uma configuração inválida não pode ser parcialmente persistida.
+
+Documente as escolhas e teste-as.
+
+## 5. Persistência e transações
+
+- Reutilize os quatro models existentes.
+- Faça atualizações relacionadas dentro de uma transação.
+- Evite estados parcialmente salvos.
+- Trate conflitos de unicidade e integridade com erros JSON controlados.
+- Não use exclusão destrutiva para simplesmente desativar horários.
+- Preserve registros e timestamps sempre que possível.
+- Garanta que requisições concorrentes não produzam uma configuração inválida.
+- Não crie tabelas de reservas nesta PR.
+
+Como ainda não existem agendamentos, documente que a verificação de conflitos com reservas confirmadas será obrigatória antes de habilitar reservas públicas.
+
+## 6. Segurança
+
+Todos os endpoints devem exigir:
+
+- Sessão autenticada.
+- Papel administrativo atual.
+- Middleware `adminAuth`.
+- Proteção CSRF para PATCH.
+
+Reutilize os mecanismos existentes.
+
+Não implemente autenticação paralela.
+
+Não exponha esses endpoints publicamente.
+
+Retorne erros JSON consistentes:
+
+- 401: não autenticado.
+- 403: sem permissão ou CSRF inválido.
+- 422: configuração inválida.
+- 409: conflito de integridade ou concorrência, quando aplicável.
+
+Não exponha stack traces nem dados internos do banco.
+
+## 7. Testes
+
+Inclua testes para:
+
+- Administrador autenticado.
+- Visitante sem login.
+- Usuário que perdeu o papel administrativo.
+- CSRF ausente ou inválido.
+- Configuração inicial vazia.
+- Leitura dos sete dias.
+- Ativação e desativação de dias.
+- Alteração de abertura e fechamento.
+- Preservação dos dias omitidos.
+- Criação e edição de intervalos.
+- Intervalos sobrepostos.
+- Intervalos fora do funcionamento.
+- Criação e liberação de bloqueios.
+- Bloqueios duplicados.
+- Horários inválidos.
+- Payload vazio.
+- Campos internos enviados indevidamente.
+- Atualização atômica.
+- Respostas JSON.
+- Preservação dos endpoints anteriores.
+
+Use exclusivamente SQLite isolado nos testes.
+
+## 8. Documentação
+
+Crie:
+
+`docs/admin-booking-settings-api.md`
+
+Inclua:
+
+- Contratos GET e PATCH.
+- Exemplos JSON completos.
+- Semântica de atualizações parciais.
+- Regras de validação.
+- Comportamento de intervalos e bloqueios.
+- Erros possíveis.
+- Regras de segurança.
+- Limitações do MVP.
+- Como o futuro frontend administrativo deverá consumir a API.
+
+## 9. Restrições
+
+Não implementar nesta PR:
+
+- Interface frontend.
+- Agendamentos.
+- Tabelas de reservas.
+- Disponibilidade pública.
+- Bloqueios excepcionais por data.
+- Múltiplos barbeiros.
+- Autenticação de clientes.
+- Novas dependências desnecessárias.
+- Refatorações fora do escopo.
+
+## 10. Entrega
+
+Execute:
+
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+
+Depois:
+
+1. Faça commit apenas dos arquivos relacionados.
+2. Publique a branch.
+3. Abra uma PR para main.
+4. NÃO faça merge.
+
+Informe o link da PR, commit, arquivos modificados, resultados dos testes e eventuais pendências.
+
+Aguarde revisão técnica antes de integrar.

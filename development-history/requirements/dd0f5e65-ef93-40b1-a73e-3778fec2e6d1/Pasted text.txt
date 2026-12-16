@@ -1,0 +1,225 @@
+Estamos desenvolvendo o sistema Lourenço Barbearia.
+
+Vamos implementar a **Fase 3 — Etapa 5: API pública de consulta de disponibilidade**, reutilizando o motor da PR #10.
+
+Repositório:
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+A PR #10 já foi integrada à main.
+
+Commit de merge:
+`b41c6bb45e6908c5e30568777caf910c658e4538`
+
+Leia antes:
+
+- `docs/booking-mvp-plan.md`
+- `docs/booking-availability-engine.md`
+- `docs/booking-schedule-model.md`
+- `docs/admin-booking-settings-api.md`
+- `docs/admin-calendar-exceptions-api.md`
+- A implementação atual de `GET /api/services`.
+
+## 1. Preparação
+
+Verifique o Git e sincronize main com origin/main de forma segura.
+
+Crie a branch `feat/public-booking-availability-api`.
+
+Preserve alterações locais, `.env`, banco de desenvolvimento, lockfile, tipos locais e branches anteriores.
+
+Não use reset --hard, clean -fd ou force push. Não execute migrations no banco de desenvolvimento.
+
+## 2. Objetivo
+
+Criar um endpoint público que permita consultar os horários disponíveis de uma data.
+
+**GET /api/availability?date=YYYY-MM-DD**
+
+Requisitos:
+
+- Acesso sem login.
+- Sem autenticação de cliente.
+- Sem CSRF para GET.
+- Resposta JSON com envelope `{ "data": ... }`.
+- `Cache-Control: no-store`.
+- Não modificar dados.
+- Reutilizar `BookingAvailabilityService`, sem duplicar a lógica de calendário.
+
+## 3. Contrato de resposta
+
+Utilize os dados do motor existente.
+
+A resposta deverá incluir:
+
+- localDate
+- timezone
+- slotDurationMinutes
+- slots
+
+Cada slot poderá conter:
+
+- startsAtMinute
+- endsAtMinute
+- startsAtLocal
+- endsAtLocal
+- startsAtUtc
+- endsAtUtc
+- startOffsetMinutes
+- endOffsetMinutes
+
+Avalie se weekday deve constar na resposta, mantendo consistência com o motor.
+
+Mantenha um contrato claro e estável para o futuro frontend.
+
+Não inclua:
+
+- Motivos administrativos dos bloqueios.
+- IDs de configurações internas.
+- Dados de clientes.
+- Sessões.
+- Tokens.
+- Informações administrativas.
+
+## 4. Validação
+
+Use VineJS e o validador de data real já existente.
+
+Rejeitar:
+
+- Data ausente.
+- Data inválida.
+- Formato diferente de YYYY-MM-DD.
+- Datas impossíveis, como 2026-02-29.
+- Parâmetros desconhecidos.
+- Múltiplos valores conflitantes para date.
+- Tipos inesperados.
+
+Retorne 422 em JSON para entradas inválidas.
+
+Datas fechadas ou sem horários não são erros: devem retornar 200 com `slots: []`.
+
+Datas passadas válidas também poderão retornar 200 com lista vazia.
+
+Não introduza limite arbitrário de antecedência ou horizonte de reservas nesta etapa.
+
+## 5. Segurança e proteção contra abuso
+
+O endpoint será público.
+
+Verifique o mecanismo de rate limiting já existente e implemente proteção proporcional contra abuso, evitando criar novas dependências.
+
+A solução deve:
+
+- Restringir requisições excessivas.
+- Não afetar endpoints administrativos.
+- Retornar 429 de forma consistente.
+- Evitar vazamento de informações internas.
+- Não confiar em IPs fornecidos arbitrariamente em headers.
+- Não expor informações desnecessárias sobre a infraestrutura.
+
+Não implemente CAPTCHA ou exigência de login.
+
+Não reutilize limites destinados à criação de clientes sem analisar o impacto.
+
+Documente a estratégia e suas limitações, especialmente se o rate limiting for apenas em memória.
+
+## 6. Integração com o motor
+
+Utilize diretamente `BookingAvailabilityService`.
+
+Não recalcule manualmente:
+
+- Dias da semana.
+- Horários.
+- Pausas.
+- Bloqueios.
+- Conversões UTC.
+- Horários passados.
+
+Não crie uma segunda implementação de disponibilidade.
+
+O resultado deverá acompanhar automaticamente as alterações feitas pelo administrador.
+
+## 7. Testes funcionais
+
+Inclua testes para:
+
+1. Acesso público sem sessão.
+2. Data futura válida.
+3. Dia aberto.
+4. Dia fechado.
+5. Dia não configurado.
+6. Pausa semanal.
+7. Bloqueio semanal.
+8. Bloqueio excepcional integral.
+9. Bloqueio excepcional por horário.
+10. Liberação sem ultrapassar outras regras.
+11. Data passada.
+12. Data atual, com relógio controlado quando necessário.
+13. Data inválida.
+14. Ano bissexto.
+15. Parâmetros ausentes e desconhecidos.
+16. Resposta JSON.
+17. Cache-Control: no-store.
+18. Ausência de dados privados.
+19. Ausência de gravações.
+20. Rate limiting e resposta 429.
+21. Regressão dos endpoints anteriores.
+
+Use somente SQLite isolado.
+
+Não dependa do horário real nos testes.
+
+## 8. Documentação
+
+Crie:
+
+`docs/public-booking-availability-api.md`
+
+Documente:
+
+- Endpoint.
+- Parâmetros.
+- Exemplos JSON.
+- Semântica dos horários.
+- Timezone.
+- Códigos HTTP.
+- Rate limiting.
+- Privacidade.
+- Integração com o frontend.
+- Limitação importante: reservas ainda não são consideradas.
+
+Deixe explícito que a disponibilidade é informativa e não constitui reserva ou garantia de vaga.
+
+O frontend deverá consultar novamente a disponibilidade quando o cliente selecionar a data e tratar conflitos na futura confirmação da reserva.
+
+## 9. Restrições
+
+Não implementar nesta PR:
+
+- Reservas.
+- Tabelas de agendamento.
+- Cadastro ou autenticação de clientes.
+- Frontend.
+- Pagamentos.
+- Notificações.
+- Múltiplos barbeiros.
+- Alterações nas regras fixas de 60 minutos.
+- Refatorações fora do escopo.
+
+## 10. Entrega
+
+Execute:
+
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+
+Faça commit apenas dos arquivos relacionados e abra uma PR para main.
+
+**NÃO faça merge.**
+
+Informe o link da PR, commit, arquivos modificados, resultados dos testes e eventuais limitações.
+
+Aguarde revisão técnica antes de integrar.

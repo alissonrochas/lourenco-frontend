@@ -1,0 +1,11 @@
+from pathlib import Path
+import os,subprocess,json,sys
+r=Path(__file__).resolve().parent.parent;name=sys.argv[1];out=r/'reports';c=json.loads((r/'config.json').read_text());env={k:os.environ[k] for k in ['PATH','HOME','LANG','LANGUAGE'] if k in os.environ};env['TMPDIR']='/dev/shm'
+if name=='backend':
+ env.update(c['backendEnv']);env.update(NODE_ENV='test',SESSION_DRIVER='memory',LOG_LEVEL='error')
+ cmds=[('unit',['node','ace','test','unit']),('functional',['node','ace','test','functional']),('typecheck',['npm','run','typecheck']),('lint',['npm','run','lint']),('build',['npm','run','build'])]
+else:cmds=[('components',['npm','test','--','--maxWorkers=2']),('typecheck',['npm','run','typecheck']),('lint',['npm','run','lint']),('build',['npm','run','build'])]
+results={}
+for label,args in cmds:
+ with (out/f'{name}-{label}.log').open('w') as log:p=subprocess.run(args,cwd=r/name,env=env,stdout=log,stderr=subprocess.STDOUT)
+ results[label]=p.returncode;(out/f'{name}-checks.json').write_text(json.dumps(results,indent=2));print(name,label,p.returncode,flush=True)

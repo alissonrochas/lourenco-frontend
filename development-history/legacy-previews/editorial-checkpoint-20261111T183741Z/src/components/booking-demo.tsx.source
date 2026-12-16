@@ -1,0 +1,105 @@
+'use client';
+
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { BookingQuery } from '@/components/booking-entry';
+import { services, professionals, demoDates, readDemoAvailability } from '@/data/demo/repository';
+import { availableSlots, initialProfessional, money, timeLabel } from '@/domain/availability';
+
+export function BookingDemo() {
+  const [serviceId, setService] = useState(services[0].id);
+  const [professionalId, setProfessional] = useState(initialProfessional(professionals));
+  const [date, setDate] = useState(demoDates[0].value);
+  const [slot, setSlot] = useState<number | null>(null);
+  const [complete, setComplete] = useState(false);
+  const focusPending = useRef(false);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const serviceInput = useRef<HTMLInputElement>(null);
+  const service = services.find(s => s.id === serviceId)!;
+  const professional = professionals.find(p => p.id === professionalId);
+  const dateLabel = demoDates.find(d => d.value === date)!.label;
+  let slots: number[] = [];
+  let error = '';
+  try {
+    slots = availableSlots({ ...readDemoAvailability(date, professionalId), duration: service.duration });
+  } catch {
+    error = professionalId ? 'Não foi possível consultar os horários. Escolha novamente o profissional.' : 'Escolha um profissional para consultar os horários.';
+  }
+  const validSlot = slot !== null && slots.includes(slot);
+  const onQueryService = useCallback((value: string | null) => {
+    const id = services.some(s => s.id === value) ? value! : services[0].id;
+    setService(id);
+    setSlot(null);
+    setComplete(false);
+  }, []);
+
+  useEffect(() => {
+    if (!focusPending.current) return;
+    if (complete) resultHeading.current?.focus();
+    else serviceInput.current?.focus();
+    focusPending.current = false;
+  }, [complete]);
+
+  return <>
+    <Suspense fallback={null}><BookingQuery onServiceChange={onQueryService} /></Suspense>
+    {complete ? <section className="confirmation" aria-labelledby="demo-result">
+      <p className="section-kicker">Resultado demonstrativo</p>
+      <h2 id="demo-result" ref={resultHeading} tabIndex={-1}>Simulação concluída.</h2>
+      <p>{service.name}, {new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))}, às {timeLabel(slot!)}.</p>
+      <p className="notice"><strong>Nenhuma reserva foi criada.</strong><br />O horário não foi reservado. Não há confirmação de atendimento.</p>
+      <Button onClick={() => { focusPending.current = true; setComplete(false); setSlot(null); }}>Explorar outro horário</Button>
+    </section> : <form className="booking-form" onSubmit={event => {
+      event.preventDefault();
+      if (validSlot && !error) { focusPending.current = true; setComplete(true); }
+    }}>
+      <div className="booking-fields">
+        <fieldset className="service-fieldset">
+          <legend>Serviço</legend>
+          <div className="service-options">{services.map(s => <label key={s.id} className={`service-choice ${serviceId === s.id ? 'selected' : ''}`}>
+            <input ref={serviceId === s.id ? serviceInput : undefined} type="radio" name="service" value={s.id} checked={serviceId === s.id} onChange={() => {
+              setService(s.id); setSlot(null);
+              if (!professionals.find(p => p.id === professionalId)?.serviceIds.includes(s.id)) setProfessional('');
+            }} />
+            <span className="choice-name">{s.name}</span><span className="choice-details">{s.duration} min <strong>{money(s.price)}</strong></span>
+          </label>)}</div>
+        </fieldset>
+        {professionals.length > 1 && <fieldset><legend>Profissional</legend>
+          <select aria-label="Profissional" value={professionalId} required onChange={e => { setProfessional(e.target.value); setSlot(null); }}>
+            <option value="">Selecione</option>{professionals.filter(p => p.serviceIds.includes(serviceId)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </fieldset>}
+        <fieldset className="schedule-fieldset">
+          <legend>Dia e horário</legend>
+          <p className="field-help">Novembro de 2026 · Datas fictícias</p>
+          <div className="date-options">{demoDates.map(d => <label key={d.value} className={`date-choice ${date === d.value ? 'selected' : ''}`}>
+            <input type="radio" name="date" aria-label={d.label} value={d.value} checked={date === d.value} onChange={() => { setDate(d.value); setSlot(null); }} />
+            <span>{d.label.split(', ')[0]}</span><strong>{d.value.slice(-2)}</strong>
+
+          </label>)}</div>
+          <div className="slots-area">
+            {error ? <p className="notice" role="alert">{error}</p> : slots.length === 0 ? <p className="empty">Sem expediente nesta data. Escolha outro dia para continuar.</p> : <div className="time-options" role="group" aria-label="Horários disponíveis">
+              {slots.map(time => <label key={time} className={`time-choice ${slot === time ? 'selected' : ''}`}>
+                <input type="radio" name="time" value={time} checked={slot === time} onChange={() => setSlot(time)} />{timeLabel(time)}
+              </label>)}
+            </div>}
+          </div>
+        </fieldset>
+      </div>
+      <section className="booking-review" aria-labelledby="review-title">
+        <h2 id="review-title">Confira sua escolha</h2>
+        <dl className="review-details">
+          <div><dt>Serviço</dt><dd>{service.name}</dd></div>
+          <div><dt>Profissional</dt><dd>{professional?.name ?? 'A escolher'} · demo</dd></div>
+          <div><dt>Dia</dt><dd>{dateLabel} de 2026</dd></div>
+          <div><dt>Horário</dt><dd>{validSlot ? `${timeLabel(slot)}–${timeLabel(slot + service.duration)}` : 'A escolher'}</dd></div>
+          <div><dt>Duração</dt><dd>{service.duration} minutos</dd></div>
+          <div><dt>Valor ilustrativo</dt><dd>{money(service.price)}</dd></div>
+        </dl>
+        <p className="field-help">{validSlot ? 'Confira os dados acima antes de concluir.' : 'Escolha um horário para concluir a simulação.'}</p>
+        <Button className="booking-submit" type="submit" disabled={!validSlot || Boolean(error)}>Concluir simulação</Button>
+        <p className="simulation-note">Sem cadastro, pagamento ou reserva real.</p>
+      </section>
+    </form>}
+    <p className="sr-only" role="status">{complete ? 'Simulação concluída. Nenhuma reserva foi criada.' : error || (slots.length ? `${dateLabel}: ${slots.length} horários demonstrativos disponíveis para ${service.name}.${validSlot ? ` Selecionado: ${timeLabel(slot)}.` : ''}` : `${dateLabel}: sem expediente. Escolha outro dia.`)}</p>
+  </>;
+}

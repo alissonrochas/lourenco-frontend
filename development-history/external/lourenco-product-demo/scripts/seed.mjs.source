@@ -1,0 +1,39 @@
+import { browser, context, login, expect, root, save, write, api } from './qa-utils.mjs'
+import { existsSync } from 'node:fs'
+if(existsSync(root+'demo-data.json'))throw new Error('Demo already populated; refusing to overwrite manual data.')
+const b=await browser(),c=await context(b),page=await c.newPage()
+const addDays=(iso,days)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+try {
+ const user=await login(page);expect(user.user.setupCompleted).toBe(true)
+ const list=await c.request.get(api+'/api/admin/services');const services=(await list.json()).data
+ for(const extra of [{name:'Acabamento demonstração',description:'Serviço fictício adicional',priceCents:1500,durationMinutes:15,isActive:true},{name:'Corte e barba demonstração',description:'Combo fictício para seleção múltipla',priceCents:7000,durationMinutes:60,isActive:true},{name:'Serviço inativo demonstração',description:'Para testar reativação e exclusão',priceCents:2500,durationMinutes:30,isActive:false}]){
+  const result=await write(page,'/api/admin/services',extra);expect(result.status).toBe(201);services.push(result.body.data)
+ }
+ const names=['Ana Demonstração','Bruno Demonstração','Carla Demonstração','Diego Demonstração','Elisa Demonstração','Fabio Demonstração']
+ const customers=[]
+ for(const [i,name]of names.entries()){
+  const created=await write(page,'/api/admin/customers',{name,phone:String(12025550101+i)})
+  expect(created.status).toBe(201);customers.push(created.body.data)
+ }
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+ const tomorrow=addDays(today,1),closedDate=addDays(today,7),partialDate=addDays(today,2)
+ const current=await c.request.get(api+'/api/admin/booking-settings');const days=(await current.json()).data.days.map(d=>({weekday:d.weekday,isActive:d.isActive,opensAtMinute:d.opensAtMinute,closesAtMinute:d.closesAtMinute,breaks:d.breaks.filter(x=>x.isActive).map(x=>({startsAtMinute:x.startsAtMinute,endsAtMinute:x.endsAtMinute,isActive:true})),slotBlocks:[{startsAtMinute:600,isBlocked:true}]}));expect((await write(page,'/api/admin/booking-settings',{days},'PATCH')).status).toBe(200)
+ const bookings=[]
+ for(let i=0;i<customers.length;i++){
+  let localDate=i<3?today:tomorrow
+  const serviceIds=i===3?[services[0].id,services[1].id]:[services[i%2].id]
+  let response=await c.request.get(`${api}/api/availability?date=${localDate}&serviceIds=${serviceIds.join(',')}`)
+  let free=(await response.json()).data.slots
+  if(!free.length){localDate=addDays(today,i+2);response=await c.request.get(`${api}/api/availability?date=${localDate}&serviceIds=${serviceIds.join(',')}`);free=(await response.json()).data.slots}
+  expect(free.length).toBeGreaterThan(0)
+  const result=await write(page,'/api/admin/bookings',{customerId:customers[i].id,serviceIds,localDate,startsAtMinute:free[0].startsAtMinute})
+  expect(result.status).toBe(201);bookings.push(result.body.data)
+ }
+ expect((await write(page,`/api/admin/bookings/${bookings[0].id}/complete`)).status).toBe(200)
+ expect((await write(page,`/api/admin/bookings/${bookings[1].id}/cancel`,{reason:'Cancelamento fictício para visualizar o histórico'})).status).toBe(200)
+ expect((await write(page,'/api/admin/calendar-exceptions',{localDate:closedDate,dayBlock:{isBlocked:true,reason:'Fechamento de demonstração'}})).status).toBe(200)
+ expect((await write(page,'/api/admin/calendar-exceptions',{localDate:partialDate,slotBlocks:[{startsAtMinute:900,isBlocked:true,reason:'Pausa de demonstração'}]})).status).toBe(200)
+ save('demo-data.json',{today,tomorrow,closedDate,partialDate,services:services.map(({id,name,isActive})=>({id,name,isActive})),customers,bookings})
+ console.log('Dados fictícios criados pelos endpoints originais: 5 serviços, 6 clientes, 6 reservas, conclusão, cancelamento e bloqueios.')
+} catch(error){save('seed-failure.json',{error:String(error)});throw error}
+finally{await c.close();await b.close()}

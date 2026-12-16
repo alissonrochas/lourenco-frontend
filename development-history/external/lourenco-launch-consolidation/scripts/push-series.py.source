@@ -1,0 +1,15 @@
+from pathlib import Path
+import subprocess,json,sys
+R=Path('/home/sid/.local/share/lourenco-launch-consolidation');series=json.loads((R/'reports/series.json').read_text());mode=sys.argv[1];pushed=[]
+def git(p,*args):return subprocess.check_output(['git',*args],cwd=p,text=True).strip()
+for item in series:
+ if item['repo']!=mode:continue
+ path=Path(item['path']);assert git(path,'rev-parse','HEAD')==item['sha'];assert not git(path,'status','--porcelain'),item['key']
+ checks=R/'reports'/f"{item['key']}-checks.json"
+ if item['key']!='frontend-audit':assert checks.exists()and all(v==0 for v in json.loads(checks.read_text()).values()),item['key']
+ expected='f9997d97b410015bf914f2305bbe6879c9ab5cf3' if mode=='frontend'else'8ec82e3f98d27f2253beb8bca0d2aabf2a791285'
+ assert git(path,'ls-remote','origin','refs/heads/main').split()[0]==expected,'main advanced'
+ remote=git(path,'ls-remote','origin','refs/heads/'+item['branch'])
+ assert not remote or remote.split()[0]==item['sha'],'remote branch conflict'
+ subprocess.run(['git','push','origin','HEAD:refs/heads/'+item['branch']],cwd=path,check=True)
+ pushed.append(item['branch']);(R/'reports'/f'{mode}-pushes.json').write_text(json.dumps(pushed,indent=2));print(item['key'],'pushed',flush=True)

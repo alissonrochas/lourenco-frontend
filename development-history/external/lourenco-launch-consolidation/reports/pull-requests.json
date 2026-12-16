@@ -1,0 +1,74 @@
+[
+  {
+    "number": 23,
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/23",
+    "head": "feat/production-runtime-health",
+    "sha": "4765c72317adffde873a24dd95e723bdb67aede8",
+    "base": "main",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-backend"
+  },
+  {
+    "number": 24,
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/24",
+    "head": "chore/sqlite-backup-operations",
+    "sha": "51989322685fe68ec2fcd6b2ed71c9aee14236ce",
+    "base": "feat/production-runtime-health",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-backend"
+  },
+  {
+    "number": 25,
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/25",
+    "head": "ci/backend-quality",
+    "sha": "aafb757a58291102bd0a30d1989fddfe58cb73ea",
+    "base": "chore/sqlite-backup-operations",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-backend"
+  },
+  {
+    "number": 17,
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/17",
+    "head": "docs/launch-functional-inventory",
+    "sha": "90564182b8bd83feb20d7c53bf494b690acba58c",
+    "base": "main",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-frontend"
+  },
+  {
+    "number": 18,
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/18",
+    "head": "feat/manual-whatsapp-contact-review",
+    "sha": "c85d555dd711cbddf9b2ecd949f63adb1cf35486",
+    "base": "docs/launch-functional-inventory",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-frontend"
+  },
+  {
+    "number": 19,
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/19",
+    "head": "fix/admin-settings-information-review",
+    "sha": "2e156725c24058411128ba03aa42dbd7ac2b5d6b",
+    "base": "feat/manual-whatsapp-contact-review",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-frontend"
+  },
+  {
+    "number": 20,
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/20",
+    "head": "ci/frontend-quality-review",
+    "sha": "12910ee94b29d4d79ad67d834a87dbf857d9e67d",
+    "base": "fix/admin-settings-information-review",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-frontend"
+  },
+  {
+    "number": 21,
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/21",
+    "head": "docs/frontend-production-operations-review",
+    "sha": "c53702c0d27f448cc0b6ecb59450260943ec3235",
+    "base": "ci/frontend-quality-review",
+    "draft": true,
+    "repository": "alissonrochas/lourenco-frontend"
+  }
+]

@@ -1,0 +1,24 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const development = Boolean(process.env.PLAYWRIGHT_USE_DEV);
+const baseURL = development ? 'http://127.0.0.1:3000' : 'http://127.0.0.1:3001';
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: true,
+  use: {
+    baseURL,
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
+  },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    ...[320, 360, 390].map(width => ({ name: `mobile-${width}`, use: { ...devices['iPhone 13'], viewport: { width, height: 780 }, defaultBrowserType: 'chromium' as const } })),
+  ],
+  webServer: {
+    command: development ? 'npm run dev' : 'npm start',
+    url: baseURL,
+    // Static checks must serve out/, never accidentally reuse a Next dev server.
+    reuseExistingServer: development && !process.env.CI,
+  },
+  reporter: 'list',
+});

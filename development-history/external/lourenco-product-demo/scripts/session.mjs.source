@@ -1,0 +1,3 @@
+import{browser,context,login,root}from'./qa-utils.mjs'
+import{chmodSync}from'node:fs'
+const b=await browser(),c=await context(b),p=await c.newPage();try{await login(p);await c.storageState({path:root+'qa-session.json'});chmodSync(root+'qa-session.json',0o600);console.log('Sessão sintética guardada para auditorias sem repetir login.')}finally{await c.close();await b.close()}

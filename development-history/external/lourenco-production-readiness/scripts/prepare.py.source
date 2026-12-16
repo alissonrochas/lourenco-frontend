@@ -1,0 +1,217 @@
+from pathlib import Path
+b=Path('/home/sid/.local/share/lourenco-production-readiness/backend');f=b.parent/'frontend'
+def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
+p=b/'start/env.ts';s=p.read_text().replace('  // Session\n','  // Optional absolute path outside versioned releases; tests always use memory.\n  SQLITE_DATABASE_PATH: Env.schema.string.optional(),\n\n  // Session\n');p.write_text(s)
+p=b/'config/database.ts';s=p.read_text().replace("import app from '@adonisjs/core/services/app'", "import app from '@adonisjs/core/services/app'\nimport env from '#start/env'\nimport { isAbsolute } from 'node:path'")
+s=s.replace('const dbConfig = defineConfig({', "const databasePath = env.get('SQLITE_DATABASE_PATH')\nif (!app.inTest && databasePath && !isAbsolute(databasePath)) {\n  throw new Error('SQLITE_DATABASE_PATH must be an absolute path')\n}\n\nconst dbConfig = defineConfig({")
+s=s.replace("filename: app.inTest ? ':memory:' : app.tmpPath('db.sqlite3')", "filename: app.inTest ? ':memory:' : databasePath ?? app.tmpPath('db.sqlite3')").replace('enabled: true,\n        rulesPaths:', 'enabled: app.inDev,\n        rulesPaths:');p.write_text(s)
+p=b/'start/kernel.ts';s=p.read_text().replace("  () => import('#middleware/api_response_policy_middleware'),", "  () => import('#middleware/api_response_policy_middleware'),\n  () => import('#middleware/health_middleware'),");p.write_text(s)
+write(b/'app/middleware/health_middleware.ts', '''import type { HttpContext } from '@adonisjs/core/http'
+import type { NextFn } from '@adonisjs/core/types/http'
+import db from '@adonisjs/lucid/services/db'
+import { logHttpFailure } from '#services/safe_http_logging'
+
+/** Exact operational endpoint, before router/session/Shield; never handles writes. */
+export default class HealthMiddleware {
+  async handle(ctx: HttpContext, next: NextFn) {
+    if (ctx.request.method() !== 'GET' || ctx.request.url(true) !== '/healthz') return next()
+    ctx.response.header('Cache-Control', 'no-store')
+    ctx.response.header('X-Content-Type-Options', 'nosniff')
+    ctx.response.header('X-Frame-Options', 'DENY')
+    try {
+      // Read a core table: a reachable but unmigrated database is not ready.
+      await db.from('booking_settings').select('id').limit(1)
+      return ctx.response.ok({ status: 'ok' })
+    } catch (error) {
+      logHttpFailure(ctx, error)
+      return ctx.response.serviceUnavailable({ status: 'unavailable' })
+    }
+  }
+}
+''')
+write(b/'tests/functional/health.spec.ts', '''import assert from 'node:assert/strict'
+import { test } from '@japa/runner'
+import db from '@adonisjs/lucid/services/db'
+import { getJson } from '#tests/helpers/api_client'
+
+test('health reads the migrated database without cookies or session persistence', async () => {
+  const count = async () => Number((await db.from('sessions').count('* as total').first()).total)
+  const before = await count()
+  for (let i = 0; i < 3; i++) {
+    const response = await getJson('/healthz')
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { status: 'ok' })
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal(response.headers.has('set-cookie'), false)
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  }
+  assert.equal(await count(), before)
+})
+
+test('health failure is controlled and remains stateless', async () => {
+  const before = Number((await db.from('sessions').count('* as total').first()).total)
+  await db.schema.renameTable('booking_settings', 'booking_settings_health_test')
+  try {
+    const response = await getJson('/healthz')
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { status: 'unavailable' })
+    assert.equal(response.headers.has('set-cookie'), false)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal(Number((await db.from('sessions').count('* as total').first()).total), before)
+  } finally {
+    await db.schema.renameTable('booking_settings_health_test', 'booking_settings')
+  }
+})
+
+test('health exception cannot match lookalikes, query strings or writes', async () => {
+  for (const path of ['/healthz-more', '/healthz?probe=1', '/api/healthz']) {
+    const response = await getJson(path)
+    assert.notEqual(response.status, 200)
+  }
+  const { baseUrl } = await import('#tests/helpers/api_client')
+  const response = await fetch(`${baseUrl}/healthz`, { method: 'POST', redirect: 'manual' })
+  assert.notEqual(response.status, 200)
+})
+''')
+write(b/'deploy/sqlite-copy.mjs', '''import Database from 'better-sqlite3'
+import { isAbsolute, dirname } from 'node:path'
+import { randomUUID, createHash } from 'node:crypto'
+import { open, unlink, link, stat, realpath, chmod, readFile } from 'node:fs/promises'
+
+/** Online SQLite backup API; restore creates a NEW file, never overwrites a live DB. */
+export async function copySqlite(source, destination) {
+  if (!isAbsolute(source) || !isAbsolute(destination)) throw new Error('Use absolute paths')
+  const original = await realpath(source)
+  const directory = await realpath(dirname(destination))
+  if ((await stat(directory)).mode & 0o022) throw new Error('Destination directory must not be group/world writable')
+  const temporary = `${destination}.partial-${randomUUID()}`
+  let allocated = false
+  let db
+  try {
+    const file = await open(temporary, 'wx', 0o600)
+    allocated = true
+    await file.close()
+    db = new Database(original, { readonly: true, fileMustExist: true })
+    await db.backup(temporary)
+    const check = new Database(temporary, { readonly: true, fileMustExist: true })
+    try {
+      if (check.pragma('integrity_check', { simple: true }) !== 'ok' || check.pragma('foreign_key_check').length)
+        throw new Error('Snapshot failed integrity checks')
+    } finally { check.close() }
+    await chmod(temporary, 0o600)
+    const saved = await open(temporary, 'r')
+    try { await saved.sync() } finally { await saved.close() }
+    // link is atomic and fails on EEXIST, including symlinks. No overwrite race.
+    await link(temporary, destination)
+    const folder = await open(directory, 'r')
+    try { await folder.sync() } finally { await folder.close() }
+    return { sha256: createHash('sha256').update(await readFile(destination)).digest('hex') }
+  } finally {
+    db?.close()
+    if (allocated) await unlink(temporary).catch(() => {})
+  }
+}
+
+if (process.argv[1] && await realpath(process.argv[1]) === await realpath(new URL(import.meta.url))) {
+  const [mode, source, destination, ...extra] = process.argv.slice(2)
+  if (!['backup', 'restore'].includes(mode) || !source || !destination || extra.length) {
+    console.error('Usage: node deploy/sqlite-copy.mjs backup|restore /absolute/source /absolute/NEW-destination')
+    process.exitCode = 1
+  } else {
+    try { console.log(JSON.stringify({ mode, ...await copySqlite(source, destination) })) }
+    catch { console.error('SQLite copy refused or failed; destination must be new and paths protected.'); process.exitCode = 1 }
+  }
+}
+''')
+# Metafile only: no automatic migrations or installation hooks.
+p=b/'adonisrc.ts';s=p.read_text().replace("  metaFiles: [", "  metaFiles: [\n    { pattern: 'deploy/sqlite-copy.mjs', reloadServer: false },");p.write_text(s)
+write(b/'deploy/production.env.example', '''# Example only. Store actual values in /etc/lourenco/backend.env, mode 0600.
+NODE_ENV=production
+HOST=127.0.0.1
+PORT=3333
+LOG_LEVEL=info
+APP_KEY=
+APP_URL=https://barbearia.example
+SESSION_DRIVER=database
+CORS_ALLOWED_ORIGINS=https://barbearia.example
+TRUST_PROXY=loopback
+SQLITE_DATABASE_PATH=/var/lib/lourenco/database.sqlite3
+TZ=UTC
+''')
+write(b/'deploy/lourenco-api.service', '''[Unit]
+Description=Lourenco API (single instance)
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=lourenco
+Group=lourenco
+WorkingDirectory=/srv/lourenco/current/backend
+EnvironmentFile=/etc/lourenco/backend.env
+ExecStart=/usr/bin/node bin/server.js
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/lourenco
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+''')
+write(b/'deploy/nginx.conf.example', '''# Template, NOT activated. Replace reserved host, certificate and release paths.
+# These zones belong in the http context. One Node process on loopback only.
+limit_req_zone $binary_remote_addr zone=lourenco_api:10m rate=120r/m;
+limit_conn_zone $binary_remote_addr zone=lourenco_connections:10m;
+server {
+    listen 443 ssl;
+    server_name barbearia.example;
+    ssl_certificate /etc/lourenco/tls/fullchain.pem;
+    ssl_certificate_key /etc/lourenco/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    root /srv/lourenco/current/frontend;
+    access_log off;
+    error_log stderr crit;
+    client_max_body_size 32k;
+    client_body_timeout 10s;
+    client_header_timeout 10s;
+    keepalive_timeout 30s;
+    limit_conn lourenco_connections 20;
+    limit_req_status 429;
+    add_header Strict-Transport-Security "max-age=15552000" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    location ~ ^/(api(?:/|$)|healthz$) {
+        limit_req zone=lourenco_api burst=40 nodelay;
+        proxy_pass http://127.0.0.1:3333;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Connection "";
+        proxy_hide_header X-Powered-By;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+    }
+    location / { try_files $uri $uri/ /index.html; }
+}
+# Configure a separate port-80 server redirecting ONLY the final allowed host to HTTPS.
+''')
+print('Backend preparation files written; no database or existing environment accessed.')

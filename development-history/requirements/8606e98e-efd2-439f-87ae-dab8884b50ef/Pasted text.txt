@@ -1,0 +1,224 @@
+# CODEX — ETAPA 10.3: CORREÇÃO DOS ERROS TYPESCRIPT DO INERTIA (R08)
+
+## 1. Contexto
+
+Projeto: Lourenço Barbearia.
+
+Repositório backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Repositório frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+Etapas concluídas:
+
+- 10.1 — R03: correção do rate limiter, PR #17.
+- 10.2A — R04: política de reservas no backend, PR #18.
+- 10.2B — R04: integração do frontend, PR #9.
+
+Os merges das PRs #18 e #9 foram confirmados.
+
+Backend main após PR #18:
+`3f12a9de9db224f620e1308ed2e1297b3499edaf`
+
+Frontend main após PR #9:
+`9c9d93660323cfd48cb53e386f544c9513e68f6a`
+
+A auditoria de prontidão para produção identificou oito erros TypeScript preexistentes relacionados ao Inertia no backend.
+
+Até agora, esses erros foram tratados como problemas conhecidos e não introduzidos pelas PRs recentes.
+
+**Nesta etapa, vamos corrigir R08 definitivamente.**
+
+Não realizar merge nem deploy.
+
+## 2. Objetivo
+
+Fazer com que o backend passe integralmente no comando oficial de verificação TypeScript, com saída zero e sem diagnósticos.
+
+A solução deve corrigir as causas reais dos oito erros, sem ocultá-los.
+
+Preservar o comportamento funcional da aplicação.
+
+Não alterar o frontend React separado nesta etapa.
+
+## 3. Diagnóstico obrigatório
+
+Antes de modificar qualquer arquivo:
+
+1. Verificar o estado do workspace.
+2. Confirmar a branch e o commit atual.
+3. Inspecionar `docs/production-readiness-audit.md`.
+4. Inspecionar `docs/production-readiness-evidence.json`.
+5. Identificar o comando oficial de typecheck do backend.
+6. Executar esse comando em ambiente seguro.
+7. Registrar os oito diagnósticos originais, incluindo arquivo, linha, código TypeScript e mensagem completa.
+
+Investigar:
+
+- Configuração de `tsconfig.json`.
+- Configuração do AdonisJS.
+- Integração com Inertia.
+- Tipos gerados.
+- Aliases de módulos.
+- Arquivos de declaração.
+- Dependências e versões instaladas.
+- Código efetivamente utilizado em produção.
+
+Não assumir antecipadamente que os oito erros possuem uma única causa.
+
+## 4. Estratégia de correção
+
+Priorizar correções pequenas, explícitas e compatíveis com a arquitetura existente.
+
+Se os erros estiverem relacionados a uma integração Inertia que não é utilizada:
+
+- Confirmar por inspeção de rotas, imports, providers, middlewares e build.
+- Avaliar se a integração pode ser removida com segurança.
+- Não remover dependências ou configurações apenas porque parecem desnecessárias.
+- Documentar a justificativa técnica.
+
+Se a integração estiver sendo utilizada:
+
+- Corrigir os tipos e contratos adequadamente.
+- Preservar o comportamento de execução.
+- Não substituir tipos por `any` para silenciar diagnósticos.
+- Não utilizar `@ts-ignore` ou `@ts-nocheck`.
+- Não desabilitar `strict`.
+- Não excluir arquivos problemáticos do typecheck para obter sucesso artificial.
+
+Não atualizar versões de bibliotecas sem necessidade demonstrada.
+
+## 5. Escopo permitido
+
+Alterar apenas os arquivos necessários para corrigir R08.
+
+Possíveis áreas:
+
+- Configuração TypeScript.
+- Arquivos da integração Inertia.
+- Declarações de tipos.
+- Imports e aliases.
+- Configurações AdonisJS.
+- Dependências estritamente relacionadas, se indispensável.
+
+Evitar alterações em:
+
+- Regras de reservas.
+- Rate limiter.
+- Autenticação.
+- Autorização.
+- CSRF.
+- Sessões.
+- Calendário.
+- Controllers de negócio.
+- Banco de dados.
+- Frontend separado.
+
+Não realizar refatorações oportunistas.
+
+## 6. Testes e validações
+
+Executar:
+
+- Typecheck completo.
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+
+Executar a integração E2E real com o frontend, caso o ambiente seguro esteja disponível.
+
+Critérios obrigatórios:
+
+- Zero erros TypeScript.
+- Nenhum erro novo de lint.
+- Build aprovado.
+- Testes existentes preservados.
+- Nenhuma regressão funcional.
+- Nenhuma redução de cobertura.
+
+Não remover testes ou alterar asserções para esconder falhas.
+
+Se uma dependência impedir a execução, registrar o problema e a evidência.
+
+## 7. Preservação do ambiente
+
+Não alterar ou excluir:
+
+- Banco SQLite original.
+- `.env` original.
+- Credenciais.
+- Alterações locais preexistentes.
+- Arquivos não rastreados do usuário.
+- Branches anteriores.
+
+Não executar migrations no banco original.
+
+Não usar comandos destrutivos.
+
+Se o workspace estiver sujo, utilizar worktree isolado ou outra estratégia segura.
+
+Não modificar o frontend.
+
+## 8. Estratégia Git
+
+Criar uma branch nova a partir da main atualizada:
+
+`fix/inertia-typescript-r08`
+
+Criar uma PR exclusivamente no backend.
+
+A PR deve ser pequena e focada.
+
+Não realizar merge.
+
+Não executar deploy.
+
+## 9. Atualização da auditoria
+
+Atualizar a documentação para registrar:
+
+- Causa raiz dos oito erros.
+- Arquivos envolvidos.
+- Solução aplicada.
+- Evidência de typecheck com saída zero.
+- Testes de regressão.
+- Riscos residuais.
+
+Marcar R08 como corrigido apenas se os critérios forem realmente atendidos.
+
+Não declarar o sistema pronto para produção.
+
+As demais pendências da auditoria continuam abertas.
+
+## 10. Entrega
+
+Ao concluir, apresentar:
+
+1. Os oito diagnósticos originais.
+2. A causa raiz identificada.
+3. A estratégia escolhida e sua justificativa.
+4. Os arquivos modificados.
+5. O resultado completo do typecheck.
+6. Os resultados dos testes.
+7. O resultado do lint e build.
+8. Eventuais impactos sobre dependências.
+9. Riscos residuais.
+10. Link da PR.
+11. SHA do commit final.
+
+**Não realizar merge nem deploy. Aguardar revisão técnica do ChatGPT.**
+
+## 11. Critério de conclusão
+
+A Etapa 10.3 estará pronta para revisão quando:
+
+- Os oito erros originais estiverem eliminados.
+- O typecheck completo terminar com código de saída zero.
+- Os testes existentes continuarem aprovados.
+- O build e o lint passarem.
+- A solução não depender de supressões artificiais.
+- Uma PR estiver aberta no backend para revisão.
+
+O objetivo é eliminar uma dívida técnica real e tornar o backend mais confiável, sem introduzir mudanças desnecessárias.

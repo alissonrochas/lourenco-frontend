@@ -1,0 +1,22 @@
+from pathlib import Path
+from urllib.parse import urlencode
+import subprocess,os,json
+root=Path('/home/sid/.local/share/lourenco-functional-closure');front=root/'frontend'
+# Only newly created worktree. Refuse to replace any existing local configuration.
+config=front/'.env.local'
+assert not config.exists(), 'Existing local configuration must be preserved'
+address='Rua Quatro Vintens, 320, Serra Dos Cristais, Diamantina MG, 39100-000, Brasil'
+url='https://www.google.com/maps/search/?'+urlencode({'api':'1','query':address})
+with (root/'reports/public-contact-unconfigured.log').open('w') as log:
+ missing=subprocess.run(['npm','run','check:public-contact'],cwd=front,stdout=log,stderr=subprocess.STDOUT).returncode
+assert missing==1
+config.write_text('# Public owner-provided values; only this isolated worktree. Number/account and Maps pin still need owner verification.\nVITE_BARBERSHOP_WHATSAPP="+55 38 9983-9463"\nVITE_BARBERSHOP_MAPS_URL="'+url+'"\n')
+with (root/'reports/public-contact-configured.log').open('w') as log:
+ good=subprocess.run(['npm','run','check:public-contact'],cwd=front,stdout=log,stderr=subprocess.STDOUT).returncode
+assert good==0
+badenv=dict(os.environ,VITE_BARBERSHOP_WHATSAPP='javascript:alert(1)')
+with (root/'reports/public-contact-invalid.log').open('w') as log:
+ bad=subprocess.run(['npm','run','check:public-contact'],cwd=front,env=badenv,stdout=log,stderr=subprocess.STDOUT).returncode
+assert bad==1
+(root/'reports/public-contact-probes.json').write_text(json.dumps({'missing':missing,'owner_supplied_syntax_only':good,'unsafe':bad,'actual_delivery_verified':False,'official_maps_pin_verified':False},indent=2))
+print('Configuração pública local criada; três probes conforme esperado; nenhum envio externo.')

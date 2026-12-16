@@ -1,0 +1,467 @@
+# LOURENÇO BARBEARIA — ETAPA 11.4
+## Refinamento premium de serviços, datas e horários
+
+Atue como engenheiro frontend sênior e designer de interfaces, com foco em React, TypeScript, acessibilidade, responsividade e testes reais.
+
+Sua missão é implementar a Etapa 11.4 do redesign premium da Lourenço Barbearia.
+
+## 1. Base obrigatória
+
+Repositório: `alissonrochas/lourenco-frontend`
+
+Partir da `main` após o merge da PR #12.
+
+Merge commit esperado:
+`6ebb9a5bce5a0b5960baf1c335608f36f8cfbfaf`
+
+Verifique o SHA real antes de iniciar. Se a base divergir, investigue e explique antes de modificar código.
+
+Utilize worktree isolado e branch:
+
+`feat/premium-booking-selection-11-4`
+
+Não modifique worktrees ou arquivos locais preexistentes.
+
+**Não realizar merge, deploy, publicação ou alteração de backend.**
+
+## 2. Conhecimento do projeto
+
+A experiência pública já possui cinco passos:
+
+1. Serviço.
+2. Data.
+3. Horário.
+4. Seus dados.
+5. Revisão.
+
+O cliente agenda sem login.
+
+O login é exclusivo da administração em `/admin`.
+
+A Etapa 11.2 estabeleceu tokens, controles, foco e reduced motion.
+
+A Etapa 11.3 estabeleceu shell público, entrada compacta no mobile, H1 único e link de salto.
+
+Preserve essas entregas integralmente.
+
+Arquivos relevantes a inspecionar:
+
+- `src/pages/PublicPage.tsx`
+- `src/index.css`
+- `src/hooks/usePublicBooking.ts`
+- `src/hooks/useRetryCountdown.ts`
+- `src/components/FormField.tsx`
+- `src/components/Feedback.tsx`
+- `src/components/booking/BookingSummary.tsx`
+- `src/lib/booking.ts`
+- `src/lib/api.ts`
+- Testes unitários e E2E existentes
+- `docs/premium-redesign-audit.md`
+- `docs/premium-public-experience-11-3.md`
+
+Não presuma que seja necessário modificar todos esses arquivos.
+
+## 3. Skills
+
+Antes de implementar:
+
+- Descubra as skills disponíveis no ambiente Codex.
+- Leia o `SKILL.md` da skill **Sites**, se disponível.
+- Utilize suas orientações de composição, hierarquia, responsividade e acabamento visual.
+- Consulte outras skills apenas quando efetivamente relevantes.
+- Não invente skills de React, frontend design ou Playwright.
+- Não instale skills sem autorização.
+- Não utilize recursos de hosting/publicação da Sites.
+
+Registre no relatório quais orientações foram realmente aplicadas.
+
+## 4. Objetivo geral
+
+Elevar a qualidade dos três primeiros passos do agendamento, mantendo a experiência rápida, intuitiva e visualmente consistente.
+
+A identidade deve permanecer:
+
+- Marinho `#0F2238`.
+- Canvas `#F5F6F8`.
+- Dourado discreto.
+- Geist Variable para interface.
+- Georgia para elementos editoriais adequados.
+- Superfícies claras e contraste consistente.
+
+Evite aparência genérica de dashboard SaaS, excesso de bordas, efeitos decorativos, gradientes e animações gratuitas.
+
+Não adicione imagens, fontes, bibliotecas ou componentes complexos apenas por estética.
+
+## 5. Etapa de serviço
+
+A implementação atual usa radios nativos dentro de labels `.service-option`, com nome, descrição e preço.
+
+Melhorar:
+
+- Hierarquia visual entre nome, descrição e preço.
+- Indicação clara do serviço selecionado.
+- Estado hover.
+- Estado de foco por teclado.
+- Alinhamento de preços em telas estreitas.
+- Espaçamento e legibilidade de descrições longas.
+- Distinção entre estado normal, selecionado e indisponível quando aplicável.
+- Distribuição visual de múltiplos serviços.
+
+Preservar:
+
+- Radio nativo.
+- Nome acessível.
+- Seleção única.
+- Preços reais vindos da API.
+- Comportamento de `flow.chooseService`.
+- Atualização de catálogo.
+- Mensagens de erro e Retry-After.
+
+Não transformar o serviço em botão com estado paralelo.
+
+Não criar categorias ou filtros que a API não fornece.
+
+Não inventar duração de serviços.
+
+## 6. Etapa de data
+
+A implementação atual usa `FormField` com `type="date"` e limites fornecidos pela política retornada pelo backend.
+
+Melhorar:
+
+- Apresentação do campo.
+- Contexto da data escolhida.
+- Hierarquia das informações de limite.
+- Clareza da instrução.
+- Leitura da data no formato brasileiro quando exibida como texto.
+- Espaçamento e feedback.
+- Conforto de interação no celular.
+
+**Não substituir automaticamente o input nativo por um calendário personalizado.**
+
+Um calendário próprio introduziria riscos de acessibilidade, locale, timezone, teclado e manutenção. Nesta etapa, prefira melhorar a apresentação do controle nativo.
+
+Preservar:
+
+- `min` e `max` da API.
+- Datas locais no formato ISO internamente.
+- Timezone `America/Sao_Paulo`.
+- Revalidação de política.
+- Tratamento de datas rejeitadas.
+- Loading e falhas.
+- Retry-After.
+- Regras de avanço entre passos.
+
+Não calcular disponibilidade no frontend.
+
+Não criar limites fixos de 30 dias no CSS ou na UI.
+
+## 7. Etapa de horário
+
+A implementação atual usa radios nativos em `.slot-option`, renderizados a partir de `flow.availability?.slots`.
+
+Melhorar:
+
+- Grade responsiva de horários.
+- Estado selecionado evidente.
+- Foco visível.
+- Alvos confortáveis para toque.
+- Espaçamento entre opções.
+- Legibilidade em 320 px.
+- Apresentação de lista curta e lista extensa.
+- Estado sem horários disponíveis.
+- Carregamento.
+- Erros e bloqueio temporário de atualização.
+
+Preservar:
+
+- Horários retornados pela API.
+- `startsAtMinute` como identidade da seleção.
+- `flow.setSlot`.
+- Formatação existente.
+- Aviso de que a reserva só ocorre após confirmação.
+- Tratamento de horários desatualizados.
+- Proteção contra respostas antigas.
+
+Não inventar horários.
+
+Não renderizar horários desabilitados que não tenham sido retornados pela API.
+
+Não agrupar por manhã/tarde/noite se isso prejudicar a semântica ou exigir lógica de negócio nova. Caso um agrupamento puramente visual seja útil, justifique e teste.
+
+## 8. Indicador de progresso
+
+A revisão da PR #12 identificou que os cinco passos continuam visualmente densos em telas de 320 px.
+
+Refinar a apresentação do indicador, preservando:
+
+- Cinco etapas.
+- Ordem atual.
+- Etapa ativa.
+- Etapas concluídas.
+- Possibilidade de voltar às etapas anteriores.
+- Semântica acessível.
+- Navegação por teclado.
+- Comportamento existente de `flow.back`.
+
+Não transformar o indicador em uma navegação que permita pular validações.
+
+Priorizar legibilidade e clareza no mobile.
+
+Evitar rolagem horizontal desnecessária.
+
+Não ocultar informações essenciais de progresso apenas para ganhar espaço.
+
+## 9. Escopo técnico e segurança
+
+Esta é uma PR de apresentação.
+
+Não alterar:
+
+- `usePublicBooking` ou suas regras de negócio.
+- Contratos de API.
+- Autenticação.
+- CSRF.
+- Regras de disponibilidade.
+- Validação de telefone.
+- Política de datas.
+- Semântica de 409, 422, 429 e 503.
+- Retry-After.
+- Proteção contra duplicação de reservas.
+- Estado de confirmação incerta.
+- Backend.
+- Banco de dados.
+- Migrations.
+
+Se houver necessidade real de ajustar um hook, pare e documente a justificativa antes de ampliar o escopo.
+
+Prefira mudanças em `PublicPage.tsx`, CSS e pequenos componentes exclusivamente visuais, caso a extração seja tecnicamente vantajosa.
+
+Não adicionar dependências sem autorização.
+
+## 10. Estados obrigatórios
+
+Verificar os seguintes cenários:
+
+**Serviços**
+- Um serviço.
+- Vários serviços.
+- Descrição longa.
+- Nome longo.
+- Catálogo vazio.
+- Carregamento.
+- HTTP 429.
+- HTTP 503.
+- Seleção por mouse, toque emulado e teclado.
+
+**Datas**
+- Política carregando.
+- Limites válidos.
+- Data inválida.
+- Data fora da política.
+- Atualização da política.
+- Mudança de data após seleção anterior.
+- Erro temporário.
+- Mudança de dia no timezone da barbearia, quando reproduzível.
+
+**Horários**
+- Um horário.
+- Vários horários.
+- Nenhum horário.
+- Loading.
+- Seleção e alteração.
+- Retorno ao passo anterior.
+- HTTP 429.
+- Falha de rede.
+- Mudança de serviço ou data invalidando seleção anterior.
+
+**Fluxo**
+- Avanço entre os cinco passos.
+- Retorno às etapas anteriores.
+- Confirmação real.
+- Confirmação incerta sem reenvio.
+- Acesso administrativo preservado.
+
+Utilize fixtures e backend descartável para testes. Nunca modifique bancos reais.
+
+## 11. Acessibilidade
+
+Preservar ou melhorar:
+
+- Radios nativos.
+- Fieldset e legend.
+- Labels.
+- Descrições associadas.
+- Foco visível.
+- Ordem de Tab.
+- Operação por teclado.
+- Alvos de toque confortáveis.
+- Contraste em estados selecionados.
+- Mensagens `role="status"` e `role="alert"`.
+- Reduced motion.
+- Reflow com fonte ampliada.
+
+Evite colocar elementos interativos dentro de labels de radio.
+
+Não remova outlines.
+
+Não esconda visualmente um radio de forma que o foco fique imperceptível.
+
+Não declarar conformidade integral WCAG sem evidências suficientes.
+
+## 12. Processo de implementação
+
+Primeiro:
+
+1. Inspecione o estado real da branch.
+2. Leia os arquivos e testes relevantes.
+3. Identifique as skills utilizáveis.
+4. Apresente um plano de arquivos e componentes.
+5. Registre os riscos de regressão.
+6. Implemente mudanças pequenas e coesas.
+
+Não reescreva a página pública inteira sem necessidade.
+
+Reutilize os tokens existentes.
+
+Evite duplicação de estilos.
+
+Não modifique os passos 4 e 5 além de eventuais ajustes estritamente necessários ao indicador compartilhado.
+
+## 13. Testes obrigatórios
+
+Executar:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+npm run test:e2e
+```
+
+Para E2E, utilize a infraestrutura de isolamento já existente e o backend descartável.
+
+Não utilizar banco ou credenciais reais.
+
+Adicionar testes que verifiquem:
+
+- Estado selecionado de serviços.
+- Estado selecionado de horários.
+- Teclado e foco.
+- Grade responsiva.
+- Legibilidade em 320 px.
+- Ausência de overflow.
+- Retorno entre etapas.
+- Persistência e invalidação corretas das seleções.
+- Estados vazios e de erro.
+- Ausência de regressões no fluxo completo.
+
+Não remova assertions existentes.
+
+Não aumente timeouts arbitrariamente.
+
+Não afirme ter executado testes que não foram executados.
+
+## 14. Auditoria visual real
+
+Verificar pelo menos:
+
+- 320 × 900.
+- 360 × 900.
+- 390 × 900.
+- 768 × 900.
+- 1440 × 900.
+
+Capturar antes/depois de:
+
+1. Serviço não selecionado.
+2. Serviço selecionado.
+3. Data.
+4. Horários disponíveis.
+5. Horário selecionado.
+6. Nenhum horário disponível.
+7. Erro 429.
+8. Erro 503, quando aplicável.
+
+Usar dados sintéticos.
+
+Verificar visualmente o estado selecionado, não apenas sua presença no DOM.
+
+Medir:
+
+- Overflow horizontal.
+- Tamanho dos alvos interativos.
+- Contraste dos estados principais.
+- Posição do CTA.
+- Altura do indicador de progresso.
+- Tamanho do bundle antes/depois.
+
+Não apresentar medidas de layout como Core Web Vitals.
+
+## 15. Documentação
+
+Criar:
+
+`docs/premium-booking-selection-11-4.md`
+
+Incluir:
+
+- Diagnóstico antes.
+- Objetivos e decisões visuais.
+- Arquivos alterados.
+- Skills utilizadas.
+- Capturas antes/depois.
+- Estados testados.
+- Resultados exatos de Vitest e E2E.
+- Resultado de typecheck, lint e build.
+- Comparação de bundle.
+- Limitações.
+- Riscos restantes.
+- Recomendações para a Etapa 11.5.
+
+Não versionar logs sensíveis, credenciais, cookies, tokens, bancos ou traces desnecessários.
+
+## 16. Critérios de aceitação
+
+A etapa será considerada concluída quando:
+
+1. Os serviços apresentarem hierarquia e seleção mais claras.
+2. O input de data estiver mais legível e contextualizado.
+3. Os horários estiverem organizados de maneira responsiva.
+4. O indicador de progresso funcionar bem em 320 px.
+5. Os cinco passos continuarem operacionais.
+6. A navegação por teclado estiver preservada.
+7. As mensagens de erro continuarem compreensíveis.
+8. O fluxo continuar sem login para clientes.
+9. Nenhuma regra de negócio for alterada.
+10. Os testes automatizados estiverem aprovados.
+11. Houver evidências visuais reais e comparáveis.
+12. A administração continuar funcional.
+
+## 17. Entrega
+
+Ao concluir:
+
+- Faça commit na branch exclusiva.
+- Abra PR contra `main`.
+- Não faça merge.
+- Não faça deploy.
+- Não altere o backend.
+
+Informe:
+
+- Número e link da PR.
+- Branch.
+- SHA do commit.
+- Arquivos modificados.
+- Principais melhorias.
+- Skills efetivamente utilizadas.
+- Testes executados e resultados.
+- Evidências visuais.
+- Impacto no bundle.
+- Limitações e riscos.
+
+**Quero uma implementação premium e verificável, não apenas uma mudança estética superficial.**
+
+A PR deve permanecer aberta para minha revisão técnica e visual independente.

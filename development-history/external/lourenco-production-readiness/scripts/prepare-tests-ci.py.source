@@ -1,0 +1,143 @@
+from pathlib import Path
+r=Path('/home/sid/.local/share/lourenco-production-readiness');b=r/'backend';f=r/'frontend'
+def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
+write(b/'tests/unit/sqlite_copy.spec.ts', '''import assert from 'node:assert/strict'
+import { test } from '@japa/runner'
+import { mkdtemp, rm, chmod, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { spawnSync } from 'node:child_process'
+import app from '@adonisjs/core/services/app'
+
+const require = createRequire(import.meta.url)
+const Database = require('better-sqlite3')
+function command(mode: string, source: string, destination: string) {
+  return spawnSync(process.execPath, [app.makePath('deploy/sqlite-copy.mjs'), mode, source, destination], { encoding: 'utf8' })
+}
+
+test('online WAL snapshot restores records, rejects overwrite and has private permissions', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lourenco-backup-test-'))
+  const source = join(root, 'source.sqlite3'), backup = join(root, 'backup.sqlite3'), restored = join(root, 'restored.sqlite3')
+  const db = new Database(source)
+  try {
+    db.pragma('journal_mode = WAL')
+    db.exec('CREATE TABLE records (id INTEGER PRIMARY KEY, value TEXT); INSERT INTO records VALUES (1, "synthetic")')
+    assert.equal(command('backup', source, backup).status, 0)
+    assert.equal((await stat(backup)).mode & 0o777, 0o600)
+    db.exec('INSERT INTO records VALUES (2, "later")')
+    assert.equal(command('restore', backup, restored).status, 0)
+    const snapshot = new Database(restored, { readonly: true })
+    try { assert.deepEqual(snapshot.prepare('SELECT * FROM records').all(), [{ id: 1, value: 'synthetic' }]) }
+    finally { snapshot.close() }
+    assert.notEqual(command('restore', backup, source).status, 0)
+    assert.equal(db.prepare('SELECT COUNT(*) AS total FROM records').get().total, 2)
+    assert.notEqual(command('backup', source, backup).status, 0)
+    assert.notEqual(command('backup', 'relative.sqlite3', join(root, 'new.sqlite3')).status, 0)
+  } finally { db.close(); await rm(root, { recursive: true, force: true }) }
+})
+
+test('backup refuses an unsafe destination directory and missing source', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lourenco-backup-test-'))
+  try {
+    const source = join(root, 'source.sqlite3');const db = new Database(source)
+    db.exec('CREATE TABLE records (id INTEGER)');db.close()
+    await chmod(root, 0o777)
+    assert.notEqual(command('backup', source, join(root, 'snapshot.sqlite3')).status, 0)
+    await chmod(root, 0o700)
+    assert.notEqual(command('backup', join(root, 'absent.sqlite3'), join(root, 'snapshot.sqlite3')).status, 0)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+''')
+checkout='d23441a48e516b6c34aea4fa41551a30e30af803';setup='249970729cb0ef3589644e2896645e5dc5ba9c38'
+for path,name in [(b,'backend'),(f,'frontend')]:
+ jobs='''name: Quality (no deployment)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+'''
+ if name=='backend':jobs+='''      NODE_ENV: test
+      HOST: 127.0.0.1
+      PORT: 3333
+      APP_URL: http://127.0.0.1:3333
+      LOG_LEVEL: error
+      SESSION_DRIVER: database
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:5173
+      TRUST_PROXY: loopback
+'''
+ else:jobs+='''      VITE_API_URL: ""
+'''
+ jobs+=f'''    steps:
+      - uses: actions/checkout@{checkout} # v6
+      - uses: actions/setup-node@{setup} # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+'''
+ if name=='backend':jobs+='''      - name: Synthetic test key
+        run: node -e "require('fs').appendFileSync(process.env.GITHUB_ENV, 'APP_KEY='CONFIGURE_PRIVATE_VALUE_EXTERNALLY'crypto').randomBytes(32).toString('hex') + '\\n')"
+      - run: node ace test unit
+      - run: node ace test functional
+'''
+ else:jobs+='''      - run: npm test
+'''
+ jobs+='''      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      # Advisory visibility, not an assertion of production safety or a launch gate.
+      - name: Dependency advisories (manual launch review required)
+        continue-on-error: true
+        run: npm audit --omit=dev
+'''
+ write(path/'.github/workflows/ci.yml',jobs)
+write(f/'.github/workflows/real-e2e.yml',f'''name: Real E2E (manual, no deployment)
+on:
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: Reviewed backend commit (full SHA)
+        required: true
+        default: 8ec82e3f98d27f2253beb8bca0d2aabf2a791285
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@{checkout} # v6
+        with:
+          path: frontend
+      - uses: actions/checkout@{checkout} # v6
+        with:
+          repository: alissonrochas/lourenco-backend
+          ref: ${{{{ inputs.backend_ref }}}}
+          path: backend
+          token: ${{{{ secrets.BACKEND_READ_TOKEN || github.token }}}}
+          persist-credentials: false
+      - uses: actions/setup-node@{setup} # v6
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend
+        env:
+          E2E_BACKEND_PATH: ${{{{ github.workspace }}}}/backend
+''')
+print('Testes e CI sem deploy preparados. Workflows não publicados nem executados no GitHub.')

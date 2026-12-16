@@ -1,0 +1,27 @@
+import Link from 'next/link';
+import type { TenantConfig } from '@/config/tenants';
+
+export function Header({ tenant }: { tenant: TenantConfig }) {
+  return <>
+    <div className="demo-strip">Demonstração · Nenhuma reserva real</div>
+    <header className="site-header wrap">
+      <Link href="/" className="brand" aria-label={`${tenant.name} — início`}>
+        <span>{tenant.brand.wordmark}<small>{tenant.brand.descriptor}</small></span>
+      </Link>
+      <nav aria-label="Navegação principal">
+        <Link href="/#servicos" className="desktop-link">Serviços</Link>
+        <Link href="/agendar/" className="nav-book">Agendar horário</Link>
+      </nav>
+    </header>
+  </>;
+}
+
+export function Footer({ tenant }: { tenant: TenantConfig }) {
+  return <footer className="site-footer">
+    <div className="wrap footer-inner">
+      <div className="brand"><span>{tenant.brand.wordmark}<small>{tenant.brand.descriptor}</small></span></div>
+      <p>Protótipo local. Serviços, preços e agenda ilustrativos.</p>
+      <Link href="/admin/">Painel demonstrativo</Link>
+    </div>
+  </footer>;
+}

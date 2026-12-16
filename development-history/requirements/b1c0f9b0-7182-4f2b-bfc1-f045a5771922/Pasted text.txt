@@ -1,0 +1,358 @@
+# Codex — Etapa 8: Gestão de Horários e Bloqueios da Agenda
+
+## Contexto
+
+Estamos desenvolvendo o sistema Lourenço Barbearia, dividido em dois repositórios:
+
+- Frontend: `alissonrochas/lourenco-frontend` — React, TypeScript e Vite.
+- Backend: `alissonrochas/lourenco-backend` — AdonisJS, Lucid e SQLite.
+
+As funcionalidades anteriores já foram integradas à `main`:
+
+- Agendamento público.
+- Autenticação administrativa.
+- Consulta e cancelamento de reservas.
+- Gestão administrativa de serviços.
+- Testes E2E reais com Playwright e SQLite.
+
+A PR #7 do frontend foi integrada à `main` no commit `e1dcc507c7cbe900b71a9c7333c18500194441c3`.
+
+**Objetivo da Etapa 8:** permitir que o administrador configure os horários de funcionamento, intervalos e bloqueios da agenda por meio da interface administrativa, garantindo consistência com o mecanismo real de disponibilidade.
+
+## 1. Inspeção técnica obrigatória
+
+Antes de escrever código:
+
+1. Inspecione o estado atual dos dois repositórios.
+2. Confira as branches e os commits da `main`.
+3. Preserve alterações locais, arquivos `.env`, lockfiles e bancos de desenvolvimento.
+4. Examine as rotas, controllers, services, models, migrations, validators e testes relacionados à disponibilidade.
+5. Identifique como os horários disponíveis são calculados atualmente.
+6. Verifique quais endpoints administrativos de horários, exceções ou bloqueios realmente existem.
+7. Identifique o tratamento de timezone, especialmente `America/Sao_Paulo`.
+8. Analise como o sistema impede reservas duplicadas e conflitos de horários.
+9. Examine a estrutura do painel administrativo implementada nas etapas anteriores.
+10. Consulte a infraestrutura de testes E2E reais existente.
+
+**Não presuma que existem endpoints administrativos de horários.** Verifique o código.
+
+Antes da implementação, produza um resumo técnico com:
+
+- Endpoints existentes e seus contratos.
+- Regras atuais de disponibilidade.
+- Persistência de horários e bloqueios.
+- Limitações do modelo de blocos fixos de 60 minutos.
+- Alterações necessárias no frontend e no backend.
+- Riscos para reservas já confirmadas.
+
+Se os contratos necessários não existirem, proponha e implemente a menor extensão coerente do backend, com testes e PR independente.
+
+Não altere silenciosamente o significado dos horários ou a duração das reservas.
+
+## 2. Funcionalidade A — Horários semanais
+
+Criar uma seção administrativa chamada **Horários**.
+
+Permitir configurar, para cada dia da semana:
+
+- Atendimento ativo ou inativo.
+- Horário de abertura.
+- Horário de encerramento.
+- Um ou mais intervalos sem atendimento, se o modelo existente comportar isso.
+
+Exemplo ilustrativo, não uma configuração padrão obrigatória:
+
+| Dia | Abertura | Encerramento |
+| --- | --- | --- |
+| Segunda | Fechado | — |
+| Terça | 09:00 | 18:00 |
+| Quarta | 09:00 | 18:00 |
+| Quinta | 09:00 | 18:00 |
+| Sexta | 09:00 | 18:00 |
+| Sábado | 09:00 | 14:00 |
+| Domingo | Fechado | — |
+
+Não assumir esses valores como horários reais da barbearia.
+
+A interface deverá carregar a configuração persistida no servidor e permitir sua alteração.
+
+Se o backend já possuir regras semanais, reutilize-as. Caso contrário, implemente uma estrutura mínima e consistente, mantendo a compatibilidade com o cálculo de disponibilidade existente.
+
+## 3. Funcionalidade B — Intervalos e pausas
+
+Permitir configurar períodos sem atendimento dentro de um dia.
+
+Exemplos:
+
+- Intervalo para almoço.
+- Pausa temporária.
+- Horário reservado para atividades internas.
+
+Regras:
+
+- Intervalos não podem se sobrepor.
+- Intervalos devem respeitar o período de funcionamento.
+- Não aceitar início igual ou posterior ao fim.
+- Não permitir dados inválidos ou horários impossíveis.
+- Garantir que o cálculo de disponibilidade exclua os horários afetados.
+
+Não criar suporte a intervalos arbitrários se isso exigir uma mudança incompatível com o modelo atual. Nesse caso, documentar a limitação e implementar a alternativa mais simples que preserve as regras existentes.
+
+## 4. Funcionalidade C — Bloqueios por data
+
+Permitir bloquear uma data inteira ou um período específico.
+
+Exemplos de utilização:
+
+- Feriado.
+- Folga.
+- Viagem.
+- Manutenção do estabelecimento.
+- Compromisso particular.
+
+A interface deverá permitir:
+
+- Selecionar a data.
+- Escolher bloqueio integral ou parcial, quando suportado.
+- Informar um motivo opcional.
+- Consultar bloqueios existentes.
+- Remover um bloqueio futuro mediante confirmação.
+
+Os bloqueios precisam ser persistidos no backend.
+
+Não armazenar a configuração apenas no navegador.
+
+Não permitir que a remoção de um bloqueio exclua ou modifique reservas.
+
+## 5. Funcionalidade D — Integração com a disponibilidade pública
+
+Esta é uma das partes mais importantes da etapa.
+
+As configurações administrativas devem refletir corretamente no fluxo público de agendamento.
+
+Garantir que:
+
+1. Dias fechados não ofereçam horários.
+2. Horários fora do expediente não apareçam.
+3. Intervalos sejam respeitados.
+4. Bloqueios integrais removam a disponibilidade da data.
+5. Bloqueios parciais removam somente os horários afetados.
+6. Reservas existentes continuem impedindo a ocupação duplicada.
+7. A remoção de bloqueios restaure apenas os horários realmente disponíveis.
+8. Mudanças administrativas sejam refletidas após nova consulta à API.
+
+O frontend público não deve reproduzir regras de disponibilidade que pertencem ao backend.
+
+O servidor continua sendo a autoridade sobre horários disponíveis.
+
+## 6. Preservação de reservas confirmadas
+
+**Regra obrigatória: nenhuma alteração administrativa pode cancelar, excluir, deslocar ou modificar automaticamente uma reserva confirmada.**
+
+Antes de salvar uma configuração que afete reservas futuras:
+
+- Detectar conflitos com reservas confirmadas.
+- Não aplicar silenciosamente uma configuração conflitante.
+- Apresentar ao administrador uma mensagem clara sobre o conflito.
+- Manter o estado anterior quando a operação for recusada.
+- Preservar os snapshots históricos, status e auditoria das reservas.
+
+O backend deverá garantir essas regras, independentemente das validações visuais.
+
+Considere concorrência entre a criação de uma reserva e a atualização da disponibilidade. As verificações e gravações precisam preservar consistência mesmo quando duas solicitações ocorrerem quase simultaneamente.
+
+Não confiar apenas em uma consulta prévia feita pelo frontend.
+
+## 7. Modelo de duração e horários
+
+Atualmente, o MVP utiliza reservas em blocos fixos de 60 minutos, enquanto os serviços possuem uma duração descritiva própria.
+
+Nesta etapa:
+
+- Preserve a duração efetiva de 60 minutos, salvo se a implementação existente demonstrar outra regra.
+- Não introduza automaticamente reservas com duração variável.
+- Não altere o significado dos campos históricos de reservas.
+- Verifique o comportamento de bloqueios que intersectam parcialmente um bloco.
+- Evite oferecer um horário quando seu intervalo de atendimento atravessar um bloqueio ou o encerramento do expediente.
+
+Documente claramente as limitações.
+
+A evolução para reservas com duração variável será uma decisão separada.
+
+## 8. Interface administrativa
+
+Integrar a nova seção à navegação existente:
+
+**Agenda | Serviços | Horários**
+
+Manter a identidade visual da Lourenço Barbearia:
+
+- Azul-marinho e dourado.
+- Design premium, limpo e consistente.
+- Layout responsivo.
+- Formulários acessíveis.
+- Mensagens claras de validação.
+- Estados de carregamento, sucesso e erro.
+- Confirmação antes de alterações importantes.
+- Navegação por teclado.
+- Restauração correta do foco após fechar diálogos.
+
+Organizar a interface em áreas compreensíveis, como horários semanais e bloqueios por data.
+
+Não reconstruir desnecessariamente o painel administrativo existente.
+
+Reutilizar componentes e padrões já implementados.
+
+## 9. Segurança e consistência
+
+As operações administrativas devem exigir:
+
+- Autenticação.
+- Autorização de administrador.
+- Proteção CSRF.
+- Validação no servidor.
+- Controle contra requisições duplicadas.
+- Tratamento de 401, 403, 404, 409, 422, 429 e erros de servidor, conforme aplicável.
+- Tratamento de falhas de rede e respostas incertas.
+- Reconciliação com o servidor antes de repetir operações de resultado desconhecido.
+- Remoção de dados privados após logout ou perda de autorização.
+
+Não utilizar `localStorage` para persistir regras administrativas.
+
+Não desabilitar controles de segurança para facilitar a implementação ou os testes.
+
+Para alterações concorrentes de configuração, avaliar uma estratégia de versionamento ou precondição no backend, em vez de depender apenas de bloqueios visuais.
+
+## 10. Testes obrigatórios
+
+Reutilizar a infraestrutura E2E real da PR #6 e suas evoluções.
+
+Criar testes para:
+
+### Horários semanais
+
+- Configuração de dias abertos e fechados.
+- Alteração de abertura e encerramento.
+- Rejeição de horários inválidos.
+- Persistência após recarregar a página.
+
+### Intervalos
+
+- Criação de intervalos válidos.
+- Rejeição de sobreposição.
+- Exclusão dos horários afetados da oferta pública.
+
+### Bloqueios
+
+- Bloqueio integral de uma data.
+- Bloqueio parcial, quando suportado.
+- Remoção de bloqueio.
+- Restauração correta da disponibilidade.
+
+### Reservas existentes
+
+- Preservação integral dos registros históricos.
+- Rejeição de configuração conflitante.
+- Ausência de cancelamento automático.
+- Prevenção de reserva duplicada.
+
+### Segurança
+
+- Acesso anônimo negado.
+- Usuário comum sem autorização.
+- CSRF.
+- Revogação de sessão ou permissão.
+- Falhas de rede.
+- Respostas incertas.
+- Prevenção de operações duplicadas.
+
+### Interface
+
+- Desktop e viewport mobile.
+- Navegação por teclado.
+- Confirmações.
+- Gerenciamento de foco.
+- Ausência de overflow horizontal.
+
+Os testes principais devem utilizar backend e SQLite reais, sem simular endpoints de disponibilidade.
+
+Os testes unitários e de componentes podem utilizar mocks, mas devem ser identificados separadamente.
+
+## 11. Validação final
+
+Executar:
+
+- Testes unitários do frontend.
+- Testes unitários e funcionais do backend.
+- Testes E2E reais com Playwright.
+- Lint.
+- Typecheck.
+- Build.
+
+Documentar testes aprovados e reprovados separadamente.
+
+O backend possui oito diagnósticos preexistentes de TypeScript no Inertia. Confirmar se permanecem os mesmos, sem atribuí-los indevidamente às alterações desta etapa.
+
+Não considerar um teste aprovado sem realmente executá-lo.
+
+## 12. Organização das branches e PRs
+
+Criar branches separadas quando houver mudanças nos dois repositórios:
+
+**Backend:**
+
+`feat/admin-schedule-management`
+
+**Frontend:**
+
+`feat/admin-schedule-management`
+
+Se o backend precisar de alterações, implementar e testar primeiro os contratos necessários, mantendo a PR do frontend dependente da PR correspondente do backend.
+
+Não misturar código dos dois projetos em uma única PR.
+
+Não realizar merge automaticamente.
+
+Se a investigação inicial identificar que a funcionalidade exige uma mudança arquitetural significativa, interrompa antes de implementá-la e apresente as alternativas, os riscos e sua recomendação.
+
+## 13. Preservação do ambiente
+
+Não executar comandos destrutivos.
+
+Preservar:
+
+- Bancos SQLite de desenvolvimento.
+- Arquivos `.env`.
+- Lockfiles.
+- Alterações locais.
+- Branches anteriores.
+- Configurações de autenticação.
+- Histórico das reservas.
+- Infraestrutura E2E existente.
+
+Utilizar bancos descartáveis e ambientes isolados nos testes.
+
+Não alterar migrations já aplicadas de maneira incompatível.
+
+Evitar dependências novas quando as ferramentas existentes forem suficientes.
+
+## 14. Entrega
+
+Ao concluir, apresentar:
+
+1. Diagnóstico da arquitetura de disponibilidade encontrada.
+2. Funcionalidades implementadas.
+3. Endpoints reutilizados ou criados.
+4. Links das PRs.
+5. Commits.
+6. Arquivos alterados.
+7. Resultados dos testes unitários, funcionais e E2E.
+8. Evidências de preservação de reservas.
+9. Problemas encontrados e corrigidos.
+10. Limitações técnicas e pendências.
+
+**Não realizar merge.**
+
+As PRs serão submetidas à revisão técnica antes da integração à `main`.
+
+Priorize consistência, segurança e simplicidade. Não acrescente funcionalidades fora do escopo apenas porque parecem úteis.

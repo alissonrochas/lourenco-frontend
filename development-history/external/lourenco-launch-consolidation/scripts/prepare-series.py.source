@@ -1,0 +1,39 @@
+from pathlib import Path
+import subprocess,json,hashlib,shutil
+R=Path('/home/sid/.local/share/lourenco-launch-consolidation');F=Path('/home/sid/.local/share/lourenco-functional-closure');O=Path('/home/sid/.local/share/lourenco-production-readiness')
+for root in [F,O]:
+ m=json.loads((root/'reports/candidate-manifest.json').read_text())
+ for file,digest in m.items():
+  p=root/file if root==O else root/'frontend'/file
+  assert hashlib.sha256(p.read_bytes()).hexdigest()==digest,(root,file)
+def run(args,cwd):return subprocess.check_output(args,cwd=cwd,text=True).strip()
+def make(key,repo,branch,parent,files,message):
+ dest=R/key;assert not dest.exists(),dest
+ assert subprocess.run(['git','show-ref','--verify','--quiet','refs/heads/'+branch],cwd=F/repo).returncode!=0,branch
+ run(['git','worktree','add','-b',branch,str(dest),parent],F/repo)
+ for origin,file in files:
+  target=dest/file;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(origin/file,target)
+ run(['git','diff','--check'],dest)
+ run(['git','add','--',*[file for _,file in files]],dest)
+ actual=run(['git','diff','--cached','--name-only'],dest).splitlines();assert set(actual)==set(file for _,file in files),(key,actual)
+ run(['git','commit','-m',message],dest)
+ sha=run(['git','rev-parse','HEAD'],dest)
+ item=dict(key=key,repo=repo,branch=branch,parent=parent,sha=sha,path=str(dest),files=actual,message=message)
+ series.append(item);(R/'reports/series.json').write_text(json.dumps(series,indent=2))
+ print(key,sha,flush=True);return sha
+series=[]
+audit=['docs/full-functional-inventory.md','docs/launch-essential-scope.md']+[str(p.relative_to(F/'frontend'))for p in (F/'frontend/docs/functional-inventory').glob('*')if p.name not in ['controls.json','features.json']]
+a=make('frontend-audit','frontend','docs/launch-functional-inventory','origin/main',[(F/'frontend',x)for x in audit],'docs: inventory launch functionality and remaining decisions')
+allfiles=list(json.loads((F/'reports/candidate-manifest.json').read_text()))
+settings=['src/components/admin/SettingsDashboard.tsx','src/components/admin/SettingsDashboard.test.tsx']
+exclude=set(audit+settings+['docs/functional-inventory/controls.json','docs/functional-inventory/features.json'])
+contact=[f for f in allfiles if f not in exclude]
+b=make('frontend-contact','frontend','feat/manual-whatsapp-contact',a,[(F/'frontend',x)for x in contact],'feat: provide configurable manual WhatsApp contact with safe handoff')
+c=make('frontend-settings','frontend','fix/admin-settings-information',b,[(F/'frontend',x)for x in settings],'fix: replace fictitious settings content with accurate information')
+d=make('frontend-ci','frontend','ci/frontend-quality',c,[(O/'frontend',x)for x in ['.github/workflows/ci.yml','.github/workflows/real-e2e.yml']],'ci: check frontend quality and offer isolated manual E2E runs')
+e=make('frontend-operations','frontend','docs/frontend-production-operations',d,[(O/'frontend',x)for x in ['.gitignore','docs/production.md']],'docs: define frontend production topology and protect local environments')
+runtime=['config/database.ts','start/env.ts','start/kernel.ts','app/middleware/health_middleware.ts','tests/functional/health.spec.ts']
+f=make('backend-runtime','backend','feat/production-runtime-health','origin/main',[(O/'backend',x)for x in runtime],'feat: require persistent production SQLite path and expose stateless health')
+ops=['.gitignore','adonisrc.ts','docs/production-launch-plan.md','docs/production-readiness-audit.md','tests/unit/sqlite_copy.spec.ts']+[str(p.relative_to(O/'backend'))for p in (O/'backend/deploy').glob('*')]
+g=make('backend-operations','backend','chore/sqlite-backup-operations',f,[(O/'backend',x)for x in ops],'chore: prepare consistent SQLite backups and isolated hosting runbooks')
+h=make('backend-ci','backend','ci/backend-quality',g,[(O/'backend','.github/workflows/ci.yml')],'ci: validate backend with isolated SQLite and synthetic test secrets')

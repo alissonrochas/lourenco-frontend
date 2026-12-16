@@ -1,0 +1,321 @@
+Estamos desenvolvendo o sistema Lourenço Barbearia.
+
+Vamos implementar a **Fase 3 — Etapa 7: criação pública e segura de reservas**, integrando o motor de disponibilidade existente à persistência de agendamentos.
+
+Repositório:
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+GitHub:
+`alissonrochas/lourenco-backend`
+
+A PR #12 já foi integrada à main.
+
+Commit de merge:
+`d8cb9e7d08150b64b502212bb5caf184385465ca`
+
+## 1. Preparação
+
+Antes de alterar arquivos:
+
+- Examine o estado do Git e sincronize a main com origin/main de forma segura.
+- Crie a branch `feat/public-booking-creation`.
+- Preserve `.env`, banco de desenvolvimento, lockfile, tipos locais, alterações não commitadas e branches anteriores.
+- Não execute migrations no banco de desenvolvimento.
+- Não utilize reset --hard, clean -fd ou force push.
+
+Leia a documentação existente:
+
+- `docs/booking-mvp-plan.md`
+- `docs/booking-reservation-model.md`
+- `docs/booking-availability-engine.md`
+- `docs/public-booking-availability-api.md`
+- `docs/booking-schedule-model.md`
+- `docs/admin-booking-settings-api.md`
+- `docs/admin-calendar-exceptions-api.md`
+
+Inspecione os controllers, validators, services, models, migrations, middlewares e helpers atuais.
+
+## 2. Objetivo
+
+Permitir que visitantes façam reservas sem criar conta ou realizar login.
+
+Fluxo do cliente:
+
+1. Seleciona um serviço ativo.
+2. Seleciona uma data.
+3. Seleciona um horário disponível.
+4. Informa nome e telefone.
+5. Confirma a reserva.
+6. Recebe uma confirmação com os dados do agendamento.
+
+Regras obrigatórias:
+
+- Um único barbeiro e uma única agenda.
+- Cada reserva ocupa exatamente 60 minutos.
+- Inícios exclusivamente em horas cheias.
+- Timezone America/Sao_Paulo.
+- Somente horários futuros e válidos.
+- Serviço deve estar ativo no momento da confirmação.
+- Horários bloqueados, pausas e dias fechados não podem ser reservados.
+- Reservas confirmadas ocupam horários.
+- Reservas canceladas não ocupam horários.
+- O cliente não precisa ter conta.
+- Dados de outros clientes não devem ser expostos.
+
+## 3. API pública
+
+Implemente um endpoint de criação de reserva, preferencialmente:
+
+POST /api/bookings
+
+Defina um contrato JSON explícito e estável.
+
+Entrada proposta:
+
+{
+  "serviceId": 1,
+  "localDate": "2026-12-28",
+  "startsAtMinute": 540,
+  "name": "Cliente Exemplo",
+  "phone": "71999999999"
+}
+
+O servidor deve validar cada campo rigorosamente.
+
+Não aceitar do cliente:
+
+- Preço.
+- Nome do serviço como snapshot.
+- Status da reserva.
+- Término UTC.
+- Duração.
+- ID de cliente.
+- Informações administrativas.
+- Dados de auditoria de cancelamento.
+
+Esses valores devem ser obtidos ou calculados pelo backend.
+
+## 4. Validação
+
+Utilize VineJS e os padrões existentes.
+
+Validar:
+
+- serviceId inteiro positivo e existente.
+- Serviço ativo.
+- Data local real e canônica YYYY-MM-DD.
+- startsAtMinute inteiro de 0 a 1380, múltiplo de 60.
+- Nome obrigatório, com tamanho e normalização consistentes com Customer.
+- Telefone obrigatório, com normalização consistente com o cadastro existente.
+- Ausência de campos desconhecidos.
+- Valores duplicados/ambíguos no JSON, quando houver mecanismo confiável para identificá-los.
+
+Evitar criar outra implementação de normalização de telefone.
+
+Reutilize os serviços e regras existentes.
+
+## 5. Transação e concorrência — obrigatório
+
+Esta é a parte mais crítica.
+
+A criação deve ser atômica.
+
+Dentro de uma única transação SQLite:
+
+1. Adquirir trava de escrita antes das leituras relevantes, utilizando uma estratégia comprovada e compatível com o SQLite instalado.
+2. Resolver ou criar o cliente pelo telefone normalizado, respeitando a unicidade existente.
+3. Consultar o serviço ativo e obter nome/preço atuais para snapshots.
+4. Recalcular a disponibilidade com BookingAvailabilityService utilizando o mesmo cliente transacional.
+5. Verificar reservas confirmed que ocupam a data/horário.
+6. Garantir que o slot solicitado esteja realmente disponível.
+7. Persistir Booking com os instantes UTC e metadados locais calculados no servidor.
+8. Concluir a transação.
+9. Retornar uma confirmação segura.
+
+Nunca realizar a verificação de disponibilidade fora da transação e depois inserir sem revalidar.
+
+A constraint UNIQUE parcial da PR #12 deve continuar sendo a última barreira de integridade.
+
+Documente claramente o comportamento de conflitos SQLITE_BUSY, SQLITE_CONSTRAINT_UNIQUE e outros erros esperados.
+
+Conflitos de horário devem gerar HTTP 409, sem expor SQL ou informações de outro cliente.
+
+Evite que uma tentativa malsucedida deixe clientes ou reservas parciais no banco.
+
+## 6. Disponibilidade pública com ocupação
+
+Atualize GET /api/availability?date=YYYY-MM-DD para descontar reservas confirmed existentes.
+
+Requisitos:
+
+- Preservar contrato JSON atual.
+- Preservar timezone, duração e formato dos slots.
+- Preservar validação rigorosa e no-store.
+- Preservar rate limiting e comportamento stateless da PR #11.
+- Reservas confirmed removem o horário correspondente.
+- Reservas cancelled não removem horários.
+- Não expor IDs, nomes, telefones, motivos ou dados de reservas na resposta.
+- Consultar calendário e ocupação de forma consistente, preferencialmente no mesmo snapshot transacional.
+- Não reimplementar a lógica do motor puro; adicionar integração de ocupação na camada adequada.
+
+A existência de um horário em GET não deve ser tratada como garantia de reserva, pois outra confirmação pode ocorrer antes do POST.
+
+## 7. Resposta de criação
+
+Retorne HTTP 201 com envelope JSON consistente com o projeto.
+
+A resposta deve conter somente dados necessários ao próprio cliente, por exemplo:
+
+- Identificador da reserva.
+- Serviço escolhido e preço registrado.
+- Data local.
+- Horário local.
+- Timezone.
+- Status confirmed.
+
+Não retornar dados internos de outros clientes.
+
+Evitar serialização indiscriminada de models.
+
+Não retornar dados de autenticação, sessões ou campos de auditoria administrativa.
+
+## 8. Segurança
+
+Preserve as proteções existentes de CSRF, sessões, autenticação e middlewares administrativos.
+
+O endpoint POST deve seguir uma estratégia pública de proteção contra abuso compatível com a arquitetura atual.
+
+Verifique cuidadosamente o encadeamento real dos middlewares antes de adicionar exceções.
+
+Não desabilitar CSRF globalmente.
+
+Não aplicar indiscriminadamente o bypass stateless de GET /api/availability a outras rotas.
+
+A criação pública deve ter rate limiting próprio ou estratégia existente reutilizada com orçamento adequado, documentando limitações de proteção por IP.
+
+Não confiar diretamente em X-Forwarded-For ou X-Real-IP.
+
+Não registrar dados pessoais completos em logs desnecessários.
+
+## 9. Tratamento de erros
+
+Defina e teste respostas adequadas:
+
+- 201: reserva criada.
+- 422: dados inválidos.
+- 404 ou 422: serviço inexistente, conforme convenção do projeto.
+- 409: horário indisponível ou conflito de reserva.
+- 429: excesso de requisições.
+- 503: indisponibilidade temporária do serviço.
+- 500: erro inesperado, com resposta pública genérica.
+
+Evite vazar erros SQLite, SQL, stack traces ou dados pessoais.
+
+A falha em uma transação deve produzir rollback completo.
+
+## 10. Testes obrigatórios
+
+Use somente SQLite isolado.
+
+Inclua cobertura para:
+
+1. Reserva válida retorna 201.
+2. Cliente existente é reutilizado pelo telefone normalizado.
+3. Novo cliente é criado apenas quando necessário.
+4. Serviço inativo é rejeitado.
+5. Serviço inexistente é rejeitado.
+6. Dia fechado é rejeitado.
+7. Pausa semanal é rejeitada.
+8. Bloqueio semanal é rejeitado.
+9. Bloqueio por data é rejeitado.
+10. Horário passado ou iniciado é rejeitado.
+11. Datas inválidas são rejeitadas.
+12. Horários fora de hora cheia são rejeitados.
+13. Campos adicionais ou manipulados são rejeitados.
+14. Duas confirmações do mesmo horário não são possíveis.
+15. Concorrência real com duas conexões independentes.
+16. Conflitos geram rollback completo.
+17. Snapshots de serviço refletem os dados no instante da reserva.
+18. Alterações posteriores do serviço não modificam snapshots.
+19. GET /api/availability remove horários confirmados.
+20. GET /api/availability mantém horários de reservas canceladas.
+21. GET não expõe dados pessoais ou informações administrativas.
+22. GET continua sem inicializar ou persistir sessões.
+23. Rate limiting funciona independentemente para consulta e criação.
+24. Sessões administrativas e CSRF permanecem preservados.
+25. Erros inesperados não vazam informações internas.
+26. Não há regressão nos demais endpoints.
+
+Use relógio controlado nos testes de regras temporais.
+
+Não altere testes apenas para obter resultados positivos.
+
+## 11. Documentação
+
+Crie:
+
+docs/public-booking-creation-api.md
+
+Documente:
+
+- Endpoint.
+- Request e response.
+- Validações.
+- Normalização de telefone.
+- Reutilização de clientes.
+- Transação SQLite.
+- Unicidade e concorrência.
+- Tratamento de conflitos.
+- Segurança e rate limiting.
+- Integração com disponibilidade pública.
+- Limitações conhecidas.
+
+## 12. Restrições
+
+Não implementar nesta PR:
+
+- Cancelamento pelo cliente.
+- Cancelamento administrativo.
+- Reagendamento.
+- Listagem administrativa.
+- Notificações.
+- Pagamentos.
+- Login/cadastro de clientes com senha.
+- Múltiplos barbeiros.
+- Alterações no frontend.
+- Refatorações globais desnecessárias.
+
+Não alterar a duração fixa dos slots.
+
+Não executar migrations no banco real ou de desenvolvimento.
+
+Se a estratégia de segurança ou de concorrência exigir alteração global de alto risco, apresente as alternativas antes de implementar.
+
+## 13. Entrega
+
+Execute:
+
+- Todos os testes unitários.
+- Todos os testes funcionais.
+- Lint.
+- Build.
+
+Ao concluir:
+
+1. Faça commit somente dos arquivos relacionados.
+2. Publique a branch.
+3. Abra uma PR para main.
+4. **NÃO faça merge.**
+
+Informe:
+
+- Link da PR.
+- Commit.
+- Arquivos alterados.
+- Total de testes aprovados.
+- Resultados de lint e build.
+- Estratégia transacional adotada.
+- Garantias de concorrência.
+- Possíveis limitações.
+
+Aguarde revisão técnica antes de integrar.

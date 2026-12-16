@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess,os,secrets,json
+root=Path('/home/sid/.local/share/lourenco-functional-closure')
+env=dict(os.environ,TMPDIR='/dev/shm',NODE_ENV='test',HOST='127.0.0.1',PORT='0',LOG_LEVEL='error',APP_KEY=secrets.token_hex(32),APP_URL='http://127.0.0.1:3333',SESSION_DRIVER='memory',CORS_ALLOWED_ORIGINS='http://127.0.0.1:5173',TRUST_PROXY='loopback')
+results={}
+for name,args in [('unit',['npm','test','--','unit']),('functional',['npm','test','--','functional']),('typecheck',['npm','run','typecheck']),('lint',['npm','run','lint']),('build',['npm','run','build'])]:
+ with (root/'reports'/f'backend-{name}.log').open('w') as out:r=subprocess.run(args,cwd=root/'backend',env=env,stdout=out,stderr=subprocess.STDOUT)
+ results[name]=r.returncode
+ (root/'reports/backend-checks.json').write_text(json.dumps(results,indent=2))
+ print(name,r.returncode,flush=True)
+ if r.returncode:break

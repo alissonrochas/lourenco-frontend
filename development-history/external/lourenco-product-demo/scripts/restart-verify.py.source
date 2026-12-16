@@ -1,0 +1,9 @@
+from pathlib import Path
+import json,sqlite3,hashlib,subprocess
+r=Path(__file__).resolve().parent.parent
+def snapshot():
+ c=sqlite3.connect('file:'+str(r/'backend/tmp/db.sqlite3')+'?mode=ro',uri=True)
+ tables=['users','services','customers','bookings','booking_services','booking_settings','weekly_opening_hours','weekly_breaks','weekly_slot_blocks','date_blocks','date_slot_blocks']
+ records={t:c.execute('SELECT * FROM '+t+' ORDER BY rowid').fetchall() for t in tables};counts={t:len(v) for t,v in records.items()};digest=hashlib.sha256(json.dumps(records,sort_keys=True).encode()).hexdigest();c.close();return {'hash':digest,'counts':counts}
+a=snapshot();subprocess.run(['python3',str(r/'manage.py'),'restart'],check=True);b=snapshot();assert a==b
+(r/'reports/restart-verification.json').write_text(json.dumps({'preserved':True,'before':a,'after':b},indent=2));print('Dados de negócio preservados após restart.')

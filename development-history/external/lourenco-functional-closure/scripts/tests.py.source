@@ -1,0 +1,132 @@
+from pathlib import Path
+r=Path('/home/sid/.local/share/lourenco-functional-closure/frontend')
+def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
+p=r/'src/lib/contactConfig.ts';s=p.read_text().replace("/[\\u0000-\\u0020\\u007f]/.test(value)", "[...value].some(char => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127)").replace("!url.username && !url.password && !url.port ? url : null", "!url.username && !url.password && !url.port\n      && ![...url.searchParams.keys()].some(key => ['key','token','api_key','access_token','signature'].includes(key.toLowerCase())) ? url : null").replace('`mailto:${encodeURIComponent(value)}`', '`mailto:${value}`');p.write_text(s)
+write(r/'src/lib/contactConfig.test.ts', '''import { describe, expect, it } from 'vitest'
+import { internationalPhone, whatsappHref, mapsHref, reviewsHref, emailHref, policyHref, readContactConfig, contactConfigErrors, releaseLabel } from './contactConfig'
+
+describe('public contact configuration (synthetic inputs only)', () => {
+  it('requires explicit international numbers and never guesses a country', () => {
+    expect(internationalPhone('+1 (202) 555-0101')).toBe('+12025550101')
+    expect(whatsappHref('+1 (202) 555-0101')).toBe('https://wa.me/12025550101')
+    for (const value of ['12025550101','71999999999','+0123456789','+123','+1234567890123456','javascript:alert(1)','+12025550101?text=private']) expect(whatsappHref(value)).toBeNull()
+  })
+  it('accepts official Maps destinations without inventing an address', () => {
+    for (const url of ['https://www.google.com/maps?cid=123','https://maps.google.com/?q=test','https://maps.app.goo.gl/test','https://goo.gl/maps/test']) expect(mapsHref(url)).toBe(url)
+  })
+  it('rejects deceptive hosts, credentials, tokens and unsafe protocols', () => {
+    for (const url of ['http://www.google.com/maps','javascript:alert(1)','https://www.google.com.evil.test/maps','https://www.google.com@evil.test/maps','https://www.google.com/url?url=https://evil.test','https://www.google.com/maps?key=secret','https://www.google.com:444/maps','https://www.google.com/maps\\n?x=y']) expect(mapsHref(url)).toBeNull()
+  })
+  it('supports real review links without generating testimonials or ratings', () => {
+    expect(reviewsHref('https://g.page/r/synthetic/review')).toBe('https://g.page/r/synthetic/review')
+    expect(reviewsHref('https://search.google.com/local/writereview?placeid=synthetic')).not.toBeNull()
+    expect(reviewsHref('https://reviews.example.test/')).toBeNull()
+  })
+  it('rejects mail header injection and returns only the configured mailbox', () => {
+    expect(emailHref('contact@example.test')).toBe('mailto:contact@example.test')
+    for (const value of ['a@example.test?bcc=b@example.test','a@example.test\\r\\nBcc:b@example.test','not-mail']) expect(emailHref(value)).toBeNull()
+  })
+  it('does not publish empty, malformed or credential-bearing policy URLs', () => {
+    expect(policyHref('https://example.test/privacy')).toBe('https://example.test/privacy')
+    expect(policyHref('https://user:password@example.test/privacy')).toBeNull()
+    expect(policyHref('javascript:alert(1)')).toBeNull()
+  })
+  it('has no fabricated defaults and reports missing launch contact configuration', () => {
+    const config=readContactConfig({})
+    expect(Object.values(config).every(value=>value==='')).toBe(true)
+    expect(contactConfigErrors(config)).toHaveLength(2)
+    expect(releaseLabel('')).toBe('Versão de desenvolvimento')
+    expect(releaseLabel('<script>')).toBe('Versão de desenvolvimento')
+    expect(releaseLabel('commit-a1b2c3')).toBe('commit-a1b2c3')
+  })
+  it('validates supplied configuration syntax without claiming account/delivery verification', () => {
+    const config=readContactConfig({VITE_BARBERSHOP_WHATSAPP:'+12025550101',VITE_BARBERSHOP_MAPS_URL:'https://www.google.com/maps?cid=123',VITE_BARBERSHOP_EMAIL:'contact@example.test'})
+    expect(contactConfigErrors(config)).toEqual([])
+    expect(contactConfigErrors({...config,email:'bad',privacy:'javascript:bad',release:'a b'})).toHaveLength(3)
+  })
+})
+''')
+write(r/'src/components/admin/CustomerWhatsApp.test.tsx', '''import { fireEvent, render, screen } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
+import { CustomerWhatsApp } from './CustomerWhatsApp'
+
+it('requires confirmation of an explicit country code without sending, storing or changing the customer', () => {
+  const fetch=vi.fn();vi.stubGlobal('fetch',fetch)
+  const customer={id:1,name:'Cliente sintético',phone:'12025550101'}
+  const stored=JSON.stringify(customer)
+  render(<CustomerWhatsApp customer={customer} />)
+  const trigger=screen.getByRole('button',{name:'WhatsApp de Cliente sintético'})
+  fireEvent.click(trigger)
+  expect(screen.getByRole('dialog')).toBeTruthy()
+  const number=screen.getByLabelText('Número internacional do WhatsApp') as HTMLInputElement
+  expect(number.value).toBe('')
+  expect(screen.queryByRole('link')).toBeNull()
+  fireEvent.change(number,{target:{value:'12025550101'}});fireEvent.blur(number)
+  expect(screen.getByRole('alert').textContent).toContain('código do país')
+  fireEvent.change(number,{target:{value:'+1 (202) 555-0101'}})
+  const link=screen.getByRole('link',{name:'Abrir conversa no WhatsApp'})
+  expect(link.getAttribute('href')).toBe('https://wa.me/12025550101')
+  expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  expect(link.getAttribute('href')).not.toContain('text=')
+  expect(fetch).not.toHaveBeenCalled()
+  expect(JSON.stringify(customer)).toBe(stored)
+  fireEvent.cancel(screen.getByRole('dialog'))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(trigger)
+  fireEvent.click(trigger)
+  expect((screen.getByLabelText('Número internacional do WhatsApp') as HTMLInputElement).value).toBe('')
+  vi.unstubAllGlobals()
+})
+''')
+p=r/'src/components/admin/CustomersDashboard.test.tsx';s=p.read_text().replace("['WhatsApp de Carlos Ferreira (em breve)', true]", "['WhatsApp de Carlos Ferreira', false]");p.write_text(s)
+p=r/'src/pages/PublicPage.test.tsx';s=p.read_text();start=s.index("it('opens the real contacts");end=s.index('\nconst nameField',start)
+s=s[:start]+'''it('offers only validated configured destinations and no fake success for unavailable contact', async () => {
+  mockApi();open();await review()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar agendamento' }))
+  await screen.findByRole('heading', {name:'Seu agendamento foi realizado com sucesso!'})
+  expect(screen.queryByRole('button',{name:/Fale comigo|Estamos aqui/})).toBeNull()
+  expect(screen.getByText('O WhatsApp ainda não está disponível por aqui.')).toBeTruthy()
+  contact.whatsapp='+12025550101';contact.maps='https://www.google.com/maps?cid=123'
+  fireEvent.click(screen.getByRole('button',{name:'Voltar ao início'}));await review()
+  fireEvent.click(screen.getByRole('button',{name:'Confirmar agendamento'}))
+  const link=await screen.findByRole('link',{name:/Fale comigo/})
+  expect(link.getAttribute('href')).toBe('https://wa.me/12025550101')
+  const map=screen.getByRole('link',{name:/Estamos aqui/})
+  expect(map.getAttribute('href')).toBe('https://www.google.com/maps?cid=123')
+  expect(map.getAttribute('rel')).toBe('noopener noreferrer')
+  expect(screen.getByText(/o site não confirma a entrega/)).toBeTruthy()
+})
+''' + s[end:];p.write_text(s)
+write(r/'src/components/admin/SettingsDashboard.test.tsx', '''import { fireEvent, render, screen, within } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
+import { SettingsDashboard } from './SettingsDashboard'
+import { contact } from '@/lib/contact'
+
+it('shows the supported settings without fictional release identifiers', () => {
+  render(<SettingsDashboard onOpenSchedule={vi.fn()} />)
+  expect(screen.getAllByRole('button').map(item=>item.textContent)).toEqual(['Horário de funcionamentoDias e horários de atendimento','SegurançaLogin, senha e sessão','SobreVersão do app, termos e privacidade'])
+  expect(screen.getByText('Versão de desenvolvimento')).toBeTruthy()
+  expect(screen.queryByText('v1.0.0')).toBeNull()
+})
+it.each([['Segurança','Segurança e acesso'],['Sobre','Sobre a Lourenço Barbearia']])('shows actual information for %s and preserves close/focus behavior',(label,title)=>{
+  render(<SettingsDashboard onOpenSchedule={vi.fn()} />)
+  const trigger=screen.getByRole('button',{name:new RegExp(`^${label}`)})
+  const open=()=>{fireEvent.click(trigger);return screen.getByRole('dialog',{name:title})}
+  const dialog=open()
+  expect(dialog.textContent).not.toContain('pipipopopo')
+  if(label==='Segurança')expect(dialog.textContent).toContain('ainda não está disponível')
+  else expect(dialog.textContent).toContain('privacidade ainda não publicada')
+  fireEvent.click(within(dialog).getByRole('heading'));expect(screen.getByRole('dialog')).toBe(dialog)
+  fireEvent.click(within(dialog).getByRole('button',{name:'Fechar'}));expect(screen.queryByRole('dialog')).toBeNull();expect(document.activeElement).toBe(trigger)
+  fireEvent.cancel(open());expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(open());expect(screen.queryByRole('dialog')).toBeNull()
+})
+it('renders only safe published policy links and the supplied release identifier',()=>{
+  const previous={...contact};Object.assign(contact,{privacy:'https://example.test/privacy',terms:'javascript:bad',release:'commit-a1b2c3'})
+  try {render(<SettingsDashboard onOpenSchedule={vi.fn()} />);fireEvent.click(screen.getByRole('button',{name:/^Sobre/}));expect(screen.getByRole('link',{name:'Política de privacidade'}).getAttribute('href')).toBe(contact.privacy);expect(screen.queryByRole('link',{name:'Termos de uso'})).toBeNull();expect(screen.getAllByText('commit-a1b2c3')).toHaveLength(2)}
+  finally{Object.assign(contact,previous)}
+})
+it('opens the real calendar editor',()=>{
+  const open=vi.fn();render(<SettingsDashboard onOpenSchedule={open} />);fireEvent.click(screen.getByRole('button',{name:/^Horário de funcionamento/}));expect(open).toHaveBeenCalledOnce();expect(screen.queryByRole('dialog')).toBeNull()
+})
+''')

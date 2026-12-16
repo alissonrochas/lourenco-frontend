@@ -1,0 +1,9 @@
+from pathlib import Path
+import subprocess,json
+r=Path('/home/sid/.local/share/lourenco-functional-closure')
+for repo in ['backend','frontend']:
+ p=subprocess.run(['npm','audit','--json','--cache',str(r/'.npm-cache')],cwd=r/repo,capture_output=True,text=True)
+ (r/'reports'/f'{repo}-npm-audit.json').write_text(p.stdout)
+ (r/'reports'/f'{repo}-npm-audit-stderr.log').write_text(p.stderr)
+ try:d=json.loads(p.stdout);print(repo,p.returncode,d.get('metadata',{}).get('vulnerabilities',d.get('error',{})),flush=True)
+ except ValueError:print(repo,'invalid JSON',p.returncode,flush=True)

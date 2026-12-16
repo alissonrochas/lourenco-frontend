@@ -1,0 +1,24 @@
+import type { Professional, Service } from '@/domain/availability';
+export const services: Service[] = [
+  { id: 'corte', name: 'Corte de cabelo', duration: 45, price: 55, description: 'Corte de cabelo com atenção ao formato e ao acabamento.' },
+  { id: 'barba', name: 'Barba & cuidado', duration: 30, price: 40, description: 'Desenho de barba e acabamento dos contornos.' },
+  { id: 'completo', name: 'Corte + barba', duration: 75, price: 85, description: 'Corte de cabelo e barba no mesmo atendimento.' },
+];
+export const professionals: Professional[] = [{ id: 'profissional-demo', name: 'Profissional Lourenço', serviceIds: services.map(s => s.id) }];
+export const demoDay = '2026-11-12';
+export const demoDates = [{ value: '2026-11-12', label: 'Qui, 12 nov' }, { value: '2026-11-13', label: 'Sex, 13 nov' }, { value: '2026-11-14', label: 'Sáb, 14 nov' }, { value: '2026-11-15', label: 'Dom, 15 nov' }];
+export const appointments = [
+  { id: '1', time: 540, client: 'Cliente exemplo 01', serviceId: 'corte', status: 'Confirmado' },
+  { id: '2', time: 630, client: 'Cliente exemplo 02', serviceId: 'completo', status: 'Confirmado' },
+  { id: '3', time: 840, client: 'Cliente exemplo 03', serviceId: 'barba', status: 'Confirmado' },
+];
+export function readDemoAvailability(date: string, professionalId: string) {
+  if (!demoDates.some(d => d.value === date) || !professionals.some(p => p.id === professionalId)) throw new Error('Não foi possível consultar os horários. Tente novamente.');
+  if (date === '2026-11-15') return { windows: [], occupied: [] };
+  return { windows: [{ start: 540, end: 720 }, { start: 810, end: 1080 }], occupied: date === demoDay ? [...appointments.map(a => ({ start: a.time, end: a.time + services.find(s => s.id === a.serviceId)!.duration })), { start: 960, end: 990 }] : [] };
+}
+
+// Future asynchronous adapters stay separate from the deterministic demo reader.
+export async function getDemoAvailability(date: string, professionalId: string) {
+  return readDemoAvailability(date, professionalId);
+}

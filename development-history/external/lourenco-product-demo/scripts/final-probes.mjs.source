@@ -1,0 +1,16 @@
+import{browser,expect,root,save,api,front,demoRoot}from'./qa-utils.mjs'
+import Database from '../backend/node_modules/better-sqlite3/lib/index.js'
+const b=await browser(),c=await b.newContext({locale:'pt-BR',timezoneId:'America/Sao_Paulo',viewport:{width:390,height:1000},storageState:root+'qa-session.json'}),p=await c.newPage(),results={}
+const db=new Database(demoRoot+'backend/tmp/db.sqlite3',{readonly:true})
+try{
+ await p.goto(front+'/admin');await expect(p.getByRole('navigation',{name:'Seções administrativas'})).toBeVisible();await p.getByRole('button',{name:'Config.',exact:true}).click()
+ for(const name of['Segurança','Sobre']){const button=p.getByRole('button',{name:new RegExp('^'+name)});await button.click();await expect(p.getByRole('dialog')).toContainText('Em desenvolvimento');results[name]=await p.getByRole('dialog').innerText();await p.screenshot({path:root+'placeholder-'+name+'.png',fullPage:true});await p.keyboard.press('Escape');await expect(button).toBeFocused()}
+ await p.getByRole('button',{name:'Notificações',exact:true}).click();results.Notificacoes=await p.getByRole('dialog').innerText();await p.screenshot({path:root+'placeholder-notifications.png',fullPage:true});await p.keyboard.press('Escape');await p.getByLabel('Perfil').click();await p.screenshot({path:root+'profile-menu.png',fullPage:true})
+ const anon=await b.newContext(),n=db.prepare('select count(*) as n from sessions').get().n
+ const good=await anon.request.get(api+'/api/availability?date=2026-12-14&serviceIds=1');expect(good.status()).toBe(200);expect(good.headers()['set-cookie']).toBeUndefined()
+ const bad=await anon.request.get(api+'/api/availability?date=2026-02-30&serviceIds=1');expect(bad.status()).toBe(422);expect(bad.headers()['set-cookie']).toBeUndefined();expect(db.prepare('select count(*) as n from sessions').get().n).toBe(n)
+ results.statelessAvailability={success200:true,invalidDate422:true,noSetCookie:true,noSessionCreated:true}
+ const csrf=await c.request.patch(api+'/api/admin/booking-settings',{data:{days:[]}});expect(csrf.status()).toBe(403);results.csrf403=true
+ await anon.close();save('final-probes.json',results)
+}catch(e){results.error=String(e);save('final-probes.json',results);throw e}
+finally{db.close();await c.close();await b.close()}

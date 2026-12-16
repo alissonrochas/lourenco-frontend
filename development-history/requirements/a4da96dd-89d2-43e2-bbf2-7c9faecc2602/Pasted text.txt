@@ -1,0 +1,396 @@
+# CODEX — ETAPA 9: AUDITORIA DE SEGURANÇA E PREPARAÇÃO PARA PRODUÇÃO
+
+## 1. Contexto do projeto
+
+Estamos desenvolvendo a aplicação Lourenço Barbearia, com dois repositórios:
+
+**Frontend**
+https://github.com/alissonrochas/lourenco-frontend
+
+Stack: React, TypeScript e Vite.
+
+**Backend**
+https://github.com/alissonrochas/lourenco-backend
+
+Stack: AdonisJS, Lucid e SQLite.
+
+As etapas anteriores já foram integradas à `main`:
+
+- Agendamento público de clientes.
+- Autenticação e autorização administrativa.
+- Consulta e cancelamento de reservas.
+- Gestão de serviços e preços.
+- Gestão de horários semanais, intervalos e bloqueios por data.
+- Testes E2E reais com Playwright e SQLite.
+- Controle de concorrência administrativa com ETag/If-Match.
+
+Últimos merges confirmados:
+
+- Backend PR #15: `15fda381bd1faa83775b7fe59f2f0cc41a74abd0`
+- Frontend PR #8: `0af252f9191b625cdfbbc3500305604b20008d86`
+
+O sistema está funcional, mas ainda não foi considerado pronto para produção.
+
+## 2. Objetivo desta etapa
+
+Realizar uma auditoria técnica completa para determinar o nível de preparação da aplicação para uso real.
+
+**Nesta primeira fase, NÃO implementar correções.**
+
+O trabalho deve ser investigativo, baseado em evidências verificáveis do código e das configurações existentes.
+
+Não assumir que uma vulnerabilidade existe sem demonstrar evidência.
+
+Não classificar como seguro algo que não foi efetivamente verificado.
+
+Distinguir:
+
+1. Problemas confirmados no código.
+2. Riscos condicionais à configuração de produção.
+3. Melhorias recomendadas.
+4. Funcionalidades futuras que não bloqueiam o lançamento.
+
+## 3. Preservação do ambiente
+
+Antes de qualquer operação:
+
+- Inspecionar o estado dos dois repositórios.
+- Confirmar branches e commits.
+- Identificar alterações locais.
+- Preservar `.env`, bancos SQLite, lockfiles e arquivos não rastreados.
+- Não sobrescrever alterações existentes.
+- Não executar migrations no banco original.
+- Não limpar caches, containers ou diretórios de dados sem autorização.
+- Não realizar merge.
+- Não publicar a aplicação.
+
+Os testes devem utilizar bancos descartáveis e ambientes isolados.
+
+Não imprimir valores de segredos, senhas, tokens ou dados pessoais.
+
+## 4. Auditoria de autenticação e autorização
+
+Investigar:
+
+- Login administrativo.
+- Criação e encerramento de sessões.
+- Regeneração do identificador de sessão após autenticação.
+- Invalidação da sessão no logout.
+- Cookies HttpOnly, Secure e SameSite.
+- Proteção contra session fixation.
+- Proteção CSRF.
+- Validação de permissões em cada rota administrativa.
+- Revogação de privilégios durante uma sessão ativa.
+- Criação e promoção de administradores.
+- Comportamento dos seeders em produção.
+- Rate limiting do login.
+- Resistência à enumeração de usuários.
+- Tratamento de credenciais inválidas.
+
+Verificar especialmente se existe alguma configuração que permita acesso administrativo indevido.
+
+Apresentar arquivos e linhas relevantes.
+
+## 5. Auditoria da API pública
+
+Analisar:
+
+- Cadastro de clientes.
+- Consulta de serviços.
+- Consulta de disponibilidade.
+- Criação de reservas.
+- Validação de nome e telefone.
+- Normalização dos dados.
+- Limites de requisições.
+- Prevenção de reservas duplicadas.
+- Concorrência entre solicitações.
+- Integridade das reservas.
+- Tratamento de erros.
+- Exposição desnecessária de informações.
+- Possibilidade de abuso automatizado.
+
+Verificar se uma pessoa consegue criar reservas em excesso, consultar dados privados ou manipular campos não autorizados.
+
+Avaliar a ausência de idempotência pública e seus riscos.
+
+Não implementar CAPTCHA ou serviços externos sem demonstrar necessidade.
+
+## 6. Auditoria do banco de dados
+
+O projeto utiliza SQLite.
+
+Avaliar:
+
+- Configuração de conexão.
+- Integridade referencial.
+- Constraints e índices.
+- Transações.
+- Concorrência de escrita.
+- WAL e busy timeout, quando aplicável.
+- Estratégia de migrations.
+- Persistência dos arquivos.
+- Localização do banco no ambiente de produção.
+- Backup e restauração.
+- Recuperação após falhas.
+- Crescimento esperado dos dados.
+- Proteção contra perda de reservas.
+
+Determinar se SQLite é adequado ao estágio atual da aplicação.
+
+Não recomendar PostgreSQL apenas por ser uma alternativa mais comum em produção.
+
+Caso uma migração seja recomendada, explicar exatamente quais limitações do projeto justificariam essa decisão.
+
+## 7. Auditoria de disponibilidade e calendário
+
+Revisar:
+
+- Cálculo de disponibilidade.
+- Timezone `America/Sao_Paulo`.
+- Blocos efetivos de 60 minutos.
+- Reservas confirmadas.
+- Cancelamentos.
+- Intervalos e bloqueios.
+- Conflitos de concorrência.
+- ETag/If-Match.
+- Clientes legados sem precondição.
+- Persistência de configurações.
+- Proteção de snapshots históricos.
+
+Verificar se mudanças administrativas podem gerar inconsistências na oferta pública ou nas reservas existentes.
+
+Avaliar cenários de corrida entre reserva pública e alteração de horários.
+
+## 8. Auditoria do frontend
+
+Inspecionar:
+
+- Validação de formulários.
+- Tratamento de respostas da API.
+- Tratamento de falhas de rede.
+- Respostas incertas após operações de escrita.
+- Exposição de dados sensíveis.
+- Armazenamento local.
+- Gestão de sessão.
+- Navegação administrativa.
+- Acessibilidade.
+- Responsividade.
+- Tratamento de erros inesperados.
+- Configuração de variáveis Vite.
+- Bundle de produção.
+- Dependências e bibliotecas utilizadas.
+
+Verificar se alguma configuração sensível está sendo incorporada ao bundle público.
+
+Não considerar uma variável secreta apenas porque possui um nome relacionado à API; avaliar seu conteúdo e finalidade.
+
+## 9. Infraestrutura e deploy
+
+Investigar a preparação para hospedagem real.
+
+Avaliar:
+
+- Build de produção.
+- Variáveis de ambiente obrigatórias.
+- Configuração CORS.
+- HTTPS.
+- Reverse proxy.
+- TRUST_PROXY.
+- Cookies entre frontend e backend.
+- Headers de segurança.
+- CSP, quando aplicável.
+- Exposição de ETag e Retry-After.
+- Persistência do SQLite.
+- Health checks.
+- Logs.
+- Tratamento de erros 500.
+- Reinício do processo.
+- Recuperação após falhas.
+- Configuração de domínio e subdomínios.
+
+Propor uma arquitetura de deploy adequada ao tamanho atual da aplicação.
+
+Priorizar baixo custo, simplicidade operacional e segurança.
+
+Não contratar, publicar ou configurar serviços externos nesta etapa.
+
+## 10. Dependências e vulnerabilidades
+
+Inspecionar os manifests e lockfiles existentes.
+
+Executar auditorias de dependências quando possível, respeitando o ambiente.
+
+Classificar os achados por:
+
+- Dependência de produção ou desenvolvimento.
+- Vulnerabilidade explorável ou apenas potencial.
+- Gravidade.
+- Existência de correção compatível.
+- Risco de regressão na atualização.
+
+Não executar `npm audit fix --force`.
+
+Não atualizar indiscriminadamente dependências.
+
+Não alterar lockfiles nesta fase.
+
+## 11. TypeScript e qualidade do código
+
+O backend possui oito diagnósticos preexistentes relacionados ao Inertia.
+
+Investigar:
+
+- Arquivos envolvidos.
+- Causa exata.
+- Possibilidade de correção sem modificar regras de negócio.
+- Se os erros afetam o build ou execução.
+- Se o Inertia é utilizado efetivamente.
+- Se há código ou configuração desnecessária.
+
+Não remover o Inertia sem demonstrar que é seguro.
+
+Verificar também:
+
+- Lint.
+- Build.
+- Typecheck.
+- Testes unitários.
+- Testes funcionais.
+- Testes E2E reais.
+
+Documentar resultados executados, sem presumir sucesso com base em relatórios anteriores.
+
+## 12. Integração contínua
+
+Verificar se os repositórios possuem workflows GitHub Actions.
+
+Caso não existam, propor uma estratégia mínima de CI para:
+
+**Frontend**
+- Instalação reproduzível.
+- Lint.
+- Typecheck.
+- Testes.
+- Build.
+
+**Backend**
+- Instalação reproduzível.
+- Lint.
+- Typecheck.
+- Testes unitários e funcionais.
+- Build.
+
+**Integração**
+- Testes Playwright com backend real.
+- SQLite descartável.
+- Isolamento de segredos.
+- Artefatos de falha.
+- Proteção contra publicação acidental.
+
+Avaliar custo de execução e complexidade.
+
+Nesta fase, apenas propor os workflows. Não criá-los ainda.
+
+## 13. Classificação de riscos
+
+Para cada achado, apresentar:
+
+- Identificador.
+- Descrição.
+- Evidência técnica.
+- Arquivo e linha.
+- Impacto.
+- Probabilidade ou condições de exploração.
+- Severidade.
+- Correção recomendada.
+- Esforço estimado.
+- Necessidade de correção antes da produção.
+
+Utilizar a classificação:
+
+**P0 — Crítico:** risco imediato de comprometimento grave ou perda de dados.
+
+**P1 — Alto:** deve ser corrigido antes do lançamento.
+
+**P2 — Médio:** importante, mas pode ser planejado conforme o risco.
+
+**P3 — Baixo:** melhoria ou dívida técnica não bloqueante.
+
+Evitar exagerar severidades.
+
+## 14. Relatório final obrigatório
+
+Produzir um relatório Markdown em:
+
+`docs/production-readiness-audit.md`
+
+Se a documentação precisar ficar em um único repositório, preferir o backend e incluir referências ao frontend.
+
+O relatório deve conter:
+
+1. Resumo executivo.
+2. Estado atual da arquitetura.
+3. Funcionalidades verificadas.
+4. Problemas confirmados.
+5. Riscos de configuração de produção.
+6. Segurança da autenticação.
+7. Segurança da API pública.
+8. Integridade do banco e das reservas.
+9. Segurança do calendário.
+10. Frontend.
+11. Dependências.
+12. Infraestrutura e deploy.
+13. TypeScript e testes.
+14. CI/CD.
+15. Matriz de riscos P0–P3.
+16. Plano de correções priorizado.
+17. Critérios objetivos para autorizar produção.
+
+Para cada afirmação técnica importante, fornecer evidência verificável.
+
+Não incluir valores de segredos ou dados reais de clientes.
+
+## 15. Entrega e controle de mudanças
+
+Criar uma branch exclusivamente para documentação:
+
+`audit/production-readiness`
+
+Abrir uma PR no backend contendo apenas o relatório de auditoria e eventuais documentos auxiliares estritamente necessários.
+
+**Não modificar código de produção nesta fase.**
+
+Não realizar merge.
+
+Ao concluir, responder com:
+
+- Link da PR.
+- Commit.
+- Quantidade de achados P0, P1, P2 e P3.
+- Os cinco riscos mais relevantes.
+- Resultado das verificações executadas.
+- Diagnóstico dos oito erros do Inertia.
+- Recomendação de arquitetura de deploy.
+- Plano de correção dividido em fases.
+- Avaliação final: pronto, pronto com ressalvas ou não pronto para produção.
+
+Se algum teste não puder ser executado, informar a limitação e a razão.
+
+Aguardar revisão técnica e autorização antes de implementar correções.
+
+## 16. Princípio orientador
+
+A aplicação será utilizada por uma barbearia real.
+
+Nosso objetivo não é criar uma infraestrutura corporativa desnecessariamente complexa, mas garantir que o sistema seja:
+
+- Seguro.
+- Confiável.
+- Simples de manter.
+- Econômico.
+- Recuperável em caso de falha.
+- Adequado ao volume esperado de uma barbearia.
+
+Não adicionar complexidade sem justificativa.
+
+**Auditar primeiro. Corrigir depois. Publicar somente após validação.**

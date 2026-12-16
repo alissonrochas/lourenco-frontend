@@ -1,0 +1,439 @@
+diff --git a/docs/admin-schedule-management.md b/docs/admin-schedule-management.md
+index a4c4b4d..ea7aaba 100644
+--- a/docs/admin-schedule-management.md
++++ b/docs/admin-schedule-management.md
+@@ -116,3 +116,8 @@ O primeiro recorte encontrou uma ambiguidade entre rótulos e opções dos selec
+ Os hashes de ambientes, lockfiles, shim local e banco original são comparados com a inspeção inicial; o runner gera `test-results/preservation.json`. Banco de desenvolvimento preservado: SHA-256 `cea95f27de3c157bff456a5aab8152c26b88de8ead86008c4edf2bea74ffdbe6`. Capturas fictícias, traces e logs ficam ignorados pelo Git. Nenhuma branch antiga é removida.
+ 
+ Limites: consulta visual por uma data, sem agenda mensal; bloqueios em horas cheias, intervalos de 10 em 10 minutos, horários de atendimento de 30 em 30 minutos; versões globais da semana podem gerar conflitos conservadores; escritores legados sem If-Match não têm proteção otimista; a configuração de produção deve preservar ETag/If-Match no proxy. Permanecem HTTPS/Secure, TRUST_PROXY, navegadores/dispositivos físicos e rate limiting distribuído como validações/evoluções separadas. Não foram implementados reagendamento, duração variável, profissionais ou notificações.
++
++
++### Integração na PR14 estabilizada
++
++A navegação aprovada mantém `Config.` com a indicação de funcionalidade em desenvolvimento; não oferece o editor `ScheduleDashboard`. Os cenários T1–T6 foram reativados em desktop/mobile por `e2e/fixtures/calendar-integration.html`, uma entrada exclusivamente de desenvolvimento que monta o componente existente **após confirmar a sessão real**. Leituras, alterações, cookies, CSRF, `If-Match`, concorrência, rollback e reconciliação continuam usando o backend e SQLite descartáveis. A página não integra o build de produção e não constitui uma funcionalidade nova do painel. Os testes comprovam a integração do editor retido, não que o editor esteja acessível pela navegação de produção. A decisão de disponibilizá-lo fica para etapa aprovada separadamente.
+diff --git a/docs/public-booking-flow.md b/docs/public-booking-flow.md
+index c8f37e1..42d951d 100644
+--- a/docs/public-booking-flow.md
++++ b/docs/public-booking-flow.md
+@@ -20,7 +20,7 @@ A rota `/` consome o backend Adonis existente sem criar conta de cliente. O form
+ 
+ Ao entrar em **Data**, o primeiro dia aceito vem escolhido e seus horários são consultados; escolher outro dia no carrossel consulta os horários na mesma tela. Mudanças de serviço/data invalidam a seleção de horário. Cada consulta tem AbortController e verificação da geração/data atual: resposta antiga não substitui a nova, mesmo que o transporte simulado ignore abort. Não há polling regular da API nem retry automático de POST. Uma checagem local por minuto e eventos de foco/visibilidade consultam novamente os limites quando muda a data estimada em São Paulo; o mesmo prazo de Retry-After é respeitado. Voltar às etapas mantém os dados enquanto a página estiver montada; voltar dos dados de contato para **Data** mantém o horário; voltar para **Serviço** o limpa, e a disponibilidade é consultada de novo ao avançar.
+ 
+-Nos dados de contato, o telefone vem antes do nome. Com um telefone completo e após uma pausa de 400 ms na digitação, `POST /api/customers/lookup` busca o nome cadastrado, no máximo 20 vezes por IP a cada 10 minutos. O nome encontrado só preenche o campo vazio: um nome digitado não é trocado. Se o telefone mudar, sai somente o nome preenchido pela busca. Respostas de outro telefone ou recebidas fora dessa tela são ignoradas. Se a busca falhar ou atingir o limite, o cliente digita o nome. Quem informa o telefone completo de um cliente vê o nome dele; não há lista nem sugestão de telefones.
++Nos dados de contato, o telefone vem antes do nome, mas não é usado para consultar cadastros. O cliente informa o próprio nome em cada agendamento; nenhum nome é recuperado do backend a partir do telefone. Atributos nativos `autocomplete` continuam sob controle do navegador. O endpoint legado `POST /api/customers/lookup` permanece compatível com consumidores antigos, respondendo `{ "data": { "name": null } }` para qualquer telefone válido, cadastrado ou não, sem consultar clientes. Mantém validação, CSRF, limite de requisições e `Cache-Control: no-store`. Um telefone conhecido não comprova sua posse; rate limiting não torna segura a divulgação de nomes. Recuperar dados cadastrais exigiria decisão de produto e verificação de posse, fora desta correção.
+ 
+ A reserva de um telefone já cadastrado continua no cliente existente e não altera o nome salvo, mesmo que outro nome seja digitado.
+ 
+diff --git a/e2e/booking-selection.e2e.ts b/e2e/booking-selection.e2e.ts
+index 339c1e1..f0ad33a 100644
+--- a/e2e/booking-selection.e2e.ts
++++ b/e2e/booking-selection.e2e.ts
+@@ -43,6 +43,8 @@ const test = base.extend<{ integration: FixtureInfo; mode: string }>({
+   ],
+ })
+ async function noOverflow(page: Page) {
++  // Font swapping changes the intrinsic width of the brand; measure the final font too.
++  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+ }
+ async function selectDate(page: Page, date: string) {
+diff --git a/e2e/real-integration.e2e.ts b/e2e/real-integration.e2e.ts
+index 9d6e490..5a6760b 100644
+--- a/e2e/real-integration.e2e.ts
++++ b/e2e/real-integration.e2e.ts
+@@ -178,7 +178,7 @@ test('A2 — several services reserve whole 30-minute slots together', async ({
+   await page.getByRole('button', { name: 'Revisar agendamento' }).click()
+   await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
+   await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
+-  // The same phone now brings the registered name.
++  // A known phone must not disclose its registered name on a new public booking.
+   await page.getByRole('button', { name: 'Voltar ao início' }).click()
+   await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
+   await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+@@ -186,7 +186,8 @@ test('A2 — several services reserve whole 30-minute slots together', async ({
+   await page.getByRole('radio', { name: '09:00', exact: true }).check()
+   await page.getByRole('button', { name: 'Próximo', exact: true }).click()
+   await page.getByLabel('Telefone', { exact: true }).fill('(71) 99999-9999')
+-  await expect(page.getByLabel('Nome completo')).toHaveValue('Cliente E2E')
++  await expect(page.getByLabel('Nome completo')).toHaveValue('')
++  await page.getByLabel('Nome completo').fill('Nome informado novamente')
+   const booked = rows('SELECT * FROM bookings')[0]
+   expect(Number(booked.ends_at_utc) - Number(booked.starts_at_utc)).toBe(90 * 60000)
+   expect(booked.service_price_cents_snapshot).toBe(7500)
+@@ -719,9 +720,46 @@ test('S4 — lost real creation response blocks writes until server reconciliati
+   expect(sent).toBe(1)
+ })
+ 
++test('N1 — customer registration returns keyboard focus and public phones never reveal names', async ({ page, integration }) => {
++  await login(page)
++  await page.getByRole('button', { name: 'Clientes', exact: true }).click()
++  await page.getByRole('button', { name: 'Adicionar cliente', exact: true }).click()
++  await expect(page.getByRole('heading', { name: 'Novo cliente', exact: true })).toBeFocused()
++  await page.getByLabel('Nome do cliente', { exact: true }).fill('Cliente Privado E2E')
++  await page.getByLabel('Telefone com DDD', { exact: true }).fill('71987654321')
++  const saved = page.waitForResponse(r => new URL(r.url()).pathname === '/api/admin/customers' && r.request().method() === 'POST')
++  await page.getByRole('button', { name: 'Salvar cliente', exact: true }).click()
++  expect((await saved).status()).toBe(201)
++  await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeFocused()
++  await expect(page.getByRole('list', { name: 'Clientes', exact: true })).toContainText('Cliente Privado E2E')
++  const customer = rows('SELECT * FROM customers WHERE phone_normalized=?', ['71987654321'])[0]
++  const lookups: string[] = []
++  page.on('request', r => { if (new URL(r.url()).pathname === '/api/customers/lookup') lookups.push(r.method()) })
++  await page.goto('/')
++  await page.getByRole('checkbox', { name: /Corte E2E/ }).check()
++  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
++  await pickDay(page, integration.date)
++  await page.getByRole('radio', { name: '09:00', exact: true }).check()
++  await page.getByRole('button', { name: 'Próximo', exact: true }).click()
++  await page.getByLabel('Telefone', { exact: true }).fill('71987654321')
++  await expect(page.getByLabel('Nome completo')).toHaveValue('')
++  await expect(page.getByText('Cliente Privado E2E', { exact: true })).toHaveCount(0)
++  await page.getByLabel('Nome completo').fill('Nome informado pelo visitante')
++  await page.getByRole('button', { name: 'Revisar agendamento' }).click()
++  const response = page.waitForResponse(r => new URL(r.url()).pathname === '/api/bookings' && r.request().method() === 'POST')
++  await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
++  const created = await response
++  expect(created.status()).toBe(201)
++  expect(JSON.stringify(await created.json())).not.toContain('Cliente Privado E2E')
++  await expect(page.getByRole('heading', { name: 'Seu agendamento foi realizado com sucesso!' })).toBeVisible()
++  expect(lookups).toEqual([])
++  expect(rows('SELECT * FROM customers WHERE id=?', [customer.id])[0]).toEqual(customer)
++})
++
+ async function schedule(page: Page, info: FixtureInfo) {
+-  test.skip(true, 'Config. shows "Em desenvolvimento": no screen opens the hours editor for now.')
+-  await page.getByRole('button', { name: 'Config.', exact: true }).click()
++  // Exercise the retained editor without adding an unapproved production navigation entry.
++  // This dev-only fixture verifies the real session before rendering the editor.
++  await page.goto('/e2e/fixtures/calendar-integration.html')
+   await expect(page.getByLabel('Dia da semana')).toBeVisible()
+   const response = await page.request.get(`${env.backendURL}/api/availability?date=${info.date}`)
+   const body = await response.json()
+diff --git a/src/components/admin/CustomersDashboard.tsx b/src/components/admin/CustomersDashboard.tsx
+index 941df79..1898d78 100644
+--- a/src/components/admin/CustomersDashboard.tsx
++++ b/src/components/admin/CustomersDashboard.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useRef, useState } from 'react'
++import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+ import { CalendarCheck, CalendarPlus, Plus, Search, Star, UserPlus, Users } from 'lucide-react'
+ import { Feedback } from '@/components/Feedback'
+ import { Button } from '@/components/ui/button'
+@@ -68,7 +68,8 @@ export function CustomersDashboard({
+     return () => controller.abort()
+   }, [attempt, onDenied])
+ 
+-  useEffect(() => {
++  // Commit focus before paint, rather than leaving it on the removed form control.
++  useLayoutEffect(() => {
+     if (shown.current === form) return
+     shown.current = form
+     // The list and the forms replace each other, so each one starts at its title.
+diff --git a/src/components/admin/ProfileMenu.tsx b/src/components/admin/ProfileMenu.tsx
+index 28e204a..29e1c95 100644
+--- a/src/components/admin/ProfileMenu.tsx
++++ b/src/components/admin/ProfileMenu.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useRef } from 'react'
++import { useLayoutEffect, useRef } from 'react'
+ import { CircleUserRound } from 'lucide-react'
+ import { Button } from '@/components/ui/button'
+ import type { AdminUser } from '@/lib/api'
+@@ -13,7 +13,8 @@ export function ProfileMenu({
+   onLogout: () => void
+ }) {
+   const menu = useRef<HTMLDetailsElement>(null)
+-  useEffect(() => {
++  // Be ready for the first interaction as soon as the menu is painted.
++  useLayoutEffect(() => {
+     function close(event: PointerEvent) {
+       if (!menu.current?.contains(event.target as Node)) menu.current?.removeAttribute('open')
+     }
+diff --git a/src/hooks/usePublicBooking.ts b/src/hooks/usePublicBooking.ts
+index ae29d9c..0bc105e 100644
+--- a/src/hooks/usePublicBooking.ts
++++ b/src/hooks/usePublicBooking.ts
+@@ -7,15 +7,12 @@ import {
+   BookingOutcomeUnknownError,
+   createPublicBooking,
+   errorMessage,
+-  findCustomerName,
+   getPublicAvailability,
+   getPublicServices,
+ } from '@/lib/api'
+ import {
+   contactError,
+   dateWithinPolicy,
+-  isValidPhone,
+-  phoneDigits,
+   todayInSaoPaulo,
+   MAX_BOOKING_SERVICES,
+   type BookingPolicy,
+@@ -31,8 +28,6 @@ const INVALID_DATE =
+   'Escolha uma data válida dentro do período informado pela barbearia.'
+ const SLOT_CHANGED =
+   'Este horário acabou de ficar indisponível. Atualize os horários e escolha outro. Seus dados foram mantidos.'
+-/** Waits for a pause in typing before looking for the name. */
+-const LOOKUP_DELAY = 400
+ const retryAt = (error: unknown) =>
+   error instanceof ApiError && error.status === 429
+     ? Date.now() + (error.retryAfterSeconds ?? 60) * 1000
+@@ -55,8 +50,6 @@ export function usePublicBooking() {
+   const [slotsRetryAt, setSlotsRetryAt] = useState(0)
+   const [name, setNameValue] = useState('')
+   const [phone, setPhoneValue] = useState('')
+-  // The name that came from the phone, until the customer changes it.
+-  const [foundName, setFoundName] = useState('')
+   const [error, setError] = useState<string | null>(null)
+   const [pending, setPending] = useState(false)
+   const [postRetryAt, setPostRetryAt] = useState(0)
+@@ -71,8 +64,6 @@ export function usePublicBooking() {
+   const slotsRequest = useRef<AbortController | null>(null)
+   const serviceRequest = useRef<AbortController | null>(null)
+   const postRequest = useRef<AbortController | null>(null)
+-  const lookedUp = useRef('')
+-  const lookupRetryAt = useRef(0)
+   const generation = useRef(0)
+   const currentPolicy = useRef<BookingPolicy | null>(null)
+   const currentDate = useRef('')
+@@ -209,30 +200,6 @@ export function usePublicBooking() {
+     // Initial catalogue and lifecycle listeners only; callbacks read current refs.
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [])
+-  const digits = isValidPhone(phone) ? phoneDigits(phone) : ''
+-  useEffect(() => {
+-    // Only on the contact stage, so the name never changes during the review.
+-    if (step !== 2 || !digits || digits === lookedUp.current) return
+-    const controller = new AbortController()
+-    const timer = setTimeout(async () => {
+-      if (Date.now() < lookupRetryAt.current) return
+-      try {
+-        const found = await findCustomerName(digits, controller.signal)
+-        if (controller.signal.aborted) return
+-        lookedUp.current = digits
+-        if (!found) return
+-        setFoundName(found)
+-        setNameValue((current) => (current.trim() ? current : found))
+-      } catch (failure) {
+-        // This only saves typing: without an answer, the customer types the name.
+-        if (!controller.signal.aborted) lookupRetryAt.current = retryAt(failure)
+-      }
+-    }, LOOKUP_DELAY)
+-    return () => {
+-      clearTimeout(timer)
+-      controller.abort()
+-    }
+-  }, [step, digits])
+   resume.current = () => {
+     if (
+       step < 1 ||
+@@ -251,17 +218,10 @@ export function usePublicBooking() {
+   }
+   function setName(value: string) {
+     setNameValue(value)
+-    setFoundName('')
+     clearRefusal()
+   }
+   function setPhone(value: string) {
+     setPhoneValue(value)
+-    if (phoneDigits(value) !== phoneDigits(phone)) {
+-      lookedUp.current = ''
+-      // Another phone may be another person's. A typed name stays.
+-      if (foundName && name === foundName) setNameValue('')
+-      setFoundName('')
+-    }
+     clearRefusal()
+   }
+   function toggleService({ id }: PublicService) {
+@@ -449,8 +409,6 @@ export function usePublicBooking() {
+         setConfirmation(result)
+         setNameValue('')
+         setPhoneValue('')
+-        setFoundName('')
+-        lookedUp.current = ''
+       }
+     } catch (failure) {
+       if (!alive.current) return
+@@ -519,7 +477,6 @@ export function usePublicBooking() {
+     slotsRetryAt,
+     name,
+     phone,
+-    nameFound: !!foundName && name === foundName,
+     error,
+     pending,
+     postRetryAt,
+diff --git a/src/index.css b/src/index.css
+index b2670b5..3012fff 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -200,7 +200,8 @@ body {
+ /* Shared shell and public booking controls. */
+ .site-shell { min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-body); }
+ .site-header { min-height: 5.25rem; max-width: 75rem; margin: auto; padding: var(--space-4) 1.75rem; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+-.site-brand { display: flex; gap: var(--space-3); align-items: center; min-height: var(--control-compact); font-size: .9375rem; letter-spacing: .14em; font-weight: 650; color: var(--foreground); text-decoration: none; }
++.site-brand { min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; min-height: var(--control-compact); font-size: .9375rem; letter-spacing: .14em; font-weight: 650; color: var(--foreground); text-decoration: none; }
++.site-brand > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+ .site-brand small { display: block; margin-top: 4px; letter-spacing: .22em; font-size: .75rem; color: var(--accent-foreground); }
+ .brand-monogram { font-family: var(--font-editorial); border: 1px solid var(--gold); width: 2.25rem; height: 2.75rem; flex-shrink: 0; display: grid; place-items: center; font-size: 1.75rem; font-weight: 400; }
+ .site-content { max-width: 1200px; margin: 12px auto 32px; padding: 0 28px; }
+@@ -213,7 +214,7 @@ body {
+ .booking-stage legend { font-size: 1.125rem; font-weight: 600; margin-bottom: 18px; }
+ .booking-stage > p { line-height: 1.65; }
+ .service-options { display: grid; gap: 12px; }
+-.service-option { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); min-height: 5.5rem; cursor: pointer; }
++.service-option { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); min-height: 5.5rem; cursor: pointer; }
+ .service-option:has(input:focus-visible), .slot-option:has(input:focus-visible) { outline: 3px solid var(--ring); outline-offset: 4px; }
+ .service-option:has(input:disabled), .slot-option:has(input:disabled) { cursor: default; opacity: var(--disabled-opacity); }
+ .slot-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: var(--space-3); }
+diff --git a/src/lib/api.ts b/src/lib/api.ts
+index 294dc70..869a346 100644
+--- a/src/lib/api.ts
++++ b/src/lib/api.ts
+@@ -184,15 +184,6 @@ export async function submitCustomer(name: string, phone: string) {
+   return payload.message || 'Solicitação recebida.'
+ }
+ 
+-/** The name registered with this whole phone number, or null. */
+-export async function findCustomerName(phone: string, signal?: AbortSignal) {
+-  const payload = await requestJson<{ data?: { name?: unknown } }>(
+-    '/api/customers/lookup', 'Não foi possível buscar o nome.', { ...jsonBody({ phone }), signal },
+-  )
+-  const name = payload.data?.name
+-  return typeof name === 'string' && name.trim() ? name.trim() : null
+-}
+-
+ function adminUser(payload: { user?: AdminUser }) {
+   if (!payload.user || payload.user.role !== 'admin') {
+     throw new Error('Não foi possível confirmar a sessão administrativa.')
+diff --git a/src/pages/PublicPage.test.tsx b/src/pages/PublicPage.test.tsx
+index 20db76f..a176ded 100644
+--- a/src/pages/PublicPage.test.tsx
++++ b/src/pages/PublicPage.test.tsx
+@@ -325,102 +325,32 @@ const lookups = (mock: ReturnType<typeof mockApi>) =>
+     .map(([, init]) => JSON.parse(init?.body as string).phone)
+ const pause = () => act(() => vi.advanceTimersByTimeAsync(500))
+ 
+-it('fills in the name of a registered phone once it is complete, and never a typed name', async () => {
+-  const mock = mockApi((url, init) =>
++it('keeps names private: typing a phone never queries customer records or fills a name', async () => {
++  const mock = mockApi((url) =>
+     url.pathname === '/api/customers/lookup'
+-      ? json({
+-          data: {
+-            name: String(init?.body).includes('71999999999')
+-              ? 'Ana Prado'
+-              : null,
+-          },
+-        })
++      ? json({ data: { name: 'Nome privado que nunca deve ser consultado' } })
+       : undefined,
+   )
+   open()
+   await details()
+   vi.useFakeTimers()
+-  typePhone('(71) 9999')
+-  await pause()
+-  expect(lookups(mock)).toEqual([])
+-  typePhone('(71) 99999-999')
+-  typePhone('(71) 99999-9999')
+-  await pause()
+-  expect(lookups(mock)).toEqual(['71999999999'])
+-  expect(nameField().value).toBe('Ana Prado')
+-  expect(screen.getByRole('status').textContent).toBe(
+-    'Nome preenchido pelo telefone.',
+-  )
+-  // The same number in another format is not another phone.
+   typePhone('71999999999')
+-  fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
+-  fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+-  await pause()
+-  expect(lookups(mock)).toHaveLength(1)
+-  expect(nameField().value).toBe('Ana Prado')
+-  // Another phone must not keep the name of the first one.
+-  typePhone('71988888888')
+-  expect(nameField().value).toBe('')
+   await pause()
++  expect(lookups(mock)).toEqual([])
+   expect(nameField().value).toBe('')
++  fireEvent.submit(screen.getByRole('form', { name: 'Agendamento público' }))
++  expect(screen.getByRole('alert')).toBeTruthy()
++  expect(screen.queryByRole('button', { name: 'Confirmar agendamento' })).toBeNull()
+   fireEvent.change(nameField(), { target: { value: 'Nome digitado' } })
+-  typePhone('71999999999')
+-  await pause()
+-  expect(nameField().value).toBe('Nome digitado')
+-  typePhone('71977777777')
+-  expect(nameField().value).toBe('Nome digitado')
+-})
+-
+-it('ignores the name of a previous phone and a name that arrives during the review', async () => {
+-  const answers: ReturnType<typeof deferred<Response>>[] = []
+-  mockApi((url) => {
+-    if (url.pathname !== '/api/customers/lookup') return
+-    answers.push(deferred<Response>())
+-    return answers.at(-1)!.promise
+-  })
+-  open()
+-  await details()
+-  vi.useFakeTimers()
+-  typePhone('71999999999')
+-  await pause()
+   typePhone('71988888888')
+   await pause()
+-  await act(async () =>
+-    answers[0].resolve(json({ data: { name: 'Ana Prado' } })),
+-  )
+-  expect(nameField().value).toBe('')
+-  fireEvent.change(nameField(), { target: { value: 'Rui Melo' } })
++  expect(nameField().value).toBe('Nome digitado')
++  expect(lookups(mock)).toEqual([])
+   fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
+-  await act(async () =>
+-    answers[1].resolve(json({ data: { name: 'Outra pessoa' } })),
+-  )
+-  expect(screen.getByText('Rui Melo')).toBeTruthy()
+-  expect(screen.queryByText('Outra pessoa')).toBeNull()
++  expect(screen.getByText('Nome digitado')).toBeTruthy()
++  expect(screen.queryByText('Nome privado que nunca deve ser consultado')).toBeNull()
+ })
+ 
+-it.each([429, 500])(
+-  'lets the customer type the name when the lookup answers %s',
+-  async (status) => {
+-    const mock = mockApi((url) =>
+-      url.pathname === '/api/customers/lookup'
+-        ? json({}, status, { 'Retry-After': '300' })
+-        : undefined,
+-    )
+-    open()
+-    await details()
+-    vi.useFakeTimers()
+-    typePhone('71999999999')
+-    await pause()
+-    expect(screen.queryByRole('alert')).toBeNull()
+-    typePhone('71988888888')
+-    await pause()
+-    expect(lookups(mock)).toHaveLength(status === 429 ? 1 : 2)
+-    fireEvent.change(nameField(), { target: { value: 'Rui Melo' } })
+-    fireEvent.click(screen.getByRole('button', { name: 'Revisar agendamento' }))
+-    expect(screen.getByText('Rui Melo')).toBeTruthy()
+-  },
+-)
+-
+ it('409 invalidates the slot, preserves contact, and refreshes availability only on explicit request', async () => {
+   const mock = mockApi((url) =>
+     url.pathname === '/api/bookings' ? json({}, 409) : undefined,
+diff --git a/src/pages/PublicPage.tsx b/src/pages/PublicPage.tsx
+index 8277ae4..df24fa3 100644
+--- a/src/pages/PublicPage.tsx
++++ b/src/pages/PublicPage.tsx
+@@ -262,9 +262,6 @@ export function PublicPage() {
+                 maxLength={120}
+                 required
+               />
+-              <p className="sr-only" role="status">
+-                {flow.nameFound && 'Nome preenchido pelo telefone.'}
+-              </p>
+             </>
+           )}
+           {flow.step === 3 && flow.slot && (

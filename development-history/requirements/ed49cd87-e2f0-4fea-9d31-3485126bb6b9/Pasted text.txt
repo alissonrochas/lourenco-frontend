@@ -1,0 +1,195 @@
+# Codex — Etapa 7: Gestão Administrativa de Serviços
+
+## Contexto do projeto
+
+Estamos desenvolvendo a aplicação Lourenço Barbearia, composta por dois repositórios:
+
+- Frontend: `alissonrochas/lourenco-frontend` — React, TypeScript, Vite e componentes existentes.
+- Backend: `alissonrochas/lourenco-backend` — AdonisJS, Lucid e SQLite.
+
+As PRs anteriores foram integradas à `main`, incluindo o painel administrativo de reservas e a infraestrutura de testes E2E reais.
+
+**Objetivo:** permitir que o administrador gerencie os serviços oferecidos pela barbearia diretamente pela interface administrativa.
+
+Nesta etapa, priorize alterações no frontend. Utilize os endpoints existentes do backend, sem modificar suas regras de negócio desnecessariamente.
+
+## 1. Inspeção obrigatória
+
+Antes de implementar:
+
+1. Confira o estado atual dos dois repositórios e suas branches.
+2. Atualize as referências da `main`, preservando quaisquer alterações locais.
+3. Examine os endpoints administrativos de serviços e seus validadores reais.
+4. Confira os contratos de criação, listagem, consulta e atualização.
+5. Examine o cliente HTTP, o gerenciamento de sessão, o CSRF e os componentes administrativos existentes.
+6. Leia a infraestrutura de testes E2E integrada na PR #6.
+
+Não invente contratos nem presuma que os campos aceitos são iguais aos campos retornados pela API.
+
+## 2. Funcionalidades
+
+### A — Listagem administrativa
+
+Criar uma seção **Serviços** no painel administrativo.
+
+Apresentar os serviços cadastrados, incluindo:
+
+- Nome.
+- Descrição, quando existente.
+- Preço formatado em reais.
+- Duração.
+- Estado ativo ou inativo.
+- Ações disponíveis.
+
+Utilizar `GET /api/admin/services`, respeitando a estrutura real da resposta.
+
+Os serviços inativos também devem aparecer na área administrativa, caso o contrato permita.
+
+### B — Cadastro de serviços
+
+Criar um formulário para cadastrar serviços utilizando:
+
+`POST /api/admin/services`
+
+Permitir informar os campos aceitos pelo backend, incluindo nome, descrição, preço e duração, conforme os validadores reais.
+
+Validar os dados antes do envio, sem substituir a validação obrigatória do servidor.
+
+Tratar corretamente erros HTTP, campos inválidos, conflitos e indisponibilidade.
+
+Após o sucesso, atualizar a listagem a partir do servidor.
+
+### C — Edição de serviços
+
+Permitir editar serviços existentes utilizando:
+
+`PATCH /api/admin/services/:id`
+
+A edição deve permitir modificar somente os campos autorizados pelo backend.
+
+Exigir confirmação explícita quando a alteração puder impactar a oferta pública de serviços.
+
+Não permitir que uma resposta antiga sobrescreva o estado de uma consulta mais recente.
+
+### D — Ativação e desativação
+
+Permitir ativar e desativar serviços utilizando o endpoint administrativo existente.
+
+Antes de desativar, apresentar uma confirmação clara.
+
+Um serviço inativo não deve aparecer como opção disponível para novos agendamentos, conforme a regra existente do backend.
+
+**Não excluir fisicamente serviços nesta etapa.**
+
+Preservar os relacionamentos e registros históricos.
+
+## 3. Preservação do histórico
+
+Esta é uma exigência importante.
+
+Reservas anteriores possuem informações históricas do serviço e do preço.
+
+Modificar nome, preço, descrição, duração ou disponibilidade de um serviço não deve alterar retroativamente os snapshots persistidos nas reservas existentes.
+
+Não implementar atualizações em massa nas reservas.
+
+Não modificar migrations ou schema sem justificativa técnica e autorização.
+
+Adicionar testes para comprovar a preservação do histórico, preferencialmente aproveitando os testes E2E com SQLite real.
+
+## 4. Interface e experiência
+
+Manter a identidade visual atual da Lourenço Barbearia:
+
+- Azul-marinho e dourado.
+- Visual premium, minimalista e consistente.
+- Responsividade em desktop e mobile.
+- Componentes e padrões existentes.
+- Formulários acessíveis.
+- Feedback claro de sucesso, carregamento e erro.
+
+Organizar a área administrativa para comportar futuras seções, como **Agenda**, **Serviços** e **Horários**, sem implementar funcionalidades de horários nesta etapa.
+
+Evitar duplicação de componentes e lógica de autenticação.
+
+## 5. Segurança e consistência
+
+Garantir:
+
+- Acesso somente após autenticação administrativa.
+- Reutilização do cliente HTTP e dos cookies de sessão.
+- Proteção CSRF nas operações de escrita.
+- Tratamento de 401, 403, 409, 422, 429 e 503, conforme o contrato real.
+- Remoção dos dados privados ao sair ou perder autorização.
+- Prevenção de envios duplicados.
+- Tratamento de respostas atrasadas e falhas de rede.
+- Ausência de credenciais ou dados sensíveis em logs e armazenamento local.
+
+Não desabilitar proteções para facilitar os testes.
+
+Em caso de resultado incerto após uma escrita, consultar novamente o estado do servidor antes de permitir uma nova operação potencialmente conflitante.
+
+## 6. Testes
+
+Executar os testes existentes e acrescentar cobertura para:
+
+1. Listagem de serviços ativos e inativos.
+2. Cadastro válido e inválido.
+3. Edição de nome, descrição, preço e duração.
+4. Ativação e desativação.
+5. Confirmação de operações sensíveis.
+6. Acesso negado sem autenticação.
+7. CSRF e revogação de autorização.
+8. Falhas de rede e prevenção de duplicidade.
+9. Responsividade e navegação por teclado.
+10. Preservação dos snapshots históricos de reservas.
+
+**Utilizar a infraestrutura E2E real da PR #6** para validar os fluxos principais com AdonisJS e SQLite reais.
+
+Se a infraestrutura precisar de pequenas extensões para preparar os dados, mantenha o isolamento e a proteção dos bancos originais.
+
+Não substituir testes de integração por mocks.
+
+## 7. Validações finais
+
+Executar, quando aplicável:
+
+- Testes unitários do frontend.
+- Testes funcionais do backend.
+- Testes E2E reais com Playwright.
+- Lint.
+- Typecheck.
+- Build.
+
+O backend possui oito diagnósticos preexistentes no typecheck do Inertia. Documentar separadamente, sem atribuí-los às alterações desta etapa.
+
+## 8. Entrega
+
+Criar uma branch:
+
+`feat/admin-service-management`
+
+Abrir uma PR no frontend contendo:
+
+- Implementação.
+- Testes.
+- Documentação.
+- Evidências de execução.
+- Limitações conhecidas.
+
+Se forem indispensáveis alterações no backend, criar PR separada, explicar a dependência e não misturar responsabilidades.
+
+Ao finalizar, informar:
+
+1. Link da PR.
+2. Commit.
+3. Arquivos alterados.
+4. Funcionalidades implementadas.
+5. Quantidade de testes aprovados e reprovados.
+6. Resultados dos testes E2E reais.
+7. Problemas encontrados e corrigidos.
+8. Pendências para a próxima etapa.
+
+**Não realizar merge.** A PR será revisada tecnicamente antes da integração.
+
+Preservar banco de desenvolvimento, `.env`, lockfiles existentes, alterações locais e branches anteriores. Não executar comandos destrutivos.

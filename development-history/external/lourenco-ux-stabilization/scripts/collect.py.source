@@ -1,0 +1,16 @@
+from pathlib import Path
+import sys,shutil,re,json,base64,zipfile,io
+r=Path('/home/sid/.local/share/lourenco-ux-stabilization');name=sys.argv[1];src=r/('baseline/frontend' if name=='baseline' else 'frontend');out=r/'reports'/name
+out.mkdir()
+for folder in ['test-results','playwright-report']:shutil.copytree(src/folder,out/folder)
+s=(out/'playwright-report/index.html').read_text();encoded=re.search(r'data:application/zip;base64,([A-Za-z0-9+/=]+)',s)[1];z=zipfile.ZipFile(io.BytesIO(base64.b64decode(encoded)));j=json.loads(z.read('report.json'))
+if name!='baseline':assert j['stats']['expected']==47 and not j['stats']['unexpected'] and not j['stats']['skipped'],j['stats']
+(out/'stats.json').write_text(json.dumps(j['stats'],indent=2))
+for filename in z.namelist():
+ if filename=='report.json':continue
+ d=json.loads(z.read(filename))
+ for test in d['tests']:
+  for result in test['results']:
+   for a in result.get('attachments',[]):
+    if a['contentType']=='application/json' and 'body' in a:(out/(a['name']+'.json')).write_text(a['body'])
+print(name,j['stats'])

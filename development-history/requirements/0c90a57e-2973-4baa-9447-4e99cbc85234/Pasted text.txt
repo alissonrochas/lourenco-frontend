@@ -1,0 +1,252 @@
+Estamos desenvolvendo o sistema Lourenço Barbearia.
+
+Vamos iniciar a **Fase 3 — Etapa 1: modelagem e persistência das configurações de funcionamento da barbearia**.
+
+Repositório:
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+A PR #6 já foi integrada à main.
+
+Commit de merge:
+`e7e179e3b903699bccd4ecced7ee77820117b469`
+
+Antes de implementar, leia `docs/booking-mvp-plan.md` e examine os padrões existentes de models, migrations, testes e configuração do banco.
+
+## 1. Preparação
+
+1. Verifique o estado atual do Git.
+2. Sincronize a main com origin/main, usando fast-forward quando possível.
+3. Crie a branch `feat/booking-schedule-model`.
+4. Preserve integralmente:
+   - `package-lock.json` modificado;
+   - `types/better_sqlite3.d.ts` não rastreado;
+   - arquivos `.env`;
+   - banco de desenvolvimento;
+   - configurações locais;
+   - branches anteriores.
+5. Não utilize `reset --hard`, `clean -fd` ou force push.
+6. Não execute migrations no banco de desenvolvimento sem autorização.
+
+## 2. Regras de negócio confirmadas
+
+O MVP da Lourenço Barbearia terá:
+
+- Um único barbeiro.
+- Uma única agenda.
+- Clientes sem necessidade de criar conta.
+- Agendamentos em blocos fixos de 60 minutos.
+- Início dos blocos sempre em horas cheias: 09:00, 10:00, 11:00 etc.
+- Fuso horário `America/Sao_Paulo`.
+- Horários de funcionamento totalmente configuráveis pelo administrador.
+- Nenhum horário de abertura ou fechamento fixado permanentemente no código.
+
+A duração cadastrada nos serviços permanece independente do bloco de 60 minutos neste MVP.
+
+Não implementar gerenciamento de múltiplos profissionais.
+
+## 3. Estrutura de dados
+
+Crie migrations e models Lucid para as seguintes entidades.
+
+### A. Configurações gerais — booking_settings
+
+Representa as configurações globais da agenda.
+
+Campos propostos:
+
+- `id`
+- `timezone`
+- `slot_duration_minutes`
+- `created_at`
+- `updated_at`
+
+Regras:
+
+- Somente uma configuração global poderá existir.
+- Timezone inicial: `America/Sao_Paulo`.
+- Duração fixa do bloco: 60 minutos.
+- Não permitir múltiplas agendas.
+- Não permitir alteração arbitrária do timezone ou duração pelo model/API futura sem revisão das regras de negócio.
+- Garanta integridade por constraints apropriadas no SQLite, não apenas por validação de aplicação.
+- Não adicionar ainda horizonte de agendamento ou antecedência mínima sem decisão do produto.
+
+### B. Funcionamento semanal — weekly_opening_hours
+
+Representa os dias em que a barbearia funciona.
+
+Campos:
+
+- `id`
+- `weekday`
+- `is_active`
+- `opens_at_minute`
+- `closes_at_minute`
+- `created_at`
+- `updated_at`
+
+Regras:
+
+- Utilizar padrão ISO: segunda-feira = 1, domingo = 7.
+- Cada dia da semana poderá ter somente uma configuração.
+- Permitir ativar/desativar dias.
+- Armazenar horários em minutos desde meia-noite.
+- Exigir abertura anterior ao fechamento.
+- Não permitir funcionamento atravessando a meia-noite no MVP.
+- Para dias ativos, exigir horários válidos e alinhados a horas cheias.
+- Permitir dias inativos sem oferecer disponibilidade.
+- Aplicar constraints e índices adequados.
+
+### C. Intervalos recorrentes — weekly_breaks
+
+Representa pausas como almoço.
+
+Campos:
+
+- `id`
+- `weekly_opening_hour_id`
+- `starts_at_minute`
+- `ends_at_minute`
+- `is_active`
+- `created_at`
+- `updated_at`
+
+Regras:
+
+- Intervalos devem estar em horas cheias.
+- Início menor que fim.
+- Intervalos ativos devem ser considerados indisponíveis futuramente.
+- Usar chave estrangeira para o dia da semana.
+- Preparar estrutura para múltiplos intervalos em um mesmo dia.
+- Validar integridade dos intervalos individualmente no banco.
+- Documentar que sobreposição entre intervalos e relação com abertura/fechamento exigirão validação transacional na futura API administrativa.
+
+### D. Bloqueios semanais de horários — weekly_slot_blocks
+
+Permite ao administrador bloquear ou liberar horários específicos de maneira recorrente.
+
+Campos:
+
+- `id`
+- `weekly_opening_hour_id`
+- `starts_at_minute`
+- `is_blocked`
+- `created_at`
+- `updated_at`
+
+Regras:
+
+- Somente horas cheias.
+- Cada combinação de dia e horário poderá ter apenas um registro.
+- `is_blocked = true` indica bloqueio.
+- `is_blocked = false` indica horário liberado desse bloqueio específico, sem ignorar outras regras de fechamento ou intervalos.
+- Não permitir horários fora dos limites de um dia.
+- Criar constraints de unicidade e integridade.
+
+## 4. Decisões de modelagem
+
+- Utilize os padrões já existentes de Lucid e SQLite.
+- Utilize camelCase nos models e snake_case nas colunas.
+- Utilize timestamps conforme o padrão do projeto.
+- Utilize constraints CHECK, UNIQUE e FOREIGN KEY quando apropriado.
+- Mantenha migrations aditivas e reversíveis.
+- Preserve todas as tabelas e registros existentes.
+- Não altere a estrutura dos serviços, clientes ou usuários.
+- Não crie tabelas para múltiplos barbeiros.
+
+Considere que o SQLite não consegue garantir sozinho todas as regras entre tabelas. Documente quais invariantes serão garantidos no banco e quais precisarão ser validados nas próximas APIs.
+
+Evite criar dados iniciais arbitrários de abertura e fechamento. O administrador definirá o funcionamento posteriormente.
+
+Caso seja necessário inicializar configurações globais, faça isso de maneira determinística e segura, sem gerar dias ou horários fictícios.
+
+## 5. Testes automatizados
+
+Crie testes unitários e de persistência para:
+
+1. Criação e leitura das configurações gerais.
+2. Garantia de uma única configuração global.
+3. Timezone e duração fixa de 60 minutos.
+4. Dias da semana válidos de 1 a 7.
+5. Impedimento de dias duplicados.
+6. Ativação e desativação de dias.
+7. Validação de abertura e fechamento.
+8. Rejeição de horários fora dos limites.
+9. Rejeição de horários não alinhados a horas cheias.
+10. Persistência de múltiplos intervalos em um dia.
+11. Rejeição de intervalos inválidos.
+12. Persistência de bloqueios semanais.
+13. Impedimento de bloqueios duplicados.
+14. Ativação e desativação de bloqueios.
+15. Integridade de chaves estrangeiras.
+16. Conversão camelCase/snake_case.
+17. Preservação de timestamps.
+18. Rollback das migrations.
+19. Preservação das tabelas e dados anteriores.
+
+Utilize SQLite temporário e isolado.
+
+Não execute migrations no banco real de desenvolvimento.
+
+## 6. Documentação
+
+Crie:
+
+`docs/booking-schedule-model.md`
+
+Documente:
+
+- Estrutura das tabelas.
+- Relacionamentos.
+- Regras de integridade.
+- Representação de dias e horários.
+- Exemplos de configuração semanal.
+- Limitações intencionais do MVP.
+- Regras que deverão ser aplicadas na futura API administrativa.
+- Estratégia para evitar conflitos com agendamentos existentes.
+- Compatibilidade com `docs/booking-mvp-plan.md`.
+
+Se encontrar alguma inconsistência relevante entre o plano e a modelagem, explique antes de modificar decisões já aprovadas.
+
+## 7. Restrições de escopo
+
+Não implemente nesta PR:
+
+- Endpoints de configuração administrativa.
+- Endpoints públicos de disponibilidade.
+- Criação de agendamentos.
+- Tabelas de reservas.
+- Bloqueios excepcionais por data.
+- Interface frontend.
+- Gerenciamento de barbeiros.
+- Autenticação de clientes.
+- Refatorações não relacionadas.
+- Dependências desnecessárias.
+
+## 8. Verificações e entrega
+
+Execute:
+
+- Testes unitários.
+- Testes funcionais existentes.
+- Testes de migrations e models.
+- Lint.
+- Build.
+
+Depois:
+
+1. Faça commit apenas dos arquivos relacionados.
+2. Publique a branch no GitHub.
+3. Abra uma PR para main.
+4. NÃO realize o merge.
+
+Apresente:
+
+- Link da PR.
+- Commit criado.
+- Arquivos modificados.
+- Tabelas e constraints implementadas.
+- Quantidade de testes aprovados.
+- Resultados de lint e build.
+- Eventuais limitações e pendências.
+
+Aguarde a revisão técnica antes de integrar.

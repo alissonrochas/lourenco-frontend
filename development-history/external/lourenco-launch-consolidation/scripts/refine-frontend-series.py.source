@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess,json,shutil
+R=Path('/home/sid/.local/share/lourenco-launch-consolidation');F=Path('/home/sid/.local/share/lourenco-functional-closure/frontend');series=json.loads((R/'reports/series.json').read_text());old=[dict(x) for x in series];(R/'reports/provisional-series.json').write_text(json.dumps(old,indent=2))
+def git(cwd,*args):return subprocess.check_output(['git',*args],cwd=cwd,text=True).strip()
+parent=series[0]['sha']
+for index in [1,2,3,4]:
+ item=series[index];key=item['key']+'-review';branch=item['branch']+'-review';dest=R/key
+ git(F,'worktree','add','-b',branch,str(dest),parent)
+ files=item['files'][:]
+ if index==2:files.append('e2e/real-integration.e2e.ts')
+ for file in files:
+  p=dest/file;p.parent.mkdir(parents=True,exist_ok=True)
+  origin=F if index in [1,2] else Path(item['path'])
+  shutil.copy2(origin/file,p)
+ if index==1:
+  p=dest/'e2e/real-integration.e2e.ts';s=p.read_text();a=s.index("test('F2 —");b=s.index("test('F3 —",a);p.write_text(s[:a]+s[b:])
+ if index==3:
+  p=dest/'.github/workflows/real-e2e.yml';s=p.read_text().replace('          path: frontend','          path: frontend\n          persist-credentials: false',1);p.write_text(s)
+ git(dest,'diff','--check');git(dest,'add','--',*files);git(dest,'commit','-m',item['message'])
+ parent=git(dest,'rev-parse','HEAD');item.update(key=key,branch=branch,parent=series[index-1]['sha'],path=str(dest),sha=parent,files=files)
+ print(key,parent,flush=True)
+(R/'reports/series.json').write_text(json.dumps(series,indent=2))

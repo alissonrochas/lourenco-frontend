@@ -1,0 +1,3274 @@
+{
+  "sourceFiles": [
+    {
+      "repository": "frontend",
+      "file": "src/App.tsx",
+      "controls": 4,
+      "imports": [
+        "react-router",
+        "@/layouts/SiteLayout",
+        "@/pages/PublicPage",
+        "@/pages/AdminPage",
+        "@/pages/NotFoundPage"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/DayStrip.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "@/lib/adminBooking",
+        "@/lib/booking",
+        "@/lib/dateLabels"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/Feedback.tsx",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/FormField.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "cn"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/MonthPicker.tsx",
+      "controls": 1,
+      "imports": [
+        "lucide-react",
+        "@/lib/dateLabels"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/ServiceIcon.tsx",
+      "controls": 0,
+      "imports": [
+        "@/lib/serviceIcon"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/WhatsAppIcon.tsx",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/AdminPanel.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "react-dom",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/hooks/useAdminSession",
+        "@/lib/api",
+        "@/lib/booking",
+        "./BookingDashboard",
+        "./CustomersDashboard",
+        "./HomeDashboard",
+        "./NotificationsButton",
+        "./ProfileMenu",
+        "./ServicesDashboard",
+        "./SettingsDashboard",
+        "./ScheduleDashboard",
+        "@/hooks/useScheduleNavigationGuard",
+        "@/hooks/useAdminFocusVisibility"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDashboard.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useAdminBookings",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminBooking",
+        "@/lib/dateLabels",
+        "./BookingList",
+        "./DatePicker",
+        "@/components/DayStrip"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "controls": 6,
+      "imports": [
+        "react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useModalDialog",
+        "@/lib/adminBooking",
+        "@/lib/booking",
+        "./BookingStateBadge"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingList.tsx",
+      "controls": 2,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/ui/button",
+        "@/hooks/useAdminBookings",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminBooking",
+        "./BookingDetailsDialog",
+        "./BookingRow",
+        "./CancelBookingDialog"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingRow.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/ui/button",
+        "@/lib/adminBooking",
+        "@/lib/booking",
+        "./BookingStateBadge"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingStateBadge.tsx",
+      "controls": 0,
+      "imports": [
+        "lucide-react",
+        "@/lib/adminBooking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CancelBookingDialog.tsx",
+      "controls": 5,
+      "imports": [
+        "react",
+        "@/components/Feedback",
+        "@/hooks/useModalDialog",
+        "@/lib/booking",
+        "@/lib/adminBooking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "controls": 6,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useAdminWrite",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminBooking",
+        "@/lib/adminService",
+        "@/lib/api",
+        "@/lib/booking",
+        "@/lib/dateLabels",
+        "./CustomerIdentity",
+        "./DatePicker",
+        "@/components/DayStrip",
+        "./PanelFormHeader"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerForm.tsx",
+      "controls": 4,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useAdminWrite",
+        "@/hooks/useRetryCountdown",
+        "@/lib/api",
+        "@/lib/booking",
+        "./PanelFormHeader"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerIdentity.tsx",
+      "controls": 0,
+      "imports": [
+        "@/lib/api",
+        "@/lib/customer"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "controls": 6,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminBooking",
+        "@/lib/api",
+        "@/lib/booking",
+        "@/lib/dateLabels",
+        "@/lib/text",
+        "./CustomerBookingForm",
+        "./CustomerForm",
+        "./CustomerIdentity",
+        "@/components/WhatsAppIcon"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/DatePicker.tsx",
+      "controls": 1,
+      "imports": [
+        "lucide-react",
+        "@/lib/booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/DeleteServiceDialog.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useModalDialog",
+        "@/lib/adminService"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/HomeDashboard.tsx",
+      "controls": 5,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useAdminBookings",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminBooking",
+        "@/lib/booking",
+        "@/lib/dateLabels",
+        "./BookingList",
+        "./DatePicker"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/NotificationsButton.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "lucide-react",
+        "./PlannedDialog"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/PanelFormHeader.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/ui/button"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/PlannedDialog.tsx",
+      "controls": 2,
+      "imports": [
+        "react",
+        "@/components/ui/button",
+        "@/hooks/useModalDialog"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ProfileMenu.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/ui/button",
+        "@/lib/api"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleConfirmDialog.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "@/components/Feedback"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "controls": 7,
+      "imports": [
+        "react",
+        "@/components/Feedback",
+        "@/hooks/useAdminSchedule",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminSchedule",
+        "@/lib/booking",
+        "./ScheduleForms",
+        "@/hooks/useScheduleNavigationGuard",
+        "./ScheduleConfirmDialog"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "controls": 13,
+      "imports": [
+        "react",
+        "@/components/Feedback",
+        "@/lib/adminSchedule",
+        "@/lib/booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "controls": 7,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/lib/adminService",
+        "@/lib/serviceIcon",
+        "./PanelFormHeader",
+        "./ServiceIconPicker"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceIconPicker.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/hooks/useModalDialog",
+        "@/lib/serviceIcon",
+        "@/components/ServiceIcon"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServicesDashboard.tsx",
+      "controls": 5,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useAdminServices",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminService",
+        "@/lib/serviceIcon",
+        "@/lib/text",
+        "./DeleteServiceDialog",
+        "./ServiceEditor",
+        "@/components/ServiceIcon"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SettingsDashboard.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "lucide-react",
+        "./PlannedDialog"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupBreaksStep.tsx",
+      "controls": 4,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useDaySelection",
+        "@/hooks/useSetupWeek",
+        "@/lib/api",
+        "@/lib/adminSchedule",
+        "./SetupIntro",
+        "./SetupWeekCalendar",
+        "./TimeRangeSlider"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupIntro.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/ui/button",
+        "./SetupOrnament"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupOrnament.tsx",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupScheduleStep.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useDaySelection",
+        "@/hooks/useSetupWeek",
+        "@/lib/api",
+        "@/lib/adminSchedule",
+        "./SetupIntro",
+        "./SetupWeekCalendar",
+        "./TimeRangeSlider"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "controls": 7,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/FormField",
+        "@/components/ui/button",
+        "@/hooks/useAdminServices",
+        "@/hooks/useRetryCountdown",
+        "@/lib/adminService",
+        "./SetupIntro"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWeekCalendar.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/Feedback",
+        "@/components/ui/button",
+        "@/hooks/useSetupWeek",
+        "@/lib/adminSchedule",
+        "@/lib/booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWizard.tsx",
+      "controls": 2,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/ui/button",
+        "@/hooks/useAdminServices",
+        "@/hooks/useSetupWeek",
+        "@/lib/api",
+        "./SetupBreaksStep",
+        "./SetupIntro",
+        "./SetupScheduleStep",
+        "./SetupServicesStep"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/TimeRangeSlider.tsx",
+      "controls": 2,
+      "imports": [
+        "@base-ui/react/slider",
+        "lucide-react",
+        "@/components/ui/button",
+        "@/lib/booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/booking/BookingConfirmed.tsx",
+      "controls": 3,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/WhatsAppIcon",
+        "@/lib/booking",
+        "@/lib/clickSound",
+        "@/lib/contact",
+        "@/lib/dateLabels"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/booking/BookingSummary.tsx",
+      "controls": 0,
+      "imports": [
+        "@/lib/booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/ui/button.tsx",
+      "controls": 0,
+      "imports": [
+        "@base-ui/react/button",
+        "class-variance-authority",
+        "cn"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useAdminBookings.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/api",
+        "@/lib/adminBooking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useAdminFocusVisibility.ts",
+      "controls": 0,
+      "imports": [
+        "react"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useAdminSchedule.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/api",
+        "@/lib/booking",
+        "@/lib/adminSchedule"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useAdminServices.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/api",
+        "@/lib/adminService"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useAdminSession.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/api"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useAdminWrite.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/api"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useDaySelection.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/adminSchedule",
+        "./useSetupWeek"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useModalDialog.ts",
+      "controls": 0,
+      "imports": [
+        "react"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/usePublicBooking.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/lib/bookingOffer",
+        "@/lib/api",
+        "@/lib/booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useRetryCountdown.ts",
+      "controls": 0,
+      "imports": [
+        "react"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useScheduleNavigationGuard.ts",
+      "controls": 0,
+      "imports": [
+        "react"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/hooks/useSetupWeek.ts",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@/hooks/useRetryCountdown",
+        "@/lib/api",
+        "@/lib/adminSchedule"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/layouts/SiteLayout.tsx",
+      "controls": 2,
+      "imports": [
+        "react-router"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/adminBooking.ts",
+      "controls": 0,
+      "imports": [
+        "./booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/adminSchedule.ts",
+      "controls": 0,
+      "imports": [
+        "./booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/adminService.ts",
+      "controls": 0,
+      "imports": [
+        "./booking",
+        "./serviceIcon"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/api.ts",
+      "controls": 0,
+      "imports": [
+        "./adminSchedule",
+        "./adminService",
+        "./adminBooking",
+        "./booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/booking.ts",
+      "controls": 0,
+      "imports": [
+        "./serviceIcon"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/bookingOffer.ts",
+      "controls": 0,
+      "imports": [
+        "./booking"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/clickSound.ts",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/contact.ts",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/customer.ts",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/dateLabels.ts",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/serviceIcon.ts",
+      "controls": 0,
+      "imports": [
+        "./text"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/text.ts",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/lib/utils.ts",
+      "controls": 0,
+      "imports": []
+    },
+    {
+      "repository": "frontend",
+      "file": "src/main.tsx",
+      "controls": 0,
+      "imports": [
+        "react",
+        "react-dom/client",
+        "react-router",
+        "./index.css",
+        "./App.tsx"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/AdminPage.tsx",
+      "controls": 5,
+      "imports": [
+        "@/components/admin/AdminPanel",
+        "@/components/admin/SetupWizard",
+        "react",
+        "react-dom",
+        "@/components/ui/button",
+        "@/components/FormField",
+        "@/components/Feedback",
+        "@/hooks/useAdminSession"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/NotFoundPage.tsx",
+      "controls": 1,
+      "imports": [
+        "react-router"
+      ]
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "controls": 10,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@/components/DayStrip",
+        "@/components/FormField",
+        "@/components/MonthPicker",
+        "@/components/Feedback",
+        "@/components/booking/BookingConfirmed",
+        "@/components/booking/BookingSummary",
+        "@/components/ServiceIcon",
+        "@/hooks/usePublicBooking",
+        "@/hooks/useRetryCountdown",
+        "@/lib/booking",
+        "@/lib/clickSound",
+        "@/lib/serviceIcon"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/app.tsx",
+      "controls": 0,
+      "imports": [
+        "./css/app.css",
+        "./client",
+        "react-dom/client",
+        "@adonisjs/inertia/react",
+        "@adonisjs/inertia/helpers",
+        "@inertiajs/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/client.ts",
+      "controls": 0,
+      "imports": [
+        "@generated/registry",
+        "@tuyau/core/client"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/flash_toasts.tsx",
+      "controls": 0,
+      "imports": [
+        "react",
+        "sonner",
+        "@inertiajs/react",
+        "lucide-react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/logo.tsx",
+      "controls": 1,
+      "imports": [
+        "@adonisjs/inertia/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/nav_link.tsx",
+      "controls": 1,
+      "imports": [
+        "~/client",
+        "@inertiajs/react",
+        "lucide-react",
+        "react",
+        "@adonisjs/inertia/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/page.tsx",
+      "controls": 0,
+      "imports": [
+        "react",
+        "@inertiajs/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/section.tsx",
+      "controls": 0,
+      "imports": [
+        "react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/theme_toggle.tsx",
+      "controls": 1,
+      "imports": [
+        "react",
+        "lucide-react",
+        "@inertiajs/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/app.tsx",
+      "controls": 3,
+      "imports": [
+        "~/components/logo",
+        "react",
+        "lucide-react",
+        "@adonisjs/inertia/react",
+        "~/components/flash_toasts",
+        "~/components/theme_toggle",
+        "~/components/nav_link"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/auth.tsx",
+      "controls": 1,
+      "imports": [
+        "~/components/logo",
+        "react",
+        "~/components/flash_toasts",
+        "~/components/theme_toggle"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/marketing.tsx",
+      "controls": 2,
+      "imports": [
+        "~/components/logo",
+        "react",
+        "@inertiajs/react",
+        "@adonisjs/inertia/react",
+        "~/components/flash_toasts",
+        "~/components/theme_toggle"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/settings.tsx",
+      "controls": 1,
+      "imports": [
+        "~/components/page",
+        "react",
+        "~/components/nav_link"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/login.tsx",
+      "controls": 4,
+      "imports": [
+        "~/layouts/auth",
+        "@adonisjs/inertia/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/signup.tsx",
+      "controls": 1,
+      "imports": [
+        "~/layouts/auth",
+        "@adonisjs/inertia/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/dashboard.tsx",
+      "controls": 0,
+      "imports": [
+        "~/components/page",
+        "lucide-react",
+        "~/layouts/app"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/errors/not_found.tsx",
+      "controls": 0,
+      "imports": [
+        "~/layouts/marketing"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/errors/server_error.tsx",
+      "controls": 0,
+      "imports": [
+        "~/layouts/marketing"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/home.tsx",
+      "controls": 3,
+      "imports": [
+        "lucide-react",
+        "~/layouts/marketing"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/ssr.tsx",
+      "controls": 0,
+      "imports": [
+        "~/client",
+        "react-dom/server",
+        "@adonisjs/inertia/react",
+        "@adonisjs/inertia/helpers",
+        "@inertiajs/react"
+      ]
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/types.ts",
+      "controls": 0,
+      "imports": [
+        "@generated/data",
+        "react",
+        "@adonisjs/core/types/transformers"
+      ]
+    }
+  ],
+  "controlTemplates": [
+    {
+      "repository": "frontend",
+      "file": "src/App.tsx",
+      "line": 10,
+      "tag": "Route",
+      "attributes": {
+        "element": "{<SiteLayout />}"
+      },
+      "template": "<Route element={<SiteLayout />}> <Route index element={<PublicPage />} /> <Route path=\"admin\" element={<AdminPage />} /> <Route path=\"*\" element={<NotFoundPage />} /> </Route>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/App.tsx",
+      "line": 11,
+      "tag": "Route",
+      "attributes": {
+        "index": true,
+        "element": "{<PublicPage />}"
+      },
+      "template": "<Route index element={<PublicPage />} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/App.tsx",
+      "line": 12,
+      "tag": "Route",
+      "attributes": {
+        "path": "\"admin\"",
+        "element": "{<AdminPage />}"
+      },
+      "template": "<Route path=\"admin\" element={<AdminPage />} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/App.tsx",
+      "line": 13,
+      "tag": "Route",
+      "attributes": {
+        "path": "\"*\"",
+        "element": "{<NotFoundPage />}"
+      },
+      "template": "<Route path=\"*\" element={<NotFoundPage />} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/DayStrip.tsx",
+      "line": 53,
+      "tag": "button",
+      "attributes": {
+        "key": "{day}",
+        "type": "\"button\"",
+        "tabIndex": "{day === date ? 0 : -1}",
+        "aria-label": "{longDate(day)}",
+        "aria-pressed": "{day === date}",
+        "aria-current": "{day === today ? 'date' : undefined}",
+        "data-outside": "{isOutside(day) || undefined}",
+        "disabled": "{disabled || isOutside(day)}",
+        "onClick": "{() => onChoose(day)}"
+      },
+      "template": "<button key={day} type=\"button\" // Tab reaches only the chosen day; the arrow keys reach the others. tabIndex={day === date ? 0 : -1} aria-label={longDate(day)} aria-pressed={day === date} aria-current={day === today ? 'date' : undefined} data-outside={isOutside(day) || undefined} disabled={disabled || isOutside(day)} onClick={() => onChoose(day)} > <span>{shortWeekday(day)}</span> <strong>{day.slice(8)}</strong> </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/FormField.tsx",
+      "line": 20,
+      "tag": "input",
+      "attributes": {
+        "id": "{id}",
+        "className": "{cn('form-field-control', className)}",
+        "aria-invalid": "{error ? true : props['aria-invalid']}",
+        "aria-describedby": "{describedBy}"
+      },
+      "template": "<input {...props} id={id} className={cn('form-field-control', className)} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/MonthPicker.tsx",
+      "line": 27,
+      "tag": "select",
+      "attributes": {
+        "aria-label": "\"Mês do atendimento\"",
+        "value": "{month}",
+        "disabled": "{disabled}",
+        "onChange": "{(event) => {\n          const first = `${event.target.value}-01`\n          onChoose(first < min ? min : first)\n        }}"
+      },
+      "template": "<select aria-label=\"Mês do atendimento\" value={month} disabled={disabled} onChange={(event) => { const first = `${event.target.value}-01` onChoose(first < min ? min : first) }} > {/* The limits can change and leave the chosen day outside them. */} {!months.includes(month) && ( <option value={month} disabled> {monthName(date)} </option> )} {months.map((value) => ( <option key={value} value={value}> {monthName(value)} </option> ))} </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/AdminPanel.tsx",
+      "line": 101,
+      "tag": "button",
+      "attributes": {
+        "key": "{id}",
+        "type": "\"button\"",
+        "aria-current": "{section === id ? 'page' : undefined}",
+        "disabled": "{busy}",
+        "onClick": "{() => go(id)}"
+      },
+      "template": "<button key={id} type=\"button\" aria-current={section === id ? 'page' : undefined} disabled={busy} onClick={() => go(id)} > <Icon aria-hidden=\"true\" /> {label} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDashboard.tsx",
+      "line": 73,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{blocked || flow.loading}",
+        "onClick": "{() => flow.refresh()}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={blocked || flow.loading} onClick={() => flow.refresh()} > {wait ? `Aguarde ${wait}s para atualizar` : 'Atualizar lista'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "line": 42,
+      "tag": "dialog",
+      "attributes": {
+        "ref": "{dialog}",
+        "className": "\"cancel-dialog\"",
+        "aria-labelledby": "\"booking-details-title\"",
+        "onCancel": "{(event) => {\n        event.preventDefault()\n        onClose()\n      }}"
+      },
+      "template": "<dialog ref={dialog} className=\"cancel-dialog\" aria-labelledby=\"booking-details-title\" onCancel={(event) => { event.preventDefault() onClose() }} > <div className=\"booking-details-heading\"> <h3 id=\"booking-details-title\" tabIndex={-1}>{booking.customer.name}</h3> <BookingStateBadge state={state} /> </div> <dl className=\"agenda-details\"> <div> <dt>Horário</dt> <dd> {formatDate(booking.localDate)}, {formatTime(booking.startsAtMinute)} até{' '} {booking.endsAtLocal.slice(11, 16)} </dd> </div> <div> <dt>Telefone</dt> <dd> <a href={`tel:${booking.customer.phone}`}>{booking.customer.phone}</a> </dd> </div> <div> <dt>Serviço</dt> <dd>{booking.servic"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "line": 66,
+      "tag": "a",
+      "attributes": {
+        "href": "{`tel:${booking.customer.phone}`}"
+      },
+      "template": "<a href={`tel:${booking.customer.phone}`}>{booking.customer.phone}</a>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "line": 107,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{blocked}",
+        "onClick": "{onComplete}"
+      },
+      "template": "<Button type=\"button\" disabled={blocked} onClick={onComplete}> Concluir atendimento </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "line": 110,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"destructive\"",
+        "disabled": "{blocked}",
+        "onClick": "{onCancel}"
+      },
+      "template": "<Button type=\"button\" variant=\"destructive\" disabled={blocked} onClick={onCancel}> Cancelar reserva </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "line": 116,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"secondary\"",
+        "disabled": "{blocked}",
+        "onClick": "{onReopen}"
+      },
+      "template": "<Button type=\"button\" variant=\"secondary\" disabled={blocked} onClick={onReopen}> Desfazer conclusão </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingDetailsDialog.tsx",
+      "line": 120,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "onClick": "{onClose}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" onClick={onClose}> Fechar </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingList.tsx",
+      "line": 58,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"sm\"",
+        "disabled": "{blocked}",
+        "onClick": "{() => void flow.reopen(undoable)}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"sm\" disabled={blocked} onClick={() => void flow.reopen(undoable)} > Desfazer </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingList.tsx",
+      "line": 68,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "aria-label": "\"Fechar aviso\"",
+        "onClick": "{flow.dismiss}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" aria-label=\"Fechar aviso\" onClick={flow.dismiss} > <X aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/BookingRow.tsx",
+      "line": 108,
+      "tag": "Button",
+      "attributes": {
+        "ref": "{menu}",
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "className": "\"booking-menu\"",
+        "aria-label": "{`Ações da reserva #${booking.id}, ${booking.customer.name}`}",
+        "aria-haspopup": "\"dialog\"",
+        "onClick": "{() => onOpen(menu.current)}"
+      },
+      "template": "<Button ref={menu} type=\"button\" variant=\"ghost\" size=\"icon-sm\" className=\"booking-menu\" aria-label={`Ações da reserva #${booking.id}, ${booking.customer.name}`} aria-haspopup=\"dialog\" onClick={() => onOpen(menu.current)} > <Ellipsis aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CancelBookingDialog.tsx",
+      "line": 51,
+      "tag": "dialog",
+      "attributes": {
+        "ref": "{dialog}",
+        "className": "\"cancel-dialog\"",
+        "aria-labelledby": "\"cancel-title\"",
+        "aria-describedby": "\"cancel-description\"",
+        "onCancel": "{(event) => {\n        event.preventDefault()\n        if (!pending) onClose()\n      }}"
+      },
+      "template": "<dialog ref={dialog} className=\"cancel-dialog\" aria-labelledby=\"cancel-title\" aria-describedby=\"cancel-description\" onCancel={(event) => { event.preventDefault() if (!pending) onClose() }} > <form onSubmit={submit} noValidate aria-label=\"Confirmar cancelamento\"> <h3 id=\"cancel-title\">Cancelar reserva #{booking.id}?</h3> <p id=\"cancel-description\"> {booking.customer.name} · {booking.serviceName} <br /> {formatDate(booking.localDate)} às{' '} {formatTime(booking.startsAtMinute)}. O registro continuará no histórico. </p> <label htmlFor=\"cancel-reason\">Motivo do cancelamento</label> <textarea id=\"cancel-reason\" ref={input} value={reason} onChange"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CancelBookingDialog.tsx",
+      "line": 61,
+      "tag": "form",
+      "attributes": {
+        "onSubmit": "{submit}",
+        "noValidate": true,
+        "aria-label": "\"Confirmar cancelamento\""
+      },
+      "template": "<form onSubmit={submit} noValidate aria-label=\"Confirmar cancelamento\"> <h3 id=\"cancel-title\">Cancelar reserva #{booking.id}?</h3> <p id=\"cancel-description\"> {booking.customer.name} · {booking.serviceName} <br /> {formatDate(booking.localDate)} às{' '} {formatTime(booking.startsAtMinute)}. O registro continuará no histórico. </p> <label htmlFor=\"cancel-reason\">Motivo do cancelamento</label> <textarea id=\"cancel-reason\" ref={input} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} required disabled={pending} rows={4} aria-invalid={!!validation} aria-describedby=\"reason-hint\" /> <p id=\"reason-hint\" className=\"b"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CancelBookingDialog.tsx",
+      "line": 71,
+      "tag": "textarea",
+      "attributes": {
+        "id": "\"cancel-reason\"",
+        "ref": "{input}",
+        "value": "{reason}",
+        "onChange": "{(event) => setReason(event.target.value)}",
+        "maxLength": "{500}",
+        "required": true,
+        "disabled": "{pending}",
+        "rows": "{4}",
+        "aria-invalid": "{!!validation}",
+        "aria-describedby": "\"reason-hint\""
+      },
+      "template": "<textarea id=\"cancel-reason\" ref={input} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} required disabled={pending} rows={4} aria-invalid={!!validation} aria-describedby=\"reason-hint\" />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CancelBookingDialog.tsx",
+      "line": 91,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-secondary\"",
+        "onClick": "{onClose}",
+        "disabled": "{pending}"
+      },
+      "template": "<button type=\"button\" className=\"booking-secondary\" onClick={onClose} disabled={pending} > Manter reserva </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CancelBookingDialog.tsx",
+      "line": 99,
+      "tag": "button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"admin-danger\"",
+        "disabled": "{pending || wait > 0}"
+      },
+      "template": "<button type=\"submit\" className=\"admin-danger\" disabled={pending || wait > 0} > {pending ? 'Cancelando…' : wait > 0 ? `Aguarde ${wait}s` : 'Confirmar cancelamento'} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "line": 166,
+      "tag": "form",
+      "attributes": {
+        "aria-labelledby": "\"customer-booking-title\"",
+        "onSubmit": "{submit}",
+        "noValidate": true
+      },
+      "template": "<form aria-labelledby=\"customer-booking-title\" onSubmit={submit} noValidate> <fieldset disabled={blocked}> <legend className=\"sr-only\">Dados do agendamento</legend> <div className=\"panel-field\"> <label htmlFor=\"booking-service\" data-required> Serviço </label> <div className=\"panel-input\"> <Scissors aria-hidden=\"true\" /> <select id=\"booking-service\" value={serviceId} disabled={!services?.data?.length} onChange={(event) => chooseService(event.target.value)} > <option value=\"\"> {!services ? 'Carregando serviços…' : services.data?.length === 0 ? 'Nenhum serviço ativo' : 'Selecione um serviço'} </option> {services?.data?.map((service) => ( <option"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "line": 175,
+      "tag": "select",
+      "attributes": {
+        "id": "\"booking-service\"",
+        "value": "{serviceId}",
+        "disabled": "{!services?.data?.length}",
+        "onChange": "{(event) => chooseService(event.target.value)}"
+      },
+      "template": "<select id=\"booking-service\" value={serviceId} disabled={!services?.data?.length} onChange={(event) => chooseService(event.target.value)} > <option value=\"\"> {!services ? 'Carregando serviços…' : services.data?.length === 0 ? 'Nenhum serviço ativo' : 'Selecione um serviço'} </option> {services?.data?.map((service) => ( <option key={service.id} value={service.id}> {service.name} · {formatServicePrice(service.priceCents)} </option> ))} </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "line": 198,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "onClick": "{readServices}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" onClick={readServices}> Atualizar serviços </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "line": 228,
+      "tag": "input",
+      "attributes": {
+        "type": "\"radio\"",
+        "name": "\"booking-time\"",
+        "checked": "{minute === startsAtMinute}",
+        "onChange": "{() => setMinute(startsAtMinute)}"
+      },
+      "template": "<input type=\"radio\" name=\"booking-time\" checked={minute === startsAtMinute} onChange={() => setMinute(startsAtMinute)} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "line": 241,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{slotsWait > 0}",
+        "onClick": "{() => readSlots()}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={slotsWait > 0} onClick={() => readSlots()} > {slotsWait ? `Aguarde ${slotsWait}s` : 'Atualizar horários'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerBookingForm.tsx",
+      "line": 253,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"panel-action\"",
+        "disabled": "{blocked}"
+      },
+      "template": "<Button type=\"submit\" className=\"panel-action\" disabled={blocked}> {!write.pending && !wait && <CalendarPlus aria-hidden=\"true\" />} {write.pending ? 'Agendando…' : wait ? `Aguarde ${wait}s` : 'Agendar'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerForm.tsx",
+      "line": 53,
+      "tag": "form",
+      "attributes": {
+        "aria-label": "\"Cadastrar cliente\"",
+        "onSubmit": "{submit}",
+        "noValidate": true
+      },
+      "template": "<form aria-label=\"Cadastrar cliente\" onSubmit={submit} noValidate> <fieldset disabled={blocked}> <legend className=\"sr-only\">Dados do cliente</legend> <div className=\"panel-field\"> <label htmlFor=\"customer-name\" data-required> Nome do cliente </label> <div className=\"panel-input\"> <User aria-hidden=\"true\" /> <input id=\"customer-name\" value={name} onChange={(event) => setName(event.target.value)} placeholder=\"Ex.: Carlos Ferreira\" maxLength={120} autoComplete=\"off\" required /> </div> </div> <div className=\"panel-field\"> <label htmlFor=\"customer-phone\" data-required> Telefone com DDD </label> <div className=\"panel-input\"> <Phone aria-hidden=\"tr"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerForm.tsx",
+      "line": 62,
+      "tag": "input",
+      "attributes": {
+        "id": "\"customer-name\"",
+        "value": "{name}",
+        "onChange": "{(event) => setName(event.target.value)}",
+        "placeholder": "\"Ex.: Carlos Ferreira\"",
+        "maxLength": "{120}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<input id=\"customer-name\" value={name} onChange={(event) => setName(event.target.value)} placeholder=\"Ex.: Carlos Ferreira\" maxLength={120} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerForm.tsx",
+      "line": 79,
+      "tag": "input",
+      "attributes": {
+        "id": "\"customer-phone\"",
+        "type": "\"tel\"",
+        "value": "{phone}",
+        "onChange": "{(event) => setPhone(event.target.value)}",
+        "placeholder": "\"(00) 9 0000-0000\"",
+        "maxLength": "{30}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<input id=\"customer-phone\" type=\"tel\" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder=\"(00) 9 0000-0000\" maxLength={30} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomerForm.tsx",
+      "line": 93,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"panel-action\"",
+        "disabled": "{blocked}"
+      },
+      "template": "<Button type=\"submit\" className=\"panel-action\" disabled={blocked}> {!write.pending && !wait && <Save aria-hidden=\"true\" />} {write.pending ? 'Salvando…' : wait ? `Aguarde ${wait}s` : 'Salvar cliente'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "line": 162,
+      "tag": "input",
+      "attributes": {
+        "type": "\"search\"",
+        "aria-label": "\"Buscar cliente por nome ou telefone\"",
+        "placeholder": "\"Buscar cliente...\"",
+        "value": "{search}",
+        "onChange": "{(event) => setSearch(event.target.value)}"
+      },
+      "template": "<input type=\"search\" aria-label=\"Buscar cliente por nome ou telefone\" placeholder=\"Buscar cliente...\" value={search} onChange={(event) => setSearch(event.target.value)} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "line": 170,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "size": "\"icon\"",
+        "aria-label": "\"Adicionar cliente\"",
+        "disabled": "{!customers}",
+        "onClick": "{() => show('customer')}"
+      },
+      "template": "<Button type=\"button\" size=\"icon\" aria-label=\"Adicionar cliente\" disabled={!customers} onClick={() => show('customer')} > <Plus aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "line": 183,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{wait > 0}",
+        "onClick": "{refresh}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={wait > 0} onClick={refresh}> {wait ? `Aguarde ${wait}s para atualizar` : 'Atualizar clientes'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "line": 201,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "aria-label": "{`Novo agendamento para ${customer.name}`}",
+        "onClick": "{() => show(customer)}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" aria-label={`Novo agendamento para ${customer.name}`} onClick={() => show(customer)} > <CalendarPlus aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "line": 211,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "className": "\"customer-whatsapp\"",
+        "aria-label": "{`WhatsApp de ${customer.name} (em breve)`}",
+        "disabled": true
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" className=\"customer-whatsapp\" aria-label={`WhatsApp de ${customer.name} (em breve)`} disabled > <WhatsAppIcon /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/CustomersDashboard.tsx",
+      "line": 226,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"panel-action\"",
+        "disabled": "{!customers}",
+        "onClick": "{() => show('customer')}"
+      },
+      "template": "<Button type=\"button\" className=\"panel-action\" disabled={!customers} onClick={() => show('customer')} > <UserPlus aria-hidden=\"true\" /> Novo cliente </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/DatePicker.tsx",
+      "line": 27,
+      "tag": "input",
+      "attributes": {
+        "type": "\"date\"",
+        "aria-label": "{label}",
+        "value": "{value}",
+        "min": "{min}",
+        "max": "{max}",
+        "disabled": "{disabled}",
+        "onChange": "{(event) => {\n          const next = event.target.value\n          // Typing a year passes through valid but very old dates.\n          if (isLocalDate(next) && next >= '2000') onChange(next)\n        }}",
+        "onClick": "{(event) => {\n          try {\n            event.currentTarget.showPicker?.()\n          } catch {\n            // The field still opens or accepts typing the browser's own way.\n          }\n        }}"
+      },
+      "template": "<input type=\"date\" aria-label={label} value={value} min={min} max={max} disabled={disabled} onChange={(event) => { const next = event.target.value // Typing a year passes through valid but very old dates. if (isLocalDate(next) && next >= '2000') onChange(next) }} onClick={(event) => { try { event.currentTarget.showPicker?.() } catch { // The field still opens or accepts typing the browser's own way. } }} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/DeleteServiceDialog.tsx",
+      "line": 29,
+      "tag": "dialog",
+      "attributes": {
+        "ref": "{dialog}",
+        "className": "\"cancel-dialog\"",
+        "aria-labelledby": "\"service-delete-title\"",
+        "aria-describedby": "\"service-delete-copy\"",
+        "onCancel": "{(event) => {\n        event.preventDefault()\n        if (!pending) onClose()\n      }}"
+      },
+      "template": "<dialog ref={dialog} className=\"cancel-dialog\" aria-labelledby=\"service-delete-title\" aria-describedby=\"service-delete-copy\" onCancel={(event) => { event.preventDefault() if (!pending) onClose() }} > <h3 id=\"service-delete-title\">Excluir {service.name}?</h3> <p id=\"service-delete-copy\"> A exclusão não pode ser desfeita. Serviços que já têm reservas não podem ser excluídos, mas podem ficar inativos. </p> <Feedback message={error} error /> <div className=\"booking-details-actions\"> {/* The safe choice comes first, so it gets the initial focus. */} <Button type=\"button\" variant=\"outline\" disabled={pending} onClick={onClose}> Manter serviço </Butt"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/DeleteServiceDialog.tsx",
+      "line": 47,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{pending}",
+        "onClick": "{onClose}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={pending} onClick={onClose}> Manter serviço </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/DeleteServiceDialog.tsx",
+      "line": 50,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"destructive\"",
+        "disabled": "{pending || wait > 0}",
+        "onClick": "{onConfirm}"
+      },
+      "template": "<Button type=\"button\" variant=\"destructive\" disabled={pending || wait > 0} onClick={onConfirm} > {pending ? 'Excluindo…' : wait ? `Aguarde ${wait}s` : 'Excluir serviço'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/HomeDashboard.tsx",
+      "line": 103,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"home-stat home-stat-main\"",
+        "onClick": "{onAgenda}"
+      },
+      "template": "<button type=\"button\" className=\"home-stat home-stat-main\" onClick={onAgenda}> <Calendar aria-hidden=\"true\" /> <span>Agendamentos</span> <span> <strong>{count(day.pending + day.completed)}</strong>{' '} <small>{isToday ? 'hoje' : 'no dia'}</small> </span> <ChevronRight aria-hidden=\"true\" /> </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/HomeDashboard.tsx",
+      "line": 131,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"sm\"",
+        "onClick": "{onAgenda}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"sm\" onClick={onAgenda}> Ver agenda <ChevronRight aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/HomeDashboard.tsx",
+      "line": 138,
+      "tag": "button",
+      "attributes": {
+        "key": "{value}",
+        "type": "\"button\"",
+        "aria-pressed": "{filter === value}",
+        "onClick": "{() => setFilter(value)}"
+      },
+      "template": "<button key={value} type=\"button\" aria-pressed={filter === value} onClick={() => setFilter(value)} > {label} ({count(counts[value])}) </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/HomeDashboard.tsx",
+      "line": 169,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{flow.pending || flow.loading || wait > 0}",
+        "onClick": "{() => flow.refresh()}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={flow.pending || flow.loading || wait > 0} onClick={() => flow.refresh()} > {wait ? `Aguarde ${wait}s para atualizar` : 'Atualizar lista'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/HomeDashboard.tsx",
+      "line": 178,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"secondary\"",
+        "className": "\"home-all\"",
+        "onClick": "{onAgenda}"
+      },
+      "template": "<Button type=\"button\" variant=\"secondary\" className=\"home-all\" onClick={onAgenda}> <Calendar aria-hidden=\"true\" /> Ver agenda completa <ChevronRight aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/NotificationsButton.tsx",
+      "line": 16,
+      "tag": "button",
+      "attributes": {
+        "ref": "{button}",
+        "type": "\"button\"",
+        "className": "\"notifications-button\"",
+        "aria-label": "\"Notificações\"",
+        "aria-haspopup": "\"dialog\"",
+        "onClick": "{() => setOpen(true)}"
+      },
+      "template": "<button ref={button} type=\"button\" className=\"notifications-button\" aria-label=\"Notificações\" aria-haspopup=\"dialog\" onClick={() => setOpen(true)} > <Bell aria-hidden=\"true\" /> </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/PanelFormHeader.tsx",
+      "line": 26,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "size": "\"icon\"",
+        "aria-label": "{back}",
+        "disabled": "{disabled}",
+        "onClick": "{onClose}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" size=\"icon\" aria-label={back} disabled={disabled} onClick={onClose} > <ArrowLeft aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/PlannedDialog.tsx",
+      "line": 22,
+      "tag": "dialog",
+      "attributes": {
+        "ref": "{dialog}",
+        "className": "\"cancel-dialog panel-dialog\"",
+        "aria-labelledby": "\"planned-title\"",
+        "aria-describedby": "\"planned-text\"",
+        "onCancel": "{(event) => {\n        event.preventDefault()\n        onClose()\n      }}",
+        "onClick": "{(event) => {\n        if (event.target === event.currentTarget) onClose()\n      }}"
+      },
+      "template": "<dialog ref={dialog} className=\"cancel-dialog panel-dialog\" aria-labelledby=\"planned-title\" aria-describedby=\"planned-text\" onCancel={(event) => { event.preventDefault() onClose() }} // The content fills the dialog, so only its backdrop is a direct target. onClick={(event) => { if (event.target === event.currentTarget) onClose() }} > <div> <p className=\"settings-topic\">{title}</p> <h3 id=\"planned-title\">Em desenvolvimento</h3> <ul id=\"planned-text\" className=\"settings-plans\"> {plans.map((plan) => ( <li key={plan}>{plan}</li> ))} </ul> <Button type=\"button\" className=\"panel-action\" onClick={onClose}> Entendi </Button> </div> </dialog>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/PlannedDialog.tsx",
+      "line": 44,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"panel-action\"",
+        "onClick": "{onClose}"
+      },
+      "template": "<Button type=\"button\" className=\"panel-action\" onClick={onClose}> Entendi </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ProfileMenu.tsx",
+      "line": 27,
+      "tag": "details",
+      "attributes": {
+        "ref": "{menu}",
+        "className": "\"profile-menu\"",
+        "onKeyDown": "{(event) => {\n        if (event.key !== 'Escape' || !menu.current?.open) return\n        menu.current.open = false\n        menu.current.querySelector('summary')?.focus()\n      }}"
+      },
+      "template": "<details ref={menu} className=\"profile-menu\" onKeyDown={(event) => { if (event.key !== 'Escape' || !menu.current?.open) return menu.current.open = false menu.current.querySelector('summary')?.focus() }} > <summary aria-label=\"Perfil\"> <CircleUserRound aria-hidden=\"true\" /> </summary> <div> {user.fullName && <strong>{user.fullName}</strong>} <p>{user.email}</p> <Button type=\"button\" variant=\"outline\" size=\"sm\" onClick={onLogout} disabled={pending || blocked}> {pending ? 'Saindo…' : 'Sair da gestão'} </Button> </div> </details>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ProfileMenu.tsx",
+      "line": 36,
+      "tag": "summary",
+      "attributes": {
+        "aria-label": "\"Perfil\""
+      },
+      "template": "<summary aria-label=\"Perfil\"> <CircleUserRound aria-hidden=\"true\" /> </summary>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ProfileMenu.tsx",
+      "line": 42,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "size": "\"sm\"",
+        "onClick": "{onLogout}",
+        "disabled": "{pending || blocked}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" size=\"sm\" onClick={onLogout} disabled={pending || blocked}> {pending ? 'Saindo…' : 'Sair da gestão'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleConfirmDialog.tsx",
+      "line": 37,
+      "tag": "dialog",
+      "attributes": {
+        "ref": "{dialog}",
+        "className": "\"cancel-dialog\"",
+        "aria-labelledby": "\"schedule-confirm-title\"",
+        "aria-describedby": "\"schedule-confirm-copy\"",
+        "onCancel": "{(e) => {\n        e.preventDefault()\n        if (!pending) onClose()\n      }}"
+      },
+      "template": "<dialog ref={dialog} className=\"cancel-dialog\" aria-labelledby=\"schedule-confirm-title\" aria-describedby=\"schedule-confirm-copy\" onCancel={(e) => { e.preventDefault() if (!pending) onClose() }} > <h3 id=\"schedule-confirm-title\">Confirmar alteração do calendário?</h3> <p>{summary}</p> <p id=\"schedule-confirm-copy\"> Esta alteração afeta novos agendamentos. Reservas confirmadas não serão canceladas nem modificadas. Se houver conflito, o servidor recusará a alteração inteira. Liberar um bloqueio não abre dia fechado, não ignora intervalos ou outros bloqueios e não libera horários ocupados. </p> <Feedback message={error} error /> <div className=\"b"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleConfirmDialog.tsx",
+      "line": 57,
+      "tag": "button",
+      "attributes": {
+        "ref": "{back}",
+        "type": "\"button\"",
+        "className": "\"booking-secondary\"",
+        "disabled": "{pending}",
+        "onClick": "{onClose}"
+      },
+      "template": "<button ref={back} type=\"button\" className=\"booking-secondary\" disabled={pending} onClick={onClose} > Voltar sem alterar </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleConfirmDialog.tsx",
+      "line": 66,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-primary\"",
+        "disabled": "{pending || wait > 0}",
+        "onClick": "{onConfirm}"
+      },
+      "template": "<button type=\"button\" className=\"booking-primary\" disabled={pending || wait > 0} onClick={onConfirm} > {pending ? 'Salvando…' : wait ? `Aguarde ${wait}s` : 'Confirmar calendário'} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 104,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-text-button\"",
+        "disabled": "{flow.pending}",
+        "onClick": "{onBack}"
+      },
+      "template": "<button type=\"button\" className=\"booking-text-button\" disabled={flow.pending} onClick={onBack}>Voltar para Configurações</button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 114,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-secondary\"",
+        "disabled": "{flow.pending || wait > 0}",
+        "onClick": "{() => void reload('weekly')}"
+      },
+      "template": "<button type=\"button\" className=\"booking-secondary\" disabled={flow.pending || wait > 0} onClick={() => void reload('weekly')} > {wait ? `Aguarde ${wait}s para recarregar` : 'Recarregar calendário'} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 141,
+      "tag": "select",
+      "attributes": {
+        "disabled": "{disabled}",
+        "value": "{weekday}",
+        "onChange": "{(e) => { if (confirmScheduleDiscard(weeklyDirty)) setWeekday(Number(e.target.value)) }}"
+      },
+      "template": "<select disabled={disabled} value={weekday} onChange={(e) => { if (confirmScheduleDiscard(weeklyDirty)) setWeekday(Number(e.target.value)) }} > {weekdays.map((name, i) => ( <option key={name} value={i + 1}> {name} </option> ))} </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 165,
+      "tag": "form",
+      "attributes": {
+        "className": "\"schedule-query\"",
+        "onSubmit": "{(event) => void consult(event)}",
+        "aria-label": "\"Consultar bloqueios por data\"",
+        "noValidate": true
+      },
+      "template": "<form className=\"schedule-query\" onSubmit={(event) => void consult(event)} aria-label=\"Consultar bloqueios por data\" noValidate > <label className=\"schedule-field\"> Data dos bloqueios <input type=\"date\" value={queryDate} onChange={(e) => { queryAttempt.current++; setQueryDate(e.target.value); setQueryDone(false) }} disabled={flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0} required /> </label> <button type=\"submit\" className=\"booking-secondary\" disabled={flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0}> {flow.querying ? 'Consultando…' : wait > 0 ? `Aguar"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 173,
+      "tag": "input",
+      "attributes": {
+        "type": "\"date\"",
+        "value": "{queryDate}",
+        "onChange": "{(e) => { queryAttempt.current++; setQueryDate(e.target.value); setQueryDone(false) }}",
+        "disabled": "{flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0}",
+        "required": true
+      },
+      "template": "<input type=\"date\" value={queryDate} onChange={(e) => { queryAttempt.current++; setQueryDate(e.target.value); setQueryDone(false) }} disabled={flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0} required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 181,
+      "tag": "button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"booking-secondary\"",
+        "disabled": "{flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0}"
+      },
+      "template": "<button type=\"submit\" className=\"booking-secondary\" disabled={flow.pending || flow.loading || flow.querying || !flow.data || flow.needsRefresh || wait > 0}> {flow.querying ? 'Consultando…' : wait > 0 ? `Aguarde ${wait}s para consultar` : 'Consultar data'} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleDashboard.tsx",
+      "line": 193,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-secondary\"",
+        "disabled": "{flow.pending || flow.loading || wait > 0}",
+        "onClick": "{() => void reload('date')}"
+      },
+      "template": "<button type=\"button\" className=\"booking-secondary\" disabled={flow.pending || flow.loading || wait > 0} onClick={() => void reload('date')}>Atualizar dados e conferir</button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 34,
+      "tag": "select",
+      "attributes": {
+        "id": "{id}",
+        "value": "{value}",
+        "onChange": "{(e) => onChange(e.target.value)}"
+      },
+      "template": "<select id={id} value={value} onChange={(e) => onChange(e.target.value)}> <option value=\"\">Não definido</option> {times.map((m) => ( <option key={m} value={m}> {formatTime(m)} </option> ))} </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 76,
+      "tag": "form",
+      "attributes": {
+        "aria-label": "\"Configurar dia semanal\"",
+        "className": "\"schedule-form\"",
+        "onSubmit": "{submit}",
+        "noValidate": true
+      },
+      "template": "<form aria-label=\"Configurar dia semanal\" className=\"schedule-form\" onSubmit={submit} noValidate > <fieldset disabled={disabled}> <legend>{weekdays[day.weekday - 1]}</legend> <label className=\"service-check\"> <input type=\"checkbox\" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} /> Atendimento ativo neste dia </label> <div className=\"service-numbers\"> <TimeSelect label=\"Abertura\" value={draft.opens} times={openingTimes} onChange={(opens) => setDraft({ ...draft, opens })} /> <TimeSelect label=\"Encerramento\" value={draft.closes} times={closingTimes} onChange={(closes) => setDraft({ ...draft, closes "
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 85,
+      "tag": "input",
+      "attributes": {
+        "type": "\"checkbox\"",
+        "checked": "{draft.isActive}",
+        "onChange": "{(e) => setDraft({ ...draft, isActive: e.target.checked })}"
+      },
+      "template": "<input type=\"checkbox\" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 140,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-text-button\"",
+        "onClick": "{() => setDraft({ ...draft, breaks: draft.breaks.filter((_, j) => j !== i) })}"
+      },
+      "template": "<button type=\"button\" className=\"booking-text-button\" onClick={() => setDraft({ ...draft, breaks: draft.breaks.filter((_, j) => j !== i) })} > Remover intervalo {i + 1} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 149,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-secondary\"",
+        "disabled": "{draft.breaks.length >= 24}",
+        "onClick": "{() => setDraft({ ...draft, breaks: [...draft.breaks, { start: '', end: '' }] })}"
+      },
+      "template": "<button type=\"button\" className=\"booking-secondary\" disabled={draft.breaks.length >= 24} onClick={() => setDraft({ ...draft, breaks: [...draft.breaks, { start: '', end: '' }] })} > Adicionar intervalo </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 161,
+      "tag": "input",
+      "attributes": {
+        "type": "\"checkbox\"",
+        "aria-label": "{`Bloqueio semanal ${formatTime(m)}`}",
+        "checked": "{draft.slots.includes(m)}",
+        "disabled": "{\n                  !draft.slots.includes(m) &&\n                  (draft.opens === '' ||\n                    draft.closes === '' ||\n                    m < Number(draft.opens) ||\n                    m + 60 > Number(draft.closes))\n                }",
+        "onChange": "{(e) =>\n                  setDraft({\n                    ...draft,\n                    slots: e.target.checked\n                      ? [...draft.slots, m]\n                      : draft.slots.filter((v) => v !== m),\n                  })\n                }"
+      },
+      "template": "<input type=\"checkbox\" aria-label={`Bloqueio semanal ${formatTime(m)}`} checked={draft.slots.includes(m)} disabled={ !draft.slots.includes(m) && (draft.opens === '' || draft.closes === '' || m < Number(draft.opens) || m + 60 > Number(draft.closes)) } onChange={(e) => setDraft({ ...draft, slots: e.target.checked ? [...draft.slots, m] : draft.slots.filter((v) => v !== m), }) } />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 186,
+      "tag": "button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"booking-primary\""
+      },
+      "template": "<button type=\"submit\" className=\"booking-primary\"> Revisar dia semanal </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 227,
+      "tag": "form",
+      "attributes": {
+        "aria-label": "\"Configurar bloqueios por data\"",
+        "className": "\"schedule-form\"",
+        "onSubmit": "{submit}",
+        "noValidate": true
+      },
+      "template": "<form aria-label=\"Configurar bloqueios por data\" className=\"schedule-form\" onSubmit={submit} noValidate > <fieldset disabled={disabled || date < todayInSaoPaulo()}> <legend>Alterar bloqueios de {formatDate(date)}</legend> <div className=\"service-numbers\"> <div className=\"schedule-field\"> <label htmlFor=\"schedule-operation\">Operação</label> <select id=\"schedule-operation\" value={blocked ? 'block' : 'release'} onChange={(e) => setBlocked(e.target.value === 'block')} > <option value=\"block\">Bloquear</option> <option value=\"release\">Liberar bloqueio</option> </select> </div> <div className=\"schedule-field\"> <label htmlFor=\"schedule-scope\">Abrangê"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 238,
+      "tag": "select",
+      "attributes": {
+        "id": "\"schedule-operation\"",
+        "value": "{blocked ? 'block' : 'release'}",
+        "onChange": "{(e) => setBlocked(e.target.value === 'block')}"
+      },
+      "template": "<select id=\"schedule-operation\" value={blocked ? 'block' : 'release'} onChange={(e) => setBlocked(e.target.value === 'block')} > <option value=\"block\">Bloquear</option> <option value=\"release\">Liberar bloqueio</option> </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 249,
+      "tag": "select",
+      "attributes": {
+        "id": "\"schedule-scope\"",
+        "value": "{full ? 'day' : 'slots'}",
+        "onChange": "{(e) => setFull(e.target.value === 'day')}"
+      },
+      "template": "<select id=\"schedule-scope\" value={full ? 'day' : 'slots'} onChange={(e) => setFull(e.target.value === 'day')} > <option value=\"day\">Dia inteiro</option> <option value=\"slots\">Horários</option> </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 263,
+      "tag": "input",
+      "attributes": {
+        "type": "\"checkbox\"",
+        "aria-label": "{`Horário excepcional ${formatTime(m)}`}",
+        "checked": "{slots.includes(m)}",
+        "onChange": "{(e) =>\n                    setSlots(e.target.checked ? [...slots, m] : slots.filter((v) => v !== m))\n                  }"
+      },
+      "template": "<input type=\"checkbox\" aria-label={`Horário excepcional ${formatTime(m)}`} checked={slots.includes(m)} onChange={(e) => setSlots(e.target.checked ? [...slots, m] : slots.filter((v) => v !== m)) } />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 278,
+      "tag": "textarea",
+      "attributes": {
+        "id": "\"schedule-reason\"",
+        "value": "{reason}",
+        "onChange": "{(e) => setReason(e.target.value)}",
+        "maxLength": "{500}",
+        "rows": "{3}"
+      },
+      "template": "<textarea id=\"schedule-reason\" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ScheduleForms.tsx",
+      "line": 291,
+      "tag": "button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"booking-primary\""
+      },
+      "template": "<button type=\"submit\" className=\"booking-primary\"> Revisar bloqueios da data </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 90,
+      "tag": "form",
+      "attributes": {
+        "aria-label": "{service ? 'Editar serviço' : 'Cadastrar serviço'}",
+        "onSubmit": "{submit}",
+        "noValidate": true
+      },
+      "template": "<form aria-label={service ? 'Editar serviço' : 'Cadastrar serviço'} onSubmit={submit} noValidate > <fieldset disabled={blocked}> <legend className=\"sr-only\">Dados do serviço</legend> <div className=\"service-identity\"> <div className=\"panel-field\"> <label htmlFor=\"service-icon\">Ícone</label> <ServiceIconPicker id=\"service-icon\" icon={draft.icon ?? suggestIcon(draft.name)} onChange={(icon) => setDraft({ ...draft, icon })} /> </div> <div className=\"panel-field\"> <label htmlFor=\"service-name\" data-required> Nome do serviço </label> <div className=\"panel-input\"> <input id=\"service-name\" value={draft.name} onChange={(event) => setDraft({ ...draft, "
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 111,
+      "tag": "input",
+      "attributes": {
+        "id": "\"service-name\"",
+        "value": "{draft.name}",
+        "onChange": "{(event) => setDraft({ ...draft, name: event.target.value })}",
+        "placeholder": "\"Ex.: Corte, Barba, Corte + Barba\"",
+        "maxLength": "{120}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<input id=\"service-name\" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder=\"Ex.: Corte, Barba, Corte + Barba\" maxLength={120} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 129,
+      "tag": "input",
+      "attributes": {
+        "id": "\"service-price\"",
+        "value": "{draft.price}",
+        "onChange": "{(event) => setDraft({ ...draft, price: event.target.value })}",
+        "placeholder": "\"R$ 0,00\"",
+        "inputMode": "\"decimal\"",
+        "maxLength": "{30}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<input id=\"service-price\" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder=\"R$ 0,00\" inputMode=\"decimal\" maxLength={30} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 147,
+      "tag": "select",
+      "attributes": {
+        "id": "\"service-duration\"",
+        "value": "{draft.duration}",
+        "onChange": "{(event) => setDraft({ ...draft, duration: event.target.value })}"
+      },
+      "template": "<select id=\"service-duration\" value={draft.duration} onChange={(event) => setDraft({ ...draft, duration: event.target.value })} > {options.map((minutes) => ( <option key={minutes} value={minutes}> {minutes} min </option> ))} </select>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 167,
+      "tag": "textarea",
+      "attributes": {
+        "id": "\"service-description\"",
+        "value": "{draft.description}",
+        "onChange": "{(event) => setDraft({ ...draft, description: event.target.value })}",
+        "placeholder": "\"Ex.: Corte tradicional com acabamento.\"",
+        "maxLength": "{1000}",
+        "rows": "{2}"
+      },
+      "template": "<textarea id=\"service-description\" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder=\"Ex.: Corte tradicional com acabamento.\" maxLength={1000} rows={2} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 182,
+      "tag": "input",
+      "attributes": {
+        "type": "\"radio\"",
+        "name": "\"service-status\"",
+        "checked": "{draft.isActive === active}",
+        "onChange": "{() => setDraft({ ...draft, isActive: active })}"
+      },
+      "template": "<input type=\"radio\" name=\"service-status\" checked={draft.isActive === active} onChange={() => setDraft({ ...draft, isActive: active })} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceEditor.tsx",
+      "line": 196,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"panel-action\"",
+        "disabled": "{blocked}"
+      },
+      "template": "<Button type=\"submit\" className=\"panel-action\" disabled={blocked}> {!pending && !wait && <Save aria-hidden=\"true\" />} {pending ? 'Salvando…' : wait ? `Aguarde ${wait}s` : 'Salvar serviço'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceIconPicker.tsx",
+      "line": 21,
+      "tag": "button",
+      "attributes": {
+        "ref": "{trigger}",
+        "id": "{id}",
+        "type": "\"button\"",
+        "className": "\"service-icon-trigger\"",
+        "aria-label": "{`Escolher ícone: ${serviceIcons.find(({ name }) => name === icon)?.label}`}",
+        "aria-haspopup": "\"dialog\"",
+        "onClick": "{() => setOpen(true)}"
+      },
+      "template": "<button ref={trigger} id={id} type=\"button\" className=\"service-icon-trigger\" aria-label={`Escolher ícone: ${serviceIcons.find(({ name }) => name === icon)?.label}`} aria-haspopup=\"dialog\" onClick={() => setOpen(true)} > <ServiceIcon icon={icon} /> <ChevronDown aria-hidden=\"true\" /> </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceIconPicker.tsx",
+      "line": 65,
+      "tag": "dialog",
+      "attributes": {
+        "ref": "{dialog}",
+        "className": "\"cancel-dialog panel-dialog\"",
+        "aria-labelledby": "\"service-icon-title\"",
+        "onCancel": "{(event) => {\n        event.preventDefault()\n        onClose()\n      }}",
+        "onClick": "{(event) => {\n        if (event.target === event.currentTarget) onClose()\n      }}"
+      },
+      "template": "<dialog ref={dialog} className=\"cancel-dialog panel-dialog\" aria-labelledby=\"service-icon-title\" onCancel={(event) => { event.preventDefault() onClose() }} // The content fills the dialog, so only its backdrop is a direct target. onClick={(event) => { if (event.target === event.currentTarget) onClose() }} > <div> <h3 id=\"service-icon-title\">Escolha o ícone</h3> <div className=\"service-icon-options\"> {serviceIcons.map(({ name, label }) => ( <button key={name} type=\"button\" aria-pressed={name === icon} onClick={() => onChoose(name)} > <ServiceIcon icon={name} /> {label} </button> ))} </div> </div> </dialog>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServiceIconPicker.tsx",
+      "line": 82,
+      "tag": "button",
+      "attributes": {
+        "key": "{name}",
+        "type": "\"button\"",
+        "aria-pressed": "{name === icon}",
+        "onClick": "{() => onChoose(name)}"
+      },
+      "template": "<button key={name} type=\"button\" aria-pressed={name === icon} onClick={() => onChoose(name)} > <ServiceIcon icon={name} /> {label} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServicesDashboard.tsx",
+      "line": 77,
+      "tag": "input",
+      "attributes": {
+        "type": "\"search\"",
+        "aria-label": "\"Buscar serviço\"",
+        "placeholder": "\"Buscar serviço...\"",
+        "value": "{search}",
+        "onChange": "{(event) => setSearch(event.target.value)}"
+      },
+      "template": "<input type=\"search\" aria-label=\"Buscar serviço\" placeholder=\"Buscar serviço...\" value={search} onChange={(event) => setSearch(event.target.value)} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServicesDashboard.tsx",
+      "line": 95,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{wait > 0}",
+        "onClick": "{flow.refresh}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={wait > 0} onClick={flow.refresh}> {wait ? `Aguarde ${wait}s para atualizar` : 'Atualizar serviços'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServicesDashboard.tsx",
+      "line": 123,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "aria-label": "{`Editar serviço ${service.name}`}",
+        "disabled": "{blocked}",
+        "onClick": "{() => show({ service })}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" aria-label={`Editar serviço ${service.name}`} disabled={blocked} onClick={() => show({ service })} > <Pencil aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServicesDashboard.tsx",
+      "line": 133,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "aria-label": "{`Excluir serviço ${service.name}`}",
+        "aria-haspopup": "\"dialog\"",
+        "disabled": "{blocked}",
+        "onClick": "{(event) => {\n                    trigger.current = event.currentTarget\n                    flow.dismiss()\n                    setDeleting(service)\n                  }}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" aria-label={`Excluir serviço ${service.name}`} aria-haspopup=\"dialog\" disabled={blocked} onClick={(event) => { trigger.current = event.currentTarget flow.dismiss() setDeleting(service) }} > <Trash2 aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/ServicesDashboard.tsx",
+      "line": 153,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"panel-action\"",
+        "disabled": "{blocked}",
+        "onClick": "{() => show({ service: null })}"
+      },
+      "template": "<Button type=\"button\" className=\"panel-action\" disabled={blocked} onClick={() => show({ service: null })} > <Plus aria-hidden=\"true\" /> Novo serviço </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SettingsDashboard.tsx",
+      "line": 44,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "id": "{item.title === 'Horário de funcionamento' ? 'schedule-settings-link' : undefined}",
+        "aria-haspopup": "{item.title === 'Horário de funcionamento' ? undefined : 'dialog'}",
+        "onClick": "{(event) => {\n                if (item.title === 'Horário de funcionamento') { onOpenSchedule(); return }\n                trigger.current = event.currentTarget\n                setSelected(item)\n              }}"
+      },
+      "template": "<button type=\"button\" id={item.title === 'Horário de funcionamento' ? 'schedule-settings-link' : undefined} aria-haspopup={item.title === 'Horário de funcionamento' ? undefined : 'dialog'} onClick={(event) => { if (item.title === 'Horário de funcionamento') { onOpenSchedule(); return } trigger.current = event.currentTarget setSelected(item) }} > <span className=\"settings-icon\"> <item.Icon aria-hidden=\"true\" /> </span> <span className=\"settings-text\"> <strong>{item.title}</strong> <span>{item.summary}</span> </span> <ChevronRight aria-hidden=\"true\" /> </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupBreaksStep.tsx",
+      "line": 125,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"link\"",
+        "size": "\"sm\"",
+        "aria-label": "{`Remover intervalo ${index + 1}`}",
+        "onClick": "{() => change(breaks.filter((_, i) => i !== index))}"
+      },
+      "template": "<Button type=\"button\" variant=\"link\" size=\"sm\" aria-label={`Remover intervalo ${index + 1}`} onClick={() => change(breaks.filter((_, i) => i !== index))} > Remover </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupBreaksStep.tsx",
+      "line": 154,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "disabled": "{breaks.length >= 24}",
+        "onClick": "{add}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" disabled={breaks.length >= 24} onClick={add} > Adicionar intervalo </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupBreaksStep.tsx",
+      "line": 162,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "onClick": "{apply}"
+      },
+      "template": "<Button type=\"button\" onClick={apply}> {selected.length === 1 ? `Aplicar a ${dayNames(selected)}` : `Aplicar a ${selected.length} dias`} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupBreaksStep.tsx",
+      "line": 180,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{blocked || wait > 0 || !flow.hasOpenDay}",
+        "onClick": "{finish}"
+      },
+      "template": "<Button type=\"button\" disabled={blocked || wait > 0 || !flow.hasOpenDay} onClick={finish}> {flow.saving ? 'Salvando…' : wait ? `Aguarde ${wait}s` : 'Concluir configuração'} {!flow.saving && !wait && <Check aria-hidden=\"true\" />} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupIntro.tsx",
+      "line": 23,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"icon-sm\"",
+        "className": "\"setup-back\"",
+        "aria-label": "{`Voltar para ${back.label}`}",
+        "title": "{`Voltar para ${back.label}`}",
+        "disabled": "{back.disabled}",
+        "onClick": "{back.onClick}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"icon-sm\" className=\"setup-back\" aria-label={`Voltar para ${back.label}`} title={`Voltar para ${back.label}`} disabled={back.disabled} onClick={back.onClick} > <ArrowLeft aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupScheduleStep.tsx",
+      "line": 140,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "onClick": "{close}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" onClick={close}> Marcar como fechado </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupScheduleStep.tsx",
+      "line": 144,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "onClick": "{apply}"
+      },
+      "template": "<Button type=\"button\" onClick={apply}> {selected.length === 1 ? `Aplicar a ${dayNames(selected)}` : `Aplicar a ${selected.length} dias`} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupScheduleStep.tsx",
+      "line": 160,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{blocked || !flow.hasOpenDay}",
+        "onClick": "{proceed}"
+      },
+      "template": "<Button type=\"button\" disabled={blocked || !flow.hasOpenDay} onClick={proceed}> Continuar <ArrowRight aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 74,
+      "tag": "form",
+      "attributes": {
+        "ref": "{form}",
+        "className": "\"setup-form\"",
+        "aria-label": "\"Cadastrar serviço\"",
+        "onSubmit": "{add}",
+        "noValidate": true
+      },
+      "template": "<form ref={form} className=\"setup-form\" aria-label=\"Cadastrar serviço\" onSubmit={add} noValidate > <fieldset disabled={blocked}> <legend className=\"sr-only\">Novo serviço</legend> <FormField id=\"setup-service-name\" label=\"Nome do serviço\" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} maxLength={120} autoComplete=\"off\" required /> <FormField id=\"setup-service-price\" label=\"Preço (R$)\" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} inputMode=\"decimal\" placeholder=\"45,90\" maxLength={30} autoComplete=\"off\" required /> <FormField id=\"setup-service-duration\" lab"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 83,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"setup-service-name\"",
+        "label": "\"Nome do serviço\"",
+        "value": "{draft.name}",
+        "onChange": "{(event) => setDraft({ ...draft, name: event.target.value })}",
+        "maxLength": "{120}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<FormField id=\"setup-service-name\" label=\"Nome do serviço\" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} maxLength={120} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 92,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"setup-service-price\"",
+        "label": "\"Preço (R$)\"",
+        "value": "{draft.price}",
+        "onChange": "{(event) => setDraft({ ...draft, price: event.target.value })}",
+        "inputMode": "\"decimal\"",
+        "placeholder": "\"45,90\"",
+        "maxLength": "{30}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<FormField id=\"setup-service-price\" label=\"Preço (R$)\" value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} inputMode=\"decimal\" placeholder=\"45,90\" maxLength={30} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 103,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"setup-service-duration\"",
+        "label": "\"Duração (min)\"",
+        "value": "{draft.duration}",
+        "onChange": "{(event) => setDraft({ ...draft, duration: event.target.value })}",
+        "inputMode": "\"numeric\"",
+        "maxLength": "{3}",
+        "autoComplete": "\"off\"",
+        "required": true
+      },
+      "template": "<FormField id=\"setup-service-duration\" label=\"Duração (min)\" value={draft.duration} onChange={(event) => setDraft({ ...draft, duration: event.target.value })} inputMode=\"numeric\" maxLength={3} autoComplete=\"off\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 113,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"submit\"",
+        "variant": "\"outline\""
+      },
+      "template": "<Button type=\"submit\" variant=\"outline\"> {flow.pending ? 'Adicionando…' : wait ? `Aguarde ${wait}s` : 'Adicionar'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 122,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"secondary\"",
+        "disabled": "{wait > 0}",
+        "onClick": "{flow.refresh}"
+      },
+      "template": "<Button type=\"button\" variant=\"secondary\" disabled={wait > 0} onClick={flow.refresh}> {wait ? `Aguarde ${wait}s para atualizar` : 'Atualizar lista'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupServicesStep.tsx",
+      "line": 160,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{blocked || !hasActiveService}",
+        "onClick": "{proceed}"
+      },
+      "template": "<Button type=\"button\" disabled={blocked || !hasActiveService} onClick={proceed}> Continuar <ArrowRight aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWeekCalendar.tsx",
+      "line": 36,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"secondary\"",
+        "disabled": "{wait > 0}",
+        "onClick": "{flow.reload}"
+      },
+      "template": "<Button type=\"button\" variant=\"secondary\" disabled={wait > 0} onClick={flow.reload}> {wait ? `Aguarde ${wait}s para carregar` : 'Carregar calendário'} </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWeekCalendar.tsx",
+      "line": 65,
+      "tag": "button",
+      "attributes": {
+        "key": "{weekdays[index]}",
+        "type": "\"button\"",
+        "className": "\"setup-day\"",
+        "aria-pressed": "{isSelected}",
+        "aria-label": "{`${weekdays[index]}: ${summary.join(', ')}`}",
+        "disabled": "{blocked || (openOnly && !day.isActive)}",
+        "onClick": "{() => onToggle(index)}"
+      },
+      "template": "<button key={weekdays[index]} type=\"button\" className=\"setup-day\" aria-pressed={isSelected} aria-label={`${weekdays[index]}: ${summary.join(', ')}`} disabled={blocked || (openOnly && !day.isActive)} onClick={() => onToggle(index)} > <span className=\"setup-day-name\"> {weekdays[index].slice(0, 3)} {isSelected && <Check aria-hidden=\"true\" />} </span> <span className=\"setup-day-track\" aria-hidden=\"true\"> {openPeriods(day).map(({ start, end }) => ( <span key={start} style={ { '--from': percent(start - scaleStart), '--size': percent(end - start), } as CSSProperties } /> ))} </span> <span className=\"setup-day-hours\"> {day.isActive ? range(day.opens,"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWeekCalendar.tsx",
+      "line": 105,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"ghost\"",
+        "size": "\"sm\"",
+        "disabled": "{blocked}",
+        "onClick": "{() => {\n            onClear()\n            calendar.current?.focus()\n          }}"
+      },
+      "template": "<Button type=\"button\" variant=\"ghost\" size=\"sm\" disabled={blocked} onClick={() => { onClear() calendar.current?.focus() }} > Limpar seleção </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWizard.tsx",
+      "line": 46,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{disabled}",
+        "onClick": "{() => onBack(index)}",
+        "aria-label": "{`${label}, etapa concluída, voltar`}"
+      },
+      "template": "<button type=\"button\" disabled={disabled} onClick={() => onBack(index)} aria-label={`${label}, etapa concluída, voltar`} > {content} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/SetupWizard.tsx",
+      "line": 106,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "size": "\"lg\"",
+        "onClick": "{() => setStep(1)}"
+      },
+      "template": "<Button type=\"button\" size=\"lg\" onClick={() => setStep(1)}> Começar <ArrowRight aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/TimeRangeSlider.tsx",
+      "line": 70,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "size": "\"icon-sm\"",
+        "aria-label": "{`${name} mais cedo`}",
+        "disabled": "{disabled || !moved(nudged(index, -1))}",
+        "onClick": "{() => move(nudged(index, -1))}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" size=\"icon-sm\" aria-label={`${name} mais cedo`} disabled={disabled || !moved(nudged(index, -1))} onClick={() => move(nudged(index, -1))} > <Minus aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/admin/TimeRangeSlider.tsx",
+      "line": 81,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "variant": "\"outline\"",
+        "size": "\"icon-sm\"",
+        "aria-label": "{`${name} mais tarde`}",
+        "disabled": "{disabled || !moved(nudged(index, 1))}",
+        "onClick": "{() => move(nudged(index, 1))}"
+      },
+      "template": "<Button type=\"button\" variant=\"outline\" size=\"icon-sm\" aria-label={`${name} mais tarde`} disabled={disabled || !moved(nudged(index, 1))} onClick={() => move(nudged(index, 1))} > <Plus aria-hidden=\"true\" /> </Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/booking/BookingConfirmed.tsx",
+      "line": 35,
+      "tag": "a",
+      "attributes": {
+        "className": "\"confirmed-contact\"",
+        "href": "{href}",
+        "target": "\"_blank\"",
+        "rel": "\"noreferrer\"",
+        "onClick": "{playClick}"
+      },
+      "template": "<a className=\"confirmed-contact\" href={href} target=\"_blank\" rel=\"noreferrer\" onClick={playClick} > {content} </a>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/booking/BookingConfirmed.tsx",
+      "line": 45,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"confirmed-contact\"",
+        "onClick": "{() => {\n          playClick()\n          setMissing(unavailable)\n        }}"
+      },
+      "template": "<button type=\"button\" className=\"confirmed-contact\" onClick={() => { playClick() setMissing(unavailable) }} > {content} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/components/booking/BookingConfirmed.tsx",
+      "line": 103,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-secondary confirmed-home\"",
+        "onClick": "{() => {\n          playClick()\n          onRestart()\n        }}"
+      },
+      "template": "<button type=\"button\" className=\"booking-secondary confirmed-home\" onClick={() => { playClick() onRestart() }} > Voltar ao início </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/layouts/SiteLayout.tsx",
+      "line": 7,
+      "tag": "a",
+      "attributes": {
+        "className": "\"skip-link\"",
+        "href": "\"#main-content\""
+      },
+      "template": "<a className=\"skip-link\" href=\"#main-content\">Ir para o conteúdo principal</a>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/layouts/SiteLayout.tsx",
+      "line": 9,
+      "tag": "NavLink",
+      "attributes": {
+        "to": "\"/\"",
+        "className": "\"site-brand\"",
+        "aria-label": "\"Lourenço Barbearia, início\""
+      },
+      "template": "<NavLink to=\"/\" className=\"site-brand\" aria-label=\"Lourenço Barbearia, início\" > <span className=\"brand-monogram\" aria-hidden=\"true\"> L </span> <span> LOURENÇO<small>BARBEARIA</small> </span> </NavLink>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/AdminPage.tsx",
+      "line": 33,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"button\"",
+        "onClick": "{session.retry}"
+      },
+      "template": "<Button type=\"button\" onClick={session.retry}>Tentar novamente</Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/AdminPage.tsx",
+      "line": 58,
+      "tag": "form",
+      "attributes": {
+        "onSubmit": "{handleLogin}",
+        "className": "\"space-y-5\"",
+        "aria-labelledby": "\"admin-title\""
+      },
+      "template": "<form onSubmit={handleLogin} className=\"space-y-5\" aria-labelledby=\"admin-title\"> <div> <p className=\"text-sm font-medium uppercase tracking-[0.25em] text-slate-500\">Acesso da gestão</p> <h2 id=\"admin-title\" className=\"mt-3 text-3xl font-semibold\">Login do administrador</h2> </div> <FormField id=\"admin-email\" label=\"E-mail\" type=\"email\" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete=\"username\" placeholder=\"gerencia@barbearia.com\" required /> <FormField id=\"admin-password\" label=\"Senha\" type=\"password\" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete=\"current-password\" placehold"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/AdminPage.tsx",
+      "line": 63,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"admin-email\"",
+        "label": "\"E-mail\"",
+        "type": "\"email\"",
+        "value": "{email}",
+        "onChange": "{(event) => setEmail(event.target.value)}",
+        "autoComplete": "\"username\"",
+        "placeholder": "\"gerencia@barbearia.com\"",
+        "required": true
+      },
+      "template": "<FormField id=\"admin-email\" label=\"E-mail\" type=\"email\" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete=\"username\" placeholder=\"gerencia@barbearia.com\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/AdminPage.tsx",
+      "line": 64,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"admin-password\"",
+        "label": "\"Senha\"",
+        "type": "\"password\"",
+        "value": "{password}",
+        "onChange": "{(event) => setPassword(event.target.value)}",
+        "autoComplete": "\"current-password\"",
+        "placeholder": "\"••••••••\"",
+        "required": true
+      },
+      "template": "<FormField id=\"admin-password\" label=\"Senha\" type=\"password\" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete=\"current-password\" placeholder=\"••••••••\" required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/AdminPage.tsx",
+      "line": 65,
+      "tag": "Button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"w-full\"",
+        "disabled": "{session.pending}"
+      },
+      "template": "<Button type=\"submit\" className=\"w-full\" disabled={session.pending}>{session.pending ? 'Entrando…' : 'Entrar na gestão'}</Button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/NotFoundPage.tsx",
+      "line": 7,
+      "tag": "Link",
+      "attributes": {
+        "to": "\"/\"",
+        "className": "\"underline\""
+      },
+      "template": "<Link to=\"/\" className=\"underline\">Voltar para a página pública</Link>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 76,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "disabled": "{!done || flow.pending || flow.uncertain}",
+        "onClick": "{() => {\n                  playClick()\n                  flow.back(first)\n                }}",
+        "aria-label": "{`${label}${done ? ', etapa concluída, voltar' : ''}`}"
+      },
+      "template": "<button type=\"button\" disabled={!done || flow.pending || flow.uncertain} onClick={() => { playClick() flow.back(first) }} aria-label={`${label}${done ? ', etapa concluída, voltar' : ''}`} > <span aria-hidden=\"true\">{done ? '✓' : index + 1}</span> <span>{label}</span> </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 92,
+      "tag": "form",
+      "attributes": {
+        "aria-label": "\"Agendamento público\"",
+        "aria-describedby": "\"public-booking-description\"",
+        "onSubmit": "{submit}",
+        "aria-busy": "{flow.pending}"
+      },
+      "template": "<form aria-label=\"Agendamento público\" aria-describedby=\"public-booking-description\" onSubmit={submit} aria-busy={flow.pending} > <fieldset disabled={flow.pending} className=\"booking-stage\"> <legend className={flow.step <= 1 ? 'sr-only' : undefined}>{stages[flow.step]}</legend> {flow.step === 0 && ( <> {flow.servicesLoading && ( <p role=\"status\">Carregando serviços…</p> )} <Feedback message={flow.servicesError} error /> {!flow.servicesLoading && !flow.servicesError && flow.services.length === 0 && ( <p role=\"status\"> Nenhum serviço disponível no momento. Tente novamente mais tarde. </p> )} <div className=\"service-options\" role=\"group\" aria-la"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 124,
+      "tag": "input",
+      "attributes": {
+        "type": "\"checkbox\"",
+        "checked": "{flow.chosen.includes(service)}",
+        "disabled": "{full && !flow.chosen.includes(service)}",
+        "onClick": "{playClick}",
+        "onChange": "{() => flow.toggleService(service)}"
+      },
+      "template": "<input type=\"checkbox\" checked={flow.chosen.includes(service)} disabled={full && !flow.chosen.includes(service)} onClick={playClick} onChange={() => flow.toggleService(service)} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 156,
+      "tag": "button",
+      "attributes": {
+        "className": "\"booking-text-button\"",
+        "type": "\"button\"",
+        "disabled": "{servicesWait > 0}",
+        "onClick": "{() => void flow.loadServices()}"
+      },
+      "template": "<button className=\"booking-text-button\" type=\"button\" disabled={servicesWait > 0} onClick={() => void flow.loadServices()} > {servicesWait ? `Aguarde ${servicesWait}s para atualizar serviços` : 'Atualizar serviços'} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 207,
+      "tag": "input",
+      "attributes": {
+        "type": "\"radio\"",
+        "name": "\"slot\"",
+        "checked": "{\n                        flow.slot?.startsAtMinute === slot.startsAtMinute\n                      }",
+        "onClick": "{playClick}",
+        "onChange": "{() => flow.setSlot(slot)}"
+      },
+      "template": "<input type=\"radio\" name=\"slot\" checked={ flow.slot?.startsAtMinute === slot.startsAtMinute } onClick={playClick} onChange={() => flow.setSlot(slot)} />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 222,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-text-button\"",
+        "disabled": "{slotsWait > 0}",
+        "onClick": "{() => void flow.loadSlots(undefined, true)}"
+      },
+      "template": "<button type=\"button\" className=\"booking-text-button\" disabled={slotsWait > 0} onClick={() => void flow.loadSlots(undefined, true)} > {slotsWait ? `Aguarde ${slotsWait}s para atualizar horários` : 'Atualizar horários'} </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 244,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"booking-phone\"",
+        "label": "\"Telefone\"",
+        "type": "\"tel\"",
+        "inputMode": "\"tel\"",
+        "value": "{flow.phone}",
+        "onChange": "{(event) => flow.setPhone(event.target.value)}",
+        "autoComplete": "\"tel\"",
+        "maxLength": "{30}",
+        "required": true
+      },
+      "template": "<FormField id=\"booking-phone\" label=\"Telefone\" type=\"tel\" inputMode=\"tel\" value={flow.phone} onChange={(event) => flow.setPhone(event.target.value)} autoComplete=\"tel\" maxLength={30} required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 255,
+      "tag": "FormField",
+      "attributes": {
+        "id": "\"booking-name\"",
+        "label": "\"Nome completo\"",
+        "value": "{flow.name}",
+        "onChange": "{(event) => flow.setName(event.target.value)}",
+        "autoComplete": "\"name\"",
+        "minLength": "{2}",
+        "maxLength": "{120}",
+        "required": true
+      },
+      "template": "<FormField id=\"booking-name\" label=\"Nome completo\" value={flow.name} onChange={(event) => flow.setName(event.target.value)} autoComplete=\"name\" minLength={2} maxLength={120} required />"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 291,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"booking-secondary\"",
+        "disabled": "{flow.pending || flow.uncertain}",
+        "onClick": "{() => {\n                playClick()\n                flow.back()\n              }}"
+      },
+      "template": "<button type=\"button\" className=\"booking-secondary\" disabled={flow.pending || flow.uncertain} onClick={() => { playClick() flow.back() }} > Voltar </button>"
+    },
+    {
+      "repository": "frontend",
+      "file": "src/pages/PublicPage.tsx",
+      "line": 303,
+      "tag": "button",
+      "attributes": {
+        "className": "\"booking-primary\"",
+        "type": "\"submit\"",
+        "onClick": "{playClick}",
+        "disabled": "{\n              flow.pending ||\n              flow.uncertain ||\n              ((postWait > 0 || slotsWait > 0 || flow.policyRejected) &&\n                flow.step === 3) ||\n              (flow.step === 0 &&\n                (flow.chosen.length === 0 || flow.servicesLoading)) ||\n              (flow.step === 1 && (!flow.slot || flow.slotsLoading))\n            }"
+      },
+      "template": "<button className=\"booking-primary\" type=\"submit\" onClick={playClick} disabled={ flow.pending || flow.uncertain || ((postWait > 0 || slotsWait > 0 || flow.policyRejected) && flow.step === 3) || (flow.step === 0 && (flow.chosen.length === 0 || flow.servicesLoading)) || (flow.step === 1 && (!flow.slot || flow.slotsLoading)) } > {flow.pending ? 'Confirmando…' : flow.step === 3 ? postWait || slotsWait ? `Aguarde ${postWait || slotsWait}s para confirmar` : 'Confirmar agendamento' : flow.step === 2 ? 'Revisar agendamento' : 'Próximo'} {flow.step < 2 && <ArrowRight aria-hidden=\"true\" />} </button>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/logo.tsx",
+      "line": 5,
+      "tag": "Link",
+      "attributes": {
+        "route": "\"home\"",
+        "aria-label": "\"AdonisJS\"",
+        "style": "{{ display: 'inline-flex', color: 'var(--ink)' }}"
+      },
+      "template": "<Link route=\"home\" aria-label=\"AdonisJS\" style={{ display: 'inline-flex', color: 'var(--ink)' }} > <svg width={size} height={size} viewBox=\"0 0 160 160\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" > <path fillRule=\"evenodd\" clipRule=\"evenodd\" d=\"M0 80.0001C0 144.521 15.4786 160 79.9999 160 144.521 160 160 144.521 160 80.0001 160 15.4786 144.521 0 79.9999 0 15.4786 0 0 15.4786 0 80.0001zm32.2607 16.6191l25.0918-57.0266c4.2361-9.613 12.3825-14.8268 22.6474-14.8268 10.265 0 18.4113 5.2138 22.6481 14.8268l25.091 57.0266c1.141 2.77 2.118 6.3538 2.118 9.4498 0 14.175-9.939 24.114-24.114 24.114-4.828 0-8.6629-1.232-12.5444-2.47"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/nav_link.tsx",
+      "line": 38,
+      "tag": "Link",
+      "attributes": {
+        "href": "{href}",
+        "className": "{className}",
+        "aria-current": "{isActive ? 'page' : undefined}"
+      },
+      "template": "<Link href={href} className={className} aria-current={isActive ? 'page' : undefined}> {children} </Link>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/components/theme_toggle.tsx",
+      "line": 21,
+      "tag": "button",
+      "attributes": {
+        "type": "\"button\"",
+        "className": "\"iconbtn\"",
+        "onClick": "{toggle}",
+        "aria-label": "{isDark ? 'Switch to light theme' : 'Switch to dark theme'}",
+        "title": "{isDark ? 'Switch to light theme' : 'Switch to dark theme'}"
+      },
+      "template": "<button type=\"button\" className=\"iconbtn\" onClick={toggle} aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'} title={isDark ? 'Switch to light theme' : 'Switch to dark theme'} > <Sun size={16} className={`themetoggle__icon ${isDark ? 'themetoggle__icon--on' : ''}`} /> <Moon size={16} className={`themetoggle__icon ${isDark ? '' : 'themetoggle__icon--on'}`} /> </button>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/app.tsx",
+      "line": 23,
+      "tag": "Form",
+      "attributes": {
+        "route": "\"session.destroy\""
+      },
+      "template": "<Form route=\"session.destroy\"> <button type=\"submit\" className=\"btn btn--secondary btn--sm\"> <LogOut size={15} /> Log out </button> </Form>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/app.tsx",
+      "line": 24,
+      "tag": "button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"btn btn--secondary btn--sm\""
+      },
+      "template": "<button type=\"submit\" className=\"btn btn--secondary btn--sm\"> <LogOut size={15} /> Log out </button>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/app.tsx",
+      "line": 35,
+      "tag": "NavLink",
+      "attributes": {
+        "key": "{label}",
+        "route": "{route}",
+        "className": "\"subnav__item\""
+      },
+      "template": "<NavLink key={label} route={route} className=\"subnav__item\"> {Icon && <Icon size={14} />} {label} </NavLink>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/auth.tsx",
+      "line": 31,
+      "tag": "a",
+      "attributes": {
+        "className": "\"il pitch__a\"",
+        "href": "\"https://plus.adonisjs.com/feature-packs\"",
+        "target": "\"_blank\"",
+        "rel": "\"noreferrer\""
+      },
+      "template": "<a className=\"il pitch__a\" href=\"https://plus.adonisjs.com/feature-packs\" target=\"_blank\" rel=\"noreferrer\" > Explore Feature packs → </a>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/marketing.tsx",
+      "line": 18,
+      "tag": "Link",
+      "attributes": {
+        "route": "\"dashboard\"",
+        "className": "\"btn btn--primary btn--sm\""
+      },
+      "template": "<Link route=\"dashboard\" className=\"btn btn--primary btn--sm\"> Dashboard </Link>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/marketing.tsx",
+      "line": 22,
+      "tag": "Link",
+      "attributes": {
+        "route": "\"session.create\"",
+        "className": "\"btn btn--ghost btn--sm\""
+      },
+      "template": "<Link route=\"session.create\" className=\"btn btn--ghost btn--sm\"> Sign in </Link>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/layouts/settings.tsx",
+      "line": 25,
+      "tag": "NavLink",
+      "attributes": {
+        "key": "{label}",
+        "route": "{route}",
+        "exact": true,
+        "className": "\"sidebar-layout__item\""
+      },
+      "template": "<NavLink key={label} route={route} exact className=\"sidebar-layout__item\"> {Icon && <Icon size={16} />} {label} </NavLink>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/login.tsx",
+      "line": 10,
+      "tag": "Form",
+      "attributes": {
+        "route": "\"session.store\""
+      },
+      "template": "<Form route=\"session.store\"> {({ errors, processing }) => ( <div className=\"auth__form\"> <div className=\"field\"> <label className=\"field__label\" htmlFor=\"email\"> Email </label> <input id=\"email\" name=\"email\" type=\"email\" className=\"field__input\" autoComplete=\"username\" placeholder=\"you@example.com\" aria-invalid={errors.email ? 'true' : 'false'} /> {errors.email && <span className=\"field__error\">{errors.email}</span>} </div> <div className=\"field\"> <label className=\"field__label\" htmlFor=\"password\"> Password </label> <input id=\"password\" name=\"password\" type=\"password\" className=\"field__input\" autoComplete=\"current-password\" placeholder=\"•••••"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/login.tsx",
+      "line": 17,
+      "tag": "input",
+      "attributes": {
+        "id": "\"email\"",
+        "name": "\"email\"",
+        "type": "\"email\"",
+        "className": "\"field__input\"",
+        "autoComplete": "\"username\"",
+        "placeholder": "\"you@example.com\"",
+        "aria-invalid": "{errors.email ? 'true' : 'false'}"
+      },
+      "template": "<input id=\"email\" name=\"email\" type=\"email\" className=\"field__input\" autoComplete=\"username\" placeholder=\"you@example.com\" aria-invalid={errors.email ? 'true' : 'false'} />"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/login.tsx",
+      "line": 33,
+      "tag": "input",
+      "attributes": {
+        "id": "\"password\"",
+        "name": "\"password\"",
+        "type": "\"password\"",
+        "className": "\"field__input\"",
+        "autoComplete": "\"current-password\"",
+        "placeholder": "\"••••••••\"",
+        "aria-invalid": "{errors.password ? 'true' : 'false'}"
+      },
+      "template": "<input id=\"password\" name=\"password\" type=\"password\" className=\"field__input\" autoComplete=\"current-password\" placeholder=\"••••••••\" aria-invalid={errors.password ? 'true' : 'false'} />"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/login.tsx",
+      "line": 45,
+      "tag": "button",
+      "attributes": {
+        "type": "\"submit\"",
+        "className": "\"btn btn--primary btn--block\"",
+        "disabled": "{processing}",
+        "style": "{{ marginTop: 4 }}"
+      },
+      "template": "<button type=\"submit\" className=\"btn btn--primary btn--block\" disabled={processing} style={{ marginTop: 4 }} > {processing ? 'Aguarde…' : 'Entrar'} </button>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/auth/signup.tsx",
+      "line": 11,
+      "tag": "Link",
+      "attributes": {
+        "route": "\"session.create\"",
+        "className": "\"il\""
+      },
+      "template": "<Link route=\"session.create\" className=\"il\"> Acessar a gestão </Link>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/home.tsx",
+      "line": 27,
+      "tag": "a",
+      "attributes": {
+        "className": "\"lrow\"",
+        "href": "\"https://docs.adonisjs.com\"",
+        "target": "\"_blank\"",
+        "rel": "\"noreferrer\""
+      },
+      "template": "<a className=\"lrow\" href=\"https://docs.adonisjs.com\" target=\"_blank\" rel=\"noreferrer\"> <span className=\"lrow__bullet\" /> <span className=\"lrow__title\">Documentation</span> <span className=\"lrow__desc\">Guides & API reference</span> <span className=\"lrow__arrow\"> <ArrowUpRight size={16} /> </span> </a>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/home.tsx",
+      "line": 37,
+      "tag": "a",
+      "attributes": {
+        "className": "\"lrow\"",
+        "href": "\"https://plus.adonisjs.com\"",
+        "target": "\"_blank\"",
+        "rel": "\"noreferrer\""
+      },
+      "template": "<a className=\"lrow\" href=\"https://plus.adonisjs.com\" target=\"_blank\" rel=\"noreferrer\"> <span className=\"lrow__bullet\" /> <span className=\"lrow__title\">AdonisJS Plus</span> <span className=\"lrow__desc\">Feature packs and Flow AI</span> <span className=\"lrow__arrow\"> <ArrowUpRight size={16} /> </span> </a>"
+    },
+    {
+      "repository": "backend",
+      "file": "inertia/pages/home.tsx",
+      "line": 47,
+      "tag": "a",
+      "attributes": {
+        "className": "\"lrow\"",
+        "href": "\"https://discord.com/invite/vDcEjq6\"",
+        "target": "\"_blank\"",
+        "rel": "\"noreferrer\""
+      },
+      "template": "<a className=\"lrow\" href=\"https://discord.com/invite/vDcEjq6\" target=\"_blank\" rel=\"noreferrer\" > <span className=\"lrow__bullet\" /> <span className=\"lrow__title\">Discord</span> <span className=\"lrow__desc\">Meet fellow AdonisJS developers</span> <span className=\"lrow__arrow\"> <ArrowUpRight size={16} /> </span> </a>"
+    }
+  ],
+  "backendRoutes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "line": 16,
+      "handler": "renderInertia chained"
+    },
+    {
+      "method": "GET",
+      "path": "/api/availability",
+      "line": 18,
+      "handler": "[() => import('#controllers/availability_controller'), 'index']"
+    },
+    {
+      "method": "POST",
+      "path": "/api/bookings",
+      "line": 23,
+      "handler": "[() => import('#controllers/bookings_controller'), 'store']"
+    },
+    {
+      "method": "GET",
+      "path": "/api/services",
+      "line": 27,
+      "handler": "[() => import('#controllers/services_controller'), 'index']"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers",
+      "line": 29,
+      "handler": "[() => import('#controllers/customers_controller'), 'store']"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/lookup",
+      "line": 33,
+      "handler": "[() => import('#controllers/customers_controller'), 'lookup']"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customers",
+      "line": 37,
+      "handler": "[() => import('#controllers/customers_controller'), 'index']"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/login",
+      "line": 41,
+      "handler": "[() => import('#controllers/admin_auth_controller'), 'login']"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/logout",
+      "line": 47,
+      "handler": "[() => import('#controllers/admin_auth_controller'), 'logout']"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/bookings",
+      "line": 48,
+      "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'index',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/bookings",
+      "line": 52,
+      "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'store',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/customers",
+      "line": 56,
+      "handler": "[\n      () => import('#controllers/admin_customers_controller'),\n      'store',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/bookings/:id/cancel",
+      "line": 60,
+      "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'cancel',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/bookings/:id/complete",
+      "line": 64,
+      "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'complete',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/bookings/:id/reopen",
+      "line": 68,
+      "handler": "[\n      () => import('#controllers/admin_bookings_controller'),\n      'reopen',\n    ]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/me",
+      "line": 72,
+      "handler": "[() => import('#controllers/admin_auth_controller'), 'me']"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/setup/complete",
+      "line": 73,
+      "handler": "[\n      () => import('#controllers/admin_setup_controller'),\n      'complete',\n    ]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/calendar-exceptions",
+      "line": 77,
+      "handler": "[\n      () => import('#controllers/admin_calendar_exceptions_controller'),\n      'index',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/calendar-exceptions",
+      "line": 81,
+      "handler": "[\n      () => import('#controllers/admin_calendar_exceptions_controller'),\n      'store',\n    ]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/booking-settings",
+      "line": 85,
+      "handler": "[\n      () => import('#controllers/admin_booking_settings_controller'),\n      'index',\n    ]"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/booking-settings",
+      "line": 89,
+      "handler": "[\n      () => import('#controllers/admin_booking_settings_controller'),\n      'update',\n    ]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/services",
+      "line": 93,
+      "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'index',\n    ]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/services/:id",
+      "line": 97,
+      "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'show',\n    ]"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/services/:id",
+      "line": 101,
+      "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'update',\n    ]"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/services/:id",
+      "line": 105,
+      "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'destroy',\n    ]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/services",
+      "line": 109,
+      "handler": "[\n      () => import('#controllers/admin_services_controller'),\n      'store',\n    ]"
+    },
+    {
+      "method": "GET",
+      "path": "login",
+      "line": 118,
+      "handler": "[controllers.Session, 'create']"
+    },
+    {
+      "method": "POST",
+      "path": "login",
+      "line": 119,
+      "handler": "[controllers.Session, 'store']"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard",
+      "line": 125,
+      "handler": "renderInertia chained"
+    },
+    {
+      "method": "POST",
+      "path": "logout",
+      "line": 126,
+      "handler": "[controllers.Session, 'destroy']"
+    },
+    {
+      "method": "GET",
+      "path": "/api/csrf",
+      "line": 130,
+      "handler": "({ response }) => response.json({ ok: true })"
+    }
+  ]
+}

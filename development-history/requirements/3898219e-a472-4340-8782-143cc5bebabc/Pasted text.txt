@@ -1,0 +1,240 @@
+# CODEX — ETAPA 10.1: CORREÇÃO DO RATE LIMITER (R03)
+
+## Contexto
+
+Projeto: Lourenço Barbearia.
+
+Repositório backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Repositório frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+A auditoria de preparação para produção identificou o achado R03, classificado como P1.
+
+Relatório:
+`docs/production-readiness-audit.md`
+
+A PR documental #16 já foi integrada à main.
+
+Commit de merge:
+`6caac57a4292846ba77add0ba9ac3a200f1f95b5`
+
+### Problema confirmado
+
+O rate limiter atual utiliza um `Map` em memória.
+
+Foram identificados dois problemas:
+
+1. Chaves expiradas permanecem no Map quando não são acessadas novamente.
+2. O middleware de login cria ou atualiza uma chave por IP/e-mail mesmo quando o limite por IP já foi atingido e a requisição será recusada com HTTP 429.
+
+A auditoria reproduziu:
+
+- Retenção de 10.000 chaves expiradas.
+- Criação de 40 chaves adicionais após 40 respostas 429 do mesmo IP.
+
+O objetivo é corrigir essas falhas sem comprometer as regras existentes.
+
+## 1. Inspeção obrigatória
+
+Antes de implementar:
+
+- Verificar o estado atual do repositório.
+- Confirmar o código real da main.
+- Ler o relatório da auditoria.
+- Inspecionar `app/services/rate_limiter.ts`.
+- Inspecionar `app/middleware/login_rate_limit_middleware.ts`.
+- Identificar todos os outros consumidores do rate limiter.
+- Inspecionar os testes existentes.
+
+Apresentar um diagnóstico técnico curto antes de modificar arquivos.
+
+Não presumir que somente o login utiliza o serviço.
+
+## 2. Corrigir o crescimento de memória
+
+Implementar uma estratégia de gerenciamento de entradas expiradas e limitação de capacidade.
+
+Requisitos:
+
+- Remover entradas expiradas sem depender exclusivamente de uma nova requisição para a mesma chave.
+- Impedir crescimento ilimitado do Map.
+- Evitar criar entradas desnecessárias.
+- Não introduzir timers por requisição.
+- Não criar um timer individual para cada chave.
+- Não causar vazamento de recursos durante os testes.
+- Preservar o comportamento de expiração das janelas.
+- Manter a implementação simples e auditável.
+
+A solução pode utilizar limpeza periódica, limpeza incremental ou outra estratégia tecnicamente justificada.
+
+**Atenção:** uma capacidade máxima não pode simplesmente apagar entradas ativas e permitir que clientes bloqueados voltem a fazer requisições. Se o limite de memória for atingido, adotar uma política segura e explícita, sem liberar tráfego indevidamente.
+
+Documentar o comportamento em caso de saturação.
+
+## 3. Corrigir o middleware de login
+
+O middleware deve verificar o limite por IP antes de consultar ou criar a chave por IP/e-mail.
+
+Se o IP já estiver bloqueado:
+
+- Retornar HTTP 429.
+- Preservar `Retry-After`.
+- Não criar chave de e-mail.
+- Não incrementar contador de e-mail.
+- Não executar autenticação.
+
+Se o IP ainda estiver autorizado:
+
+- Aplicar o limite por IP/e-mail.
+- Preservar a proteção contra tentativas repetidas.
+- Manter o contrato HTTP atual.
+
+Avaliar cuidadosamente se a ordem de contagem cria efeitos colaterais e documentá-los.
+
+## 4. Preservar os limites existentes
+
+Não alterar os limites de negócio nesta subetapa.
+
+Manter os limites atualmente definidos para:
+
+- Login por IP.
+- Login por IP/e-mail.
+- Reservas.
+- Cadastro de clientes.
+- Consulta de disponibilidade.
+
+Não introduzir Redis, CAPTCHA, serviços externos ou dependências desnecessárias.
+
+O objetivo é corrigir a implementação, não redesenhar toda a política de proteção.
+
+## 5. Testes obrigatórios
+
+Adicionar testes para:
+
+### Expiração
+
+- Chaves expiram corretamente.
+- Entradas expiradas são removidas.
+- Uma chave expirada pode iniciar nova janela.
+- A limpeza não altera contadores ativos.
+
+### Capacidade
+
+- O Map não cresce indefinidamente.
+- Saturação tem comportamento seguro.
+- Entradas ativas não são removidas de forma a permitir bypass.
+- A recuperação após expiração funciona.
+
+### Login
+
+- IP bloqueado retorna 429.
+- Requisições bloqueadas não criam novas chaves de e-mail.
+- `Retry-After` permanece correto.
+- Limite por IP/e-mail continua funcionando.
+- Credenciais inválidas continuam sendo recusadas.
+- Login válido continua funcionando dentro dos limites.
+
+### Regressões
+
+- Reservas continuam protegidas.
+- Cadastro continua protegido.
+- Disponibilidade continua protegida.
+- Não há regressão de sessão ou CSRF.
+- Os testes existentes continuam passando.
+
+Testar também concorrência e comportamento sob carga controlada, sem realizar ataques contra serviços públicos.
+
+Usar somente ambientes e bancos descartáveis.
+
+## 6. Preservação do ambiente
+
+Não modificar:
+
+- Banco SQLite original.
+- Arquivos `.env`.
+- Credenciais.
+- Lockfiles, salvo necessidade demonstrada e previamente autorizada.
+- Alterações locais preexistentes.
+- Branches anteriores.
+
+Não executar migrations no banco original.
+
+Não apagar arquivos não rastreados.
+
+Não executar comandos destrutivos.
+
+Não alterar o frontend nesta subetapa.
+
+## 7. Qualidade
+
+Executar:
+
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+- Typecheck.
+
+O backend possui oito diagnósticos preexistentes do Inertia.
+
+Não corrigir esses erros nesta PR.
+
+Separar claramente os erros preexistentes de eventuais erros novos.
+
+Se houver regressão nos testes E2E reais, investigar antes de concluir.
+
+## 8. Documentação
+
+Atualizar a documentação técnica do rate limiter.
+
+Registrar:
+
+- Estratégia de expiração.
+- Estratégia de controle de capacidade.
+- Comportamento sob saturação.
+- Limitações do armazenamento em memória.
+- Impacto de múltiplas instâncias do backend.
+- Testes realizados.
+
+Não marcar a aplicação como pronta para produção.
+
+O rate limiter em memória ainda possui limitações quando há múltiplos processos ou instâncias.
+
+## 9. Entrega
+
+Criar branch:
+
+`fix/rate-limiter-memory`
+
+Abrir uma PR exclusivamente no backend.
+
+Não realizar merge.
+
+Ao concluir, informar:
+
+1. Diagnóstico inicial.
+2. Arquivos alterados.
+3. Solução implementada.
+4. Comportamento em caso de saturação.
+5. Testes novos.
+6. Testes totais aprovados.
+7. Resultado de lint, build e typecheck.
+8. Evidências de que o crescimento não limitado foi corrigido.
+9. Riscos residuais.
+10. Link da PR e commit final.
+
+## 10. Critério de aceitação
+
+A correção somente será aceita se:
+
+- O crescimento não limitado do Map estiver controlado.
+- Requisições de login bloqueadas não criarem novas chaves por e-mail.
+- Não existir bypass por remoção de entradas ativas.
+- Os limites de negócio permanecerem iguais.
+- O comportamento HTTP permanecer compatível.
+- Os testes de regressão passarem.
+- Nenhuma alteração desnecessária for introduzida.
+
+**Não realizar merge. Aguardar revisão técnica.**

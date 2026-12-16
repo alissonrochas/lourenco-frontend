@@ -1,0 +1,146 @@
+Estamos desenvolvendo o sistema Lourenço Barbearia.
+
+Vamos iniciar a **Fase 2 — Etapa 4: catálogo público de serviços**, considerando também os requisitos já definidos para a futura agenda administrativa.
+
+Repositório:
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+A PR #5 já foi integrada à main.
+
+Commit de merge:
+`dfb829e0d4194da053b3027b0c995e1a238102a5`
+
+## 1. Preparação
+
+- Verifique o estado do Git.
+- Sincronize a main com origin/main, preservando todas as alterações locais.
+- Crie a branch `feat/public-services-api`.
+- Preserve `package-lock.json`, `types/better_sqlite3.d.ts`, `.env`, banco de desenvolvimento e demais arquivos locais.
+- Não utilize reset --hard, clean -fd ou force push.
+
+## 2. Catálogo público de serviços
+
+Implemente:
+
+**GET /api/services**
+
+Requisitos:
+
+- Endpoint público, sem necessidade de login.
+- Retornar somente serviços com `isActive = true`.
+- Não retornar serviços desativados.
+- Ordenar deterministicamente por ID crescente.
+- Retornar HTTP 200 com envelope `{ "data": [...] }`.
+- Reutilizar o ServiceTransformer existente.
+- Preservar camelCase e os contratos já definidos.
+- Não expor usuários, clientes, sessões ou informações internas.
+- Não modificar os endpoints administrativos existentes.
+- Não exigir CSRF para GET.
+- Não incluir agendamentos ou disponibilidade de horários na resposta.
+
+## 3. Regras de negócio confirmadas para o MVP
+
+Estas regras devem ser documentadas para orientar as próximas etapas, mas NÃO devem ser implementadas integralmente nesta PR.
+
+**Barbearia:**
+- Inicialmente haverá apenas um barbeiro.
+- Todos os agendamentos utilizarão a mesma agenda.
+- Não precisamos de cadastro ou gerenciamento de múltiplos profissionais no MVP.
+
+**Agendamentos:**
+- Clientes poderão agendar sem criar conta.
+- Cada agendamento ocupará um bloco fixo de 60 minutos.
+- Os horários terão início em horas cheias, como 09:00, 10:00 e 11:00.
+- Apenas um agendamento poderá ocupar cada bloco.
+- O backend deverá impedir reservas simultâneas do mesmo horário.
+- A duração cadastrada nos serviços deverá continuar existindo, mas não determinará o tamanho do bloco de agendamento nesta primeira versão.
+
+**Autonomia administrativa:**
+O administrador deverá futuramente conseguir configurar tudo pelo painel, sem editar código ou banco manualmente:
+
+1. Ativar ou desativar dias da semana.
+2. Definir abertura e fechamento de cada dia.
+3. Configurar intervalos, como horário de almoço.
+4. Ativar ou desativar blocos específicos de 60 minutos.
+5. Bloquear datas inteiras, como feriados e folgas.
+6. Bloquear horários excepcionais de datas específicas.
+7. Liberar novamente horários bloqueados.
+8. Visualizar os agendamentos existentes.
+9. Cancelar agendamentos, com regras de segurança e histórico.
+10. Alterar a configuração da agenda sem afetar indevidamente reservas já confirmadas.
+
+**Regras de segurança para a agenda futura:**
+- Configurações administrativas exigirão autenticação e CSRF.
+- Horários bloqueados não poderão receber novos agendamentos.
+- Horários ocupados não poderão ser oferecidos a outros clientes.
+- Alterações de funcionamento não poderão cancelar silenciosamente reservas existentes.
+- O sistema deverá usar o fuso horário da barbearia, `America/Sao_Paulo`, para interpretar datas e horários locais.
+- As configurações de funcionamento deverão ser persistidas no banco de dados, nunca definidas exclusivamente por constantes no frontend.
+- Evitar complexidade de múltiplos barbeiros nesta versão.
+
+## 4. Documento de planejamento
+
+Crie um documento:
+
+`docs/booking-mvp-plan.md`
+
+Esse documento deverá apresentar uma proposta técnica objetiva para implementar futuramente:
+
+- Configuração semanal de funcionamento.
+- Intervalos e bloqueios recorrentes.
+- Bloqueios excepcionais por data.
+- Geração de horários disponíveis.
+- Persistência e validação dos agendamentos.
+- Prevenção de reservas duplicadas.
+- Tratamento de reservas existentes quando o administrador alterar a agenda.
+- API administrativa de configuração.
+- API pública de disponibilidade.
+- API pública de agendamento sem login.
+- Ordem recomendada das próximas PRs.
+
+Descreva a arquitetura e possíveis tabelas, mas NÃO crie migrations, models, controllers ou endpoints de agendamento nesta etapa.
+
+## 5. Testes do catálogo público
+
+Inclua testes para:
+
+- Visitante sem login acessando o catálogo.
+- Administrador acessando o mesmo catálogo.
+- Retorno de lista vazia.
+- Retorno exclusivo de serviços ativos.
+- Serviços desativados não aparecem.
+- Serviços reativados voltam a aparecer.
+- Ordenação determinística.
+- Resposta JSON e envelope data.
+- Campos retornados pelo transformer.
+- Ausência de vazamento de dados internos.
+- Preservação dos endpoints administrativos existentes.
+
+Utilize exclusivamente o banco SQLite isolado de testes.
+
+## 6. Restrições
+
+Não implementar nesta PR:
+
+- Configuração de horários.
+- Agendamentos.
+- Gerenciamento de barbeiros.
+- Alterações no frontend.
+- Autenticação de clientes.
+- Exclusão permanente de serviços.
+- Dependências desnecessárias.
+
+## 7. Entrega
+
+Execute testes funcionais e unitários, lint e build.
+
+Depois:
+
+1. Faça commit apenas dos arquivos relacionados.
+2. Publique a branch.
+3. Abra uma PR para main.
+4. NÃO faça merge.
+
+Informe o link da PR, commit, arquivos alterados, resultados dos testes e eventuais pendências.
+
+Aguarde revisão técnica antes de integrar.

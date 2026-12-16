@@ -1,0 +1,2 @@
+Este trabalho usa somente /home/sid/.local/share/lourenco-ux-stabilization e os bancos/copias temporários criados por seu runner em /dev/shm.
+Não acessar /home/sid/.local/share/lourenco-product-demo, nem portas localhost:5195 e localhost:3355. Não medir hashes do banco em uso pelo proprietário, pois ele pode ser alterado legitimamente pelo teste manual. Não reiniciar/encerrar processos anteriores.

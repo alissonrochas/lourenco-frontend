@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Start/stop only this isolated manual environment. Never seeds or resets data."""
+from pathlib import Path
+import json,os,sys,signal,subprocess,shutil,time,socket,urllib.request
+root=Path(__file__).resolve().parent
+state=root/'processes.json'
+node=shutil.which('node')
+def owned(entry):
+ try:
+  pid=entry['pid'];p=Path('/proc')/str(pid)
+  args=(p/'cmdline').read_bytes().replace(b'\0',b' ').decode()
+  return (p/'cwd').resolve()==root/entry['name'] and os.getpgid(pid)==pid and entry['marker'] in args
+ except (OSError,KeyError):return False
+entries=json.loads(state.read_text()) if state.exists() else []
+action=sys.argv[1] if len(sys.argv)>1 else 'status'
+if action=='stop':
+ for entry in entries:
+  if owned(entry):os.killpg(entry['pid'],signal.SIGTERM);print('Parando',entry['name'])
+ for _ in range(50):
+  if not any(owned(e) for e in entries):break
+  time.sleep(.1)
+ if any(owned(e) for e in entries):raise SystemExit('Um processo ainda está finalizando; execute status antes de tentar novamente.')
+ state.write_text('[]\n');print('Servidores parados; banco preservado.')
+elif action=='status':
+ for name in ['backend','frontend']:
+  entry=next((e for e in entries if e['name']==name),{})
+  print(name, 'rodando (PID '+str(entry['pid'])+')' if owned(entry) else 'parado')
+elif action=='start':
+ if not node:raise SystemExit('Node.js não encontrado no PATH.')
+ if any(owned(e) for e in entries):raise SystemExit('Servidores já iniciados. Use status ou stop antes de iniciar novamente.')
+ for port in [3344,5184]:
+  try:
+   sock=socket.create_connection(('127.0.0.1',port),timeout=1);sock.close()
+  except OSError:continue
+  raise SystemExit(f'Porta {port} ocupada; nenhum processo existente foi interrompido.')
+ env=os.environ.copy()
+ for key in ['HOST','PORT','APP_KEY','APP_URL','SESSION_DRIVER','CORS_ALLOWED_ORIGINS','TRUST_PROXY','VITE_API_URL','NODE_ENV','TZ','LOG_LEVEL','ADMIN_EMAIL','ADMIN_PASSWORD']:env.pop(key,None)
+ env['NODE_ENV']='development'
+ specs=[('backend',[node,'--import','@poppinss/ts-exec','bin/server.ts'],'bin/server.ts'),('frontend',[node,'../serve-frontend.mjs'],'serve-frontend.mjs')]
+ entries=[]
+ for name,args,marker in specs:
+  childenv=env.copy()
+  if name=='frontend':childenv['VITE_API_URL']='http://127.0.0.1:3344'
+  with (root/(name+'.log')).open('a') as log:
+   proc=subprocess.Popen(args,cwd=root/name,env=childenv,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  entries.append({'name':name,'pid':proc.pid,'marker':marker})
+ state.write_text(json.dumps(entries,indent=2)+'\n')
+ for url in ['http://127.0.0.1:3344/api/services','http://127.0.0.1:5184/']:
+  for _ in range(100):
+   try:
+    with urllib.request.urlopen(url,timeout=1) as response:
+     if response.status==200:break
+   except (OSError,TimeoutError):pass
+   time.sleep(.2)
+  else:raise SystemExit('Falha ao iniciar '+url+'; veja os logs. Use stop para encerrar somente estes servidores.')
+ print('Agendamento: http://127.0.0.1:5184/')
+ print('Gestão: http://127.0.0.1:5184/admin')
+ print('API: http://127.0.0.1:3344')
+else:raise SystemExit('Use: python3 manage.py start|stop|status')

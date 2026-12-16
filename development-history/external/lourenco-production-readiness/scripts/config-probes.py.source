@@ -1,0 +1,13 @@
+from pathlib import Path
+import json,subprocess,os
+r=Path('/home/sid/.local/share/lourenco-production-readiness');envfile=sorted((r/'runtime').glob('stage-*/synthetic.env.json'))[-1];base=json.loads(envfile.read_text());results=[];default=r/'backend/build/tmp/db.sqlite3';before=default.exists()
+for name,path in [('absent',None),('relative','relative.sqlite3'),('whitespace',' /tmp/should-not-exist.sqlite3'),('valid',base['SQLITE_DATABASE_PATH'])]:
+ e=base.copy()
+ if path is None:e.pop('SQLITE_DATABASE_PATH',None)
+ else:e['SQLITE_DATABASE_PATH']=path
+ p=subprocess.run([os.environ.get('NODE','node'),'ace.js','migration:status'],cwd=r/'backend/build',env=e,capture_output=True,text=True)
+ expected=p.returncode==0 if name=='valid' else p.returncode!=0
+ assert expected,(name,p.stdout,p.stderr)
+ results.append({'case':name,'exit':p.returncode,'expected':expected})
+assert default.exists()==before
+(r/'reports/database-path-probes.json').write_text(json.dumps({'cases':results,'defaultFileUnchanged':True},indent=2));print(json.dumps(results))

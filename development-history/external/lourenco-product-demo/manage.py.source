@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import os,sys,json,signal,socket,subprocess,shutil,time,urllib.request
+r=Path(__file__).resolve().parent;c=json.loads((r/'config.json').read_text());state=r/'processes.json';entries=json.loads(state.read_text()) if state.exists() else []
+def owned(e):
+ try:
+  p=Path('/proc')/str(e['pid'])
+  return (p/'cwd').resolve()==r/e['name'] and os.getpgid(e['pid'])==e['pid'] and e['marker'] in (p/'cmdline').read_bytes().replace(b'\0',b' ').decode()
+ except (OSError,KeyError):return False
+action=sys.argv[1] if len(sys.argv)>1 else 'status'
+if action=='restart':
+ subprocess.run([sys.executable,str(__file__),'stop'],check=True);subprocess.run([sys.executable,str(__file__),'start'],check=True);sys.exit()
+if action=='stop':
+ for e in entries:
+  if owned(e):os.killpg(e['pid'],signal.SIGTERM)
+ for _ in range(50):
+  if not any(owned(e) for e in entries):break
+  time.sleep(.1)
+ if any(owned(e) for e in entries):raise SystemExit('Processos próprios ainda encerrando; execute status. Nenhum kill forçado.')
+ state.write_text('[]\n');print('Servidores parados; dados preservados.')
+elif action=='status':
+ for name in ['backend','frontend']:
+  e=next((x for x in entries if x['name']==name),{})
+  print(name,('rodando PID '+str(e['pid'])) if owned(e) else 'parado')
+ for url in [c['front'],c['api']+'/api/services']:
+  try:
+   with urllib.request.urlopen(url,timeout=3) as res:print(url,res.status)
+  except Exception as ex:print(url,str(ex))
+elif action=='start':
+ if any(owned(e) for e in entries):raise SystemExit('Já iniciado; use status ou restart.')
+ for port in [c['backendPort'],c['frontendPort']]:
+  with socket.socket() as s:
+   try:s.bind(('127.0.0.1',port))
+   except OSError:raise SystemExit(f'Porta {port} ocupada; nenhum outro processo foi interrompido.')
+ node=shutil.which('node');assert node
+ env={k:os.environ[k] for k in ['PATH','HOME','LANG','LANGUAGE','TMPDIR'] if k in os.environ};env.update({'NODE_ENV':'development','TZ':'America/Sao_Paulo'})
+ specs=[('backend',[node,'--import','@poppinss/ts-exec','bin/server.ts'],'bin/server.ts'),('frontend',[node,'../scripts/frontend.mjs'],'scripts/frontend.mjs')];entries=[]
+ for name,args,marker in specs:
+  e=env.copy()
+  if name=='backend':e.update(c['backendEnv'])
+  else:e['VITE_API_URL']=c['api']
+  with (r/'logs'/f'{name}.log').open('a') as log:
+   p=subprocess.Popen(args,cwd=r/name,env=e,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  entries.append({'name':name,'pid':p.pid,'marker':marker})
+ state.write_text(json.dumps(entries,indent=2))
+ for url in [c['api']+'/api/services',c['front']]:
+  for _ in range(100):
+   try:
+    with urllib.request.urlopen(url,timeout=1) as res:
+     if res.status==200:break
+   except Exception:pass
+   time.sleep(.2)
+  else:raise SystemExit('Falha ao iniciar '+url+'; consultar logs e stop (somente processos próprios).')
+ print('Público:',c['front']);print('Admin:',c['front']+'/admin');print('API:',c['api'])
+else:raise SystemExit('Use start | stop | status | restart')

@@ -1,0 +1,285 @@
+Estamos desenvolvendo o sistema **Lourenço Barbearia**.
+
+Vamos implementar a **Fase 3 — Etapa 8: Consulta Administrativa e Cancelamento Seguro de Reservas**, preparando o backend para o painel de gestão da barbearia.
+
+**Repositório local:**
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+**Repositório GitHub:**
+`alissonrochas/lourenco-backend`
+
+A PR #13 já foi revisada e integrada à `main`.
+
+**Commit de merge:**
+`3fe8d22965747a4e68db7356897ade1388827266`
+
+## 1. Preparação
+
+Antes de qualquer alteração:
+
+1. Verifique o estado atual do Git.
+2. Sincronize a `main` com `origin/main` de forma segura.
+3. Crie a branch `feat/admin-booking-management`.
+4. Preserve `.env`, banco de desenvolvimento, alterações não commitadas, `package-lock.json`, `types/better_sqlite3.d.ts` e branches anteriores.
+5. Não utilize `reset --hard`, `clean -fd` ou force push.
+6. Não execute migrations no banco real ou de desenvolvimento.
+
+Leia a documentação e os contratos existentes, especialmente:
+
+- `docs/booking-mvp-plan.md`
+- `docs/booking-reservation-model.md`
+- `docs/public-booking-creation-api.md`
+- `docs/public-booking-availability-api.md`
+- `docs/admin-booking-settings-api.md`
+- `docs/admin-calendar-exceptions-api.md`
+
+Inspecione os models, validators, controllers, middlewares, transformers, services e testes existentes.
+
+## 2. Objetivo
+
+Permitir que o administrador:
+
+- Consulte reservas de uma data específica.
+- Consulte reservas de um período limitado.
+- Visualize os horários ocupados.
+- Identifique cliente, telefone, serviço e preço registrado.
+- Diferencie reservas confirmadas e canceladas.
+- Cancele uma reserva confirmada, preservando seu histórico.
+- Consulte novamente a disponibilidade após um cancelamento.
+
+Não implementar reagendamento nesta etapa.
+
+## 3. API administrativa de consultas
+
+Implemente preferencialmente:
+
+`GET /api/admin/bookings`
+
+Utilize parâmetros explícitos para filtrar por intervalo local de datas, por exemplo:
+
+`GET /api/admin/bookings?from=2026-12-01&to=2026-12-07`
+
+Requisitos:
+
+1. Exigir sessão autenticada e papel admin atual.
+2. Validar datas reais no formato `YYYY-MM-DD`.
+3. Rejeitar parâmetros desconhecidos e entradas ambíguas.
+4. Definir um limite razoável para o intervalo consultado.
+5. Ordenar por início UTC e ID para resultado determinístico.
+6. Consultar os dados usando relacionamentos ou joins eficientes, evitando N+1.
+7. Retornar somente dados necessários à administração.
+8. Preservar o status e os snapshots históricos.
+9. Retornar horários locais coerentes com `America/Sao_Paulo`.
+10. Aplicar `Cache-Control: no-store`.
+11. Implementar paginação ou limites explícitos para evitar respostas ilimitadas.
+12. Não criar uma API pública de listagem de clientes e agendamentos.
+
+A resposta deve ser estruturada para utilização futura no painel React.
+
+## 4. API administrativa de cancelamento
+
+Implemente preferencialmente:
+
+`POST /api/admin/bookings/:id/cancel`
+
+Entrada proposta:
+
+```json
+{
+  "reason": "Cancelamento solicitado pelo cliente"
+}
+```
+
+Regras:
+
+- Somente administrador autenticado.
+- CSRF obrigatório.
+- Validar o ID e o motivo.
+- Exigir uma reserva existente.
+- Permitir somente `confirmed → cancelled`.
+- Registrar `cancelledAtUtc`, `cancelledByUserId` e `cancellationReason`.
+- Preservar ID, cliente, serviço, início, término e snapshots.
+- Nunca excluir fisicamente a reserva.
+- Não alterar o registro de cliente.
+- Não permitir reativação de uma reserva cancelada.
+- Não sobrescrever a primeira auditoria em chamadas repetidas.
+- Definir e documentar resposta idempotente para cancelamento repetido, sem apagar histórico.
+- Não aceitar ID do administrador ou timestamps fornecidos pelo cliente.
+
+Defina claramente se reservas já encerradas podem ser canceladas; adote uma política conservadora e compatível com o MVP, com testes específicos.
+
+## 5. Integridade transacional e concorrência
+
+O cancelamento deve ser realizado dentro de uma transação SQLite.
+
+Requisitos:
+
+1. Adquirir a trava de escrita antes de consultar e modificar a reserva.
+2. Carregar a reserva no mesmo cliente transacional.
+3. Verificar seu status.
+4. Capturar o relógio do servidor.
+5. Registrar os campos de auditoria atomicamente.
+6. Fazer commit ou rollback completo.
+7. Tratar conflitos e erros previsíveis sem expor SQL.
+
+Teste a interação entre cancelamento e criação de nova reserva no mesmo horário.
+
+Após o cancelamento confirmado, o índice UNIQUE parcial da PR #12 deverá permitir uma nova reserva naquele instante, desde que o calendário ainda autorize o horário e ele permaneça futuro.
+
+A criação pública e o cancelamento administrativo devem utilizar a mesma estratégia de serialização de escritores SQLite.
+
+## 6. Disponibilidade após cancelamento
+
+Preserve o motor de disponibilidade e os contratos existentes.
+
+Verifique que:
+
+- Reservas `confirmed` ocupam o horário.
+- Reservas `cancelled` não ocupam o horário.
+- Um horário cancelado só reaparece se ainda for elegível pelo calendário e estiver no futuro.
+- A disponibilidade pública não informa o motivo do cancelamento.
+- O resultado continua sem dados pessoais.
+- O GET público continua sem sessão e com o mesmo rate limiting.
+- O cancelamento não altera automaticamente configurações semanais nem bloqueios.
+
+## 7. Segurança e privacidade
+
+Todos os novos endpoints devem utilizar o middleware administrativo já existente.
+
+Preserve integralmente:
+
+- Autenticação por sessão.
+- Verificação do papel admin atual.
+- Proteção CSRF de operações de escrita.
+- Headers de segurança.
+- Isolamento de consultas públicas.
+- Rate limiting existente.
+- Tratamento de erros sem vazamento de SQL ou dados pessoais.
+
+Não confiar em IDs administrativos enviados pelo cliente.
+
+Evitar serializar models inteiros. Use transformers explícitos e não retornar hashes de senha, IDs de sessão ou segredos.
+
+Não expor a listagem administrativa na API pública.
+
+## 8. Tratamento de erros
+
+Defina respostas coerentes com os contratos existentes:
+
+- `200`: consulta ou cancelamento concluído.
+- `401`: sessão não autenticada.
+- `403`: usuário sem papel admin ou CSRF inválido.
+- `404`: reserva inexistente.
+- `409`: transição ou conflito não permitido, quando aplicável.
+- `422`: intervalo, ID ou motivo inválido.
+- `503`: falha temporária de concorrência ou indisponibilidade.
+- `500`: erro inesperado, sem detalhes internos.
+
+Documente o tratamento de cancelamentos repetidos.
+
+## 9. Testes obrigatórios
+
+Use apenas SQLite isolado e relógios controlados.
+
+Inclua testes para:
+
+1. Listagem de reservas confirmadas.
+2. Listagem de reservas canceladas.
+3. Filtros de data e intervalo.
+4. Datas inválidas e intervalos excessivos.
+5. Ordenação determinística.
+6. Paginação ou limite de resultados.
+7. Snapshot histórico de serviço.
+8. Nome e telefone do cliente acessíveis apenas ao administrador.
+9. Acesso anônimo negado.
+10. Acesso de usuário comum negado.
+11. CSRF obrigatório no cancelamento.
+12. Cancelamento válido com auditoria completa.
+13. Motivo obrigatório e validado.
+14. Cancelamento repetido sem sobrescrever auditoria.
+15. Reserva inexistente.
+16. Reserva já encerrada, conforme política escolhida.
+17. Rollback em falhas reais de banco.
+18. Concorrência com duas conexões SQLite independentes.
+19. Nova reserva após cancelamento válido.
+20. Disponibilidade atualizada após cancelamento.
+21. Integridade das referências cliente/serviço.
+22. Preservação das APIs públicas existentes.
+23. Ausência de vazamento de dados pessoais em respostas públicas.
+24. Preservação das proteções administrativas de calendário.
+25. Regressão dos testes existentes.
+
+Não modificar testes somente para fazê-los passar.
+
+## 10. Documentação
+
+Crie:
+
+`docs/admin-booking-management-api.md`
+
+Documente:
+
+- Endpoints.
+- Query parameters.
+- Contratos JSON.
+- Filtros e paginação.
+- Dados administrativos apresentados.
+- Política de cancelamento.
+- Auditoria e idempotência.
+- Transações e concorrência.
+- Atualização da disponibilidade pública.
+- Autenticação, CSRF e privacidade.
+- Tratamento de erros.
+- Limitações do MVP.
+
+Atualize outras documentações somente quando necessário.
+
+## 11. Restrições
+
+Não implementar:
+
+- Reagendamento.
+- Cancelamento público pelo cliente.
+- Consulta pública de reservas por telefone.
+- Pagamentos.
+- Notificações.
+- Múltiplos barbeiros.
+- Alterações no frontend.
+- Exposição pública de informações administrativas.
+- Novas migrations sem justificativa técnica.
+- Refatorações globais desnecessárias.
+
+Não alterar a duração fixa de 60 minutos.
+
+Não executar migrations no banco real.
+
+Se houver uma decisão arquitetural com risco significativo, apresente opções antes de aplicar.
+
+## 12. Entrega
+
+Execute:
+
+- Todos os testes unitários.
+- Todos os testes funcionais.
+- Lint.
+- Build.
+
+Depois:
+
+1. Faça commit dos arquivos relacionados.
+2. Publique a branch.
+3. Abra uma PR para `main`.
+4. **NÃO faça merge.**
+
+Informe:
+
+- Link da PR.
+- Commit.
+- Arquivos alterados.
+- Testes aprovados.
+- Resultados do lint e build.
+- Política de cancelamento adotada.
+- Estratégia transacional.
+- Limitações conhecidas.
+
+Aguarde revisão técnica antes da integração.

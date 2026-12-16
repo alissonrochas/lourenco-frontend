@@ -1,0 +1,47 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { appointments, demoDates, services, demoDay } from '@/data/demo/repository';
+import { money, timeLabel } from '@/domain/availability';
+
+export function AdminDemo() {
+  const [date, setDate] = useState(demoDay);
+  const rows = date === demoDay ? appointments : [];
+  // A fixed demo clock makes the "next" item reproducible, never operational.
+  const demoClock = 510;
+  const next = rows.find(row => row.time >= demoClock);
+  const total = rows.reduce((sum, row) => sum + services.find(s => s.id === row.serviceId)!.price, 0);
+  const dateLabel = demoDates.find(d => d.value === date)!.label;
+
+  return <>
+    <div className="admin-toolbar"><h1>Agenda do dia</h1>
+      <label className="admin-date">Data
+        <select aria-label="Dia da agenda" value={date} onChange={e => setDate(e.target.value)}>
+          {demoDates.map(d => <option key={d.value} value={d.value}>{d.label} · 2026</option>)}
+        </select>
+      </label>
+    </div>
+    <section className="next-appointment" aria-labelledby="next-title">
+      <div><h2 id="next-title">{next ? 'Próximo atendimento' : 'Nenhum próximo atendimento'}</h2><p>Referência fictícia: {timeLabel(demoClock)}, no dia selecionado.</p></div>
+      {next && <p className="next-time">{timeLabel(next.time)} <span>{services.find(s => s.id === next.serviceId)!.name}</span></p>}
+    </section>
+    <section className="agenda" aria-labelledby="agenda-title">
+      <div className="agenda-heading"><h2 id="agenda-title">Atendimentos</h2><span>Um profissional · demo</span></div>
+      {rows.length ? <ol className="appointment-list">{rows.map(row => {
+        const service = services.find(s => s.id === row.serviceId)!;
+        return <li className="appointment" key={row.id}>
+          <div className="appointment-time"><strong>{timeLabel(row.time)}</strong><span>até {timeLabel(row.time + service.duration)}</span></div>
+          <div className="appointment-body"><h3>{row.client}</h3><p>{service.name} · {service.duration} min</p><span className="status">Confirmado · fictício</span></div>
+          <span className="appointment-price">{money(service.price)}</span>
+        </li>;
+      })}</ol> : <div className="empty"><h3>Nenhum atendimento de exemplo.</h3><p>Escolha 12 de novembro para explorar uma agenda preenchida.</p></div>}
+      <p className="schedule-note">{date === '2026-11-15' ? 'Sem expediente demonstrativo nesta data.' : `Expediente: 09h–12h e 13h30–18h.${date === demoDay ? ' Bloqueio: 16h–16h30.' : ''}`}</p>
+    </section>
+    <section className="day-summary" aria-labelledby="day-summary-title"><h2 id="day-summary-title">Resumo ilustrativo</h2>
+      <dl className="stats"><div><dt>Atendimentos</dt><dd>{rows.length}</dd></div><div><dt>Receita</dt><dd>{money(total)}</dd></div><div><dt>Em atendimento</dt><dd>{rows.reduce((sum, r) => sum + services.find(s => s.id === r.serviceId)!.duration, 0)} min</dd></div></dl>
+    </section>
+    <p className="sr-only" role="status">{dateLabel}: {rows.length} atendimentos fictícios.{next ? ` Próximo às ${timeLabel(next.time)}.` : ' Nenhum atendimento de exemplo.'}</p>
+    <Link href="/agendar/" className="text-link">Explorar o agendamento do cliente <span aria-hidden="true">↗</span></Link>
+  </>;
+}

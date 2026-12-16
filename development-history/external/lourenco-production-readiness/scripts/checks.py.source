@@ -1,0 +1,11 @@
+import subprocess,os,json,sys
+from pathlib import Path
+root=Path('/home/sid/.local/share/lourenco-production-readiness');name=sys.argv[1];env={k:os.environ[k] for k in ['HOME','PATH','LANG'] if k in os.environ};env['TMPDIR']='/dev/shm'
+if name=='backend':
+ env.update(NODE_ENV='test',HOST='127.0.0.1',PORT='43827',APP_URL='http://127.0.0.1:43827',APP_KEY=os.urandom(32).hex(),LOG_LEVEL='error',SESSION_DRIVER='database',CORS_ALLOWED_ORIGINS='http://127.0.0.1:5173',TRUST_PROXY='loopback');checks=[('unit',['node','ace','test','unit']),('functional',['node','ace','test','functional'])]
+else:env['VITE_API_URL']='';checks=[('test',['npm','test'])]
+checks += [(x,['npm','run',x]) for x in ['typecheck','lint','build']]
+results={}
+for label,args in checks:
+ with (root/'reports'/f'{name}-{label}.log').open('w') as log:proc=subprocess.run(args,cwd=root/name,env=env,stdout=log,stderr=subprocess.STDOUT)
+ results[label]=proc.returncode;(root/'reports'/f'{name}-checks.json').write_text(json.dumps(results,indent=2));print(name,label,proc.returncode,flush=True)

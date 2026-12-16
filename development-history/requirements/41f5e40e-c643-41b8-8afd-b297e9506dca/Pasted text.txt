@@ -1,0 +1,163 @@
+# Codex — Etapa 6: Integração E2E real da Lourenço Barbearia
+
+## Contexto
+
+O projeto possui dois repositórios:
+
+- Backend: `alissonrochas/lourenco-backend` — AdonisJS 7, Lucid e SQLite.
+- Frontend: `alissonrochas/lourenco-frontend` — React, TypeScript e Vite.
+
+As PRs anteriores foram integradas à `main`. O frontend já possui agendamento público e painel administrativo com consulta e cancelamento de reservas.
+
+**Objetivo:** validar o funcionamento integrado de frontend, backend, autenticação, CSRF, calendário e persistência real, utilizando Playwright e um banco SQLite descartável.
+
+Não implementar funcionalidades novas nesta etapa.
+
+## 1. Inspeção inicial obrigatória
+
+Antes de modificar qualquer arquivo:
+
+1. Verifique o estado dos dois repositórios, suas branches e alterações não commitadas.
+2. Atualize a referência da `main` sem descartar alterações locais.
+3. Leia os contratos reais das APIs, as migrations, os seeders, a configuração de sessão, CORS, CSRF e os testes existentes.
+4. Identifique os comandos corretos para iniciar frontend e backend em ambiente de teste.
+5. Avalie a infraestrutura de testes existente e proponha a menor alteração necessária.
+
+Não presuma formatos de resposta, credenciais, portas ou nomes de variáveis de ambiente.
+
+## 2. Ambiente de integração isolado
+
+Monte uma infraestrutura reproduzível que:
+
+- Execute o backend real com SQLite temporário e migrations reais.
+- Execute o frontend real, conectado ao backend.
+- Utilize dados de teste determinísticos.
+- Crie um administrador de teste sem depender de credenciais de produção.
+- Garanta isolamento de sessões, cookies e dados entre cenários.
+- Remova recursos temporários ao terminar.
+- Não modifique `.env`, banco de desenvolvimento ou dados reais.
+
+Não utilize mocks para os endpoints que fazem parte do fluxo testado.
+
+Se for necessário alterar ambos os repositórios, crie PRs separadas e documente a dependência entre elas.
+
+## 3. Cenários E2E obrigatórios
+
+### Cenário A — Agendamento público
+
+1. Abrir o frontend no navegador.
+2. Consultar serviços reais.
+3. Selecionar um serviço.
+4. Consultar horários reais.
+5. Preencher nome e telefone.
+6. Confirmar a reserva.
+7. Verificar resposta HTTP 201 e confirmação visual.
+8. Consultar o SQLite de teste e confirmar que a reserva foi persistida corretamente.
+
+### Cenário B — Prevenção de reserva duplicada
+
+1. Criar uma reserva.
+2. Tentar reservar o mesmo horário novamente.
+3. Verificar que o backend impede a duplicidade.
+4. Confirmar que existe somente uma reserva confirmada naquele horário.
+
+### Cenário C — Painel administrativo
+
+1. Acessar `/admin`.
+2. Autenticar com administrador de teste.
+3. Consultar o período da reserva.
+4. Confirmar que cliente, telefone, serviço, preço e status correspondem aos dados persistidos.
+5. Validar paginação e filtros usando dados reais.
+
+### Cenário D — Cancelamento administrativo
+
+1. Abrir uma reserva futura confirmada.
+2. Informar um motivo.
+3. Confirmar o cancelamento.
+4. Verificar resposta HTTP 200.
+5. Confirmar no SQLite que o status e os dados de auditoria foram persistidos.
+6. Atualizar o painel e verificar o histórico.
+7. Consultar novamente a disponibilidade pública.
+8. Verificar que o horário foi liberado, desde que continue elegível.
+
+### Cenário E — Segurança e falhas
+
+Verificar:
+
+- Acesso administrativo sem autenticação.
+- Acesso com usuário sem papel administrativo.
+- Requisição de cancelamento sem CSRF válido.
+- Expiração ou revogação de sessão.
+- Tentativa de cancelar reserva já iniciada.
+- Concorrência entre duas tentativas de reservar o mesmo horário.
+- Tratamento de falhas de rede sem confirmação falsa de sucesso.
+
+Distinguir claramente testes de navegador, testes HTTP e testes de concorrência no backend. Não afirmar que um cenário foi validado pelo navegador quando foi testado apenas por HTTP.
+
+## 4. Configuração real do navegador
+
+Verifique especialmente:
+
+- `VITE_API_URL`.
+- CORS e origens permitidas.
+- Cookies de sessão.
+- `credentials: include`.
+- Token `XSRF-TOKEN` e cabeçalho `X-XSRF-TOKEN`.
+- `SameSite`, `Secure` e comportamento em localhost.
+- Timezone `America/Sao_Paulo`.
+- Cabeçalho `Retry-After`, quando aplicável.
+
+Não enfraqueça CSRF, autenticação ou CORS para fazer os testes passarem. Configure um ambiente de teste legítimo.
+
+## 5. Correções
+
+Se encontrar falhas:
+
+1. Documente a causa.
+2. Corrija apenas o necessário para restabelecer o contrato.
+3. Acrescente testes de regressão.
+4. Evite refatorações extensas ou alterações visuais sem relação com o problema.
+
+Preserve o comportamento das funcionalidades existentes.
+
+## 6. Validação
+
+Execute, quando aplicável:
+
+- Testes unitários.
+- Testes funcionais do backend.
+- Testes de integração E2E com Playwright.
+- Lint.
+- Typecheck.
+- Build.
+
+Não considere testes com respostas simuladas como comprovação de integração real.
+
+## 7. Entrega
+
+Crie uma branch específica, preferencialmente `test/real-e2e-integration`.
+
+Abra uma PR com:
+
+- Infraestrutura de testes.
+- Cenários automatizados.
+- Documentação de execução.
+- Resultados reais dos testes.
+- Limitações restantes.
+- Evidências de que o banco de desenvolvimento não foi alterado.
+
+Se forem necessárias mudanças nos dois repositórios, abra PRs independentes.
+
+Ao finalizar, apresente:
+
+1. Links das PRs.
+2. Commits.
+3. Arquivos alterados.
+4. Quantidade de testes aprovados e reprovados.
+5. Quais cenários foram comprovados com backend e SQLite reais.
+6. Problemas encontrados e corrigidos.
+7. Pendências para produção.
+
+**Não realize o merge.** A revisão técnica e a integração serão feitas posteriormente.
+
+Não execute comandos destrutivos nem altere dados de desenvolvimento ou produção.

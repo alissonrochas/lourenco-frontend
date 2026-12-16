@@ -1,0 +1,133 @@
+LOURENÇO BARBEARIA — DEMONSTRAÇÃO LOCAL DAS PRs #14 / #22
+
+AGENDAMENTO: http://127.0.0.1:5184/
+PAINEL:      http://127.0.0.1:5184/admin
+API:         http://127.0.0.1:3344
+
+Use esses endereços como escritos: não misture 127.0.0.1 com localhost.
+O host e as portas próprios também separam os cookies do ambiente anterior.
+
+CONTA ADMINISTRATIVA PRONTA PARA O PAINEL
+E-mail: admin.demo@lourenco.test
+Senha: CONFIGURE_PRIVATE_VALUE_EXTERNALLY
+
+CONTA PARA VISUALIZAR O ASSISTENTE DE PRIMEIRO ACESSO
+E-mail: inicio.demo@lourenco.test
+Senha: CONFIGURE_PRIVATE_VALUE_EXTERNALLY
+Essa segunda conta continua com a configuração pendente. As duas contas
+compartilham os mesmos dados fictícios da demonstração; alterações no assistente
+afetam esse calendário, não um banco vazio separado por usuário.
+Para sair: menu Perfil, no canto superior direito, depois Sair da gestão.
+
+PARAR SOMENTE ESTA DEMONSTRAÇÃO
+python3 ~/.local/share/lourenco-pr14-pr22-demo/manage.py stop
+
+INICIAR NOVAMENTE, SEM RECRIAR DADOS
+python3 ~/.local/share/lourenco-pr14-pr22-demo/manage.py start
+
+CONSULTAR ESTADO
+python3 ~/.local/share/lourenco-pr14-pr22-demo/manage.py status
+
+Fechar o navegador não encerra os servidores. Após reiniciar o computador,
+execute start. O script não aplica migrations, não popula novamente o banco,
+não atualiza branches e não encerra processos de outros diretórios.
+
+DIRETÓRIOS E REVISÕES TESTADAS
+Base: ~/.local/share/lourenco-pr14-pr22-demo/
+Frontend: base/frontend (worktree detached da PR #14)
+SHA: 41bf8764da11703216b2e5dd19f16bb785218dbf
+Backend: base/backend (worktree detached da PR #22)
+SHA: 34171462fda2834104678d82b12a159ec2c95bc9
+Branch de origem das duas PRs: feat/admin-panel
+Banco exclusivo: base/backend/tmp/db.sqlite3
+Logs dos servidores: base/frontend.log e base/backend.log
+Capturas e resultados de navegador: base/*.png e *-results.json
+Dados fictícios de referência: base/demo-data.json
+
+INSTALAÇÃO E BANCO
+Dependências instaladas com npm ci em cada worktree, conforme os lockfiles.
+Node utilizado: v24.19.0. Não foram usados node_modules do ambiente anterior.
+Banco inicialmente vazio: nove migrations anteriores mais as CINCO novas da
+PR #22, todas aplicadas somente nesse banco (14 ao todo), sem gerar schema.
+Administrador criado pelo seeder existente. O assistente inicial foi concluído
+pelo navegador, e os demais dados foram criados pelos endpoints originais.
+Scripts de controle e QA estão fora dos worktrees; não corrigem código das PRs.
+
+DADOS PARA EXPLORAR
+Criados em 03/12/2026, fuso America/Sao_Paulo:
+- Quatro serviços: Corte (R$45/45min), Barba (R$30/20min), Acabamento
+  (R$15/15min), mais um inativo.
+- Oito clientes e oito reservas, incluindo concluídas, canceladas e duas
+  reservas com mais de um serviço. As datas reais estão em demo-data.json.
+- Funcionamento fictício todos os dias, 09h–18h, pausa 12h–13h.
+- 10/12/2026 fechado excepcionalmente.
+- Bloqueio de horário em 05/12/2026 às 15h.
+- Corte + Barba totalizam R$75 e ocupam 90 minutos (65min arredondados).
+- Telefone fictício 71988002999 já possui nome cadastrado, para testar lookup.
+Não insira dados reais: a busca pública de telefone revela o nome do cliente,
+conforme o comportamento declarado nessas PRs.
+
+O QUE FOI VERIFICADO NA DEMONSTRAÇÃO REAL
+Login administrativo e sessão após recarregar; assistente inicial completo,
+criação de serviços/horários/intervalos; escolha de dois serviços no site;
+confirmação 201 com R$75 e 90min; preenchimento do nome pelo telefone;
+cadastro de cliente pelo painel; agendamento administrativo; conclusão,
+desfazer conclusão e cancelamento; serviços ativos/inativos; CSRF rejeitando
+escrita sem token. Desktop e mobile em 390/320px, sem overflow horizontal
+nessas telas e sem erros JavaScript nas verificações registradas.
+Parada/reinício testados sem mudar a contagem dos registros fictícios.
+
+LIMITAÇÕES E PROBLEMAS REGISTRADOS (NENHUM CÓDIGO CORRIGIDO)
+- Reflow com texto a 200%: um caso mobile excedeu 320px em 8px.
+- Config., horários após o assistente, Segurança, Sobre e notificações são
+  incompletos/mostram Em desenvolvimento. O editor de horários não está
+  acessível pelo novo painel, conforme a descrição da PR.
+- WhatsApp/Maps da confirmação não estão configurados; WhatsApp dos clientes
+  está desativado. Perfil individual de cliente e cancelamento público não
+  foram implementados.
+- A conclusão pode ser feita antes do horário; cancelamento de pendentes
+  pode ser feito depois do início. São as regras declaradas na PR.
+- A busca pública por telefone completo retorna o nome; não é autenticação
+  de cliente nem proteção contra alguém que já saiba o telefone.
+- Não foi feita auditoria integral de segurança, acessibilidade ou compatibilidade
+  entre navegadores. A inspeção real utilizou Chrome, não Safari/Firefox.
+
+CHECKS DAS PRs, SEM EDIÇÕES
+Backend: typecheck, lint e build passaram; 145 unitários e 234 funcionais passaram.
+Frontend: typecheck, lint e build passaram. Lint mantém dois avisos de Fast Refresh.
+Na rodada completa de componentes: 370 passaram e 1 falhou (cadastro de cliente,
+asserção de foco em CustomersDashboard.test.tsx). Reexecução focada sem alterar
+código: 2 passaram, 15 casos não selecionados. A falha inicial continua registrada.
+
+E2E completo: 46 passaram, 2 falharam, 12 foram pulados pelas próprias PRs.
+Falhas: fundação visual em desktop e mobile; o radio qa-radio da fixture
+intercepta o hover do botão variant-default até o timeout (linha 57 do teste).
+T1–T6 (calendário), em ambos os projetos, estão desativados e NÃO foram aprovados.
+O limite de quatro falhas não foi atingido: todos os 60 casos foram considerados.
+
+O marcador de preservação desse primeiro E2E detectou alteração SOMENTE no
+backend/tmp/db.sqlite3 desta demonstração, que estava sendo populado em paralelo
+pelo nosso roteiro visual. Não era banco anterior e não foi uma migration no
+ambiente original. Para isolar essa verificação, os casos funcionais foram
+reexecutados de cópias dos mesmos SHAs sem banco vivo na origem (qa-sources/),
+excluindo apenas o teste de fundação já falhado, sem alterar qualquer teste.
+Na reexecução: 45 passaram, 1 falhou e 12 foram pulados; o marcador de
+preservação foi TRUE. A falha adicional foi booking-selection no projeto mobile:
+em 320px com fonte raiz a 200%, scrollWidth ficou em 328px (esperado <=320).
+O teste de fundação foi excluído somente desta segunda rodada, pois suas duas
+falhas já estavam registradas no E2E completo; nenhuma assertion foi alterada.
+Não se apresenta a rodada filtrada como aprovação da suíte completa.
+
+Resultados detalhados: frontend-checks.json, backend-checks.json,
+frontend-components.log, frontend-focus-recheck.log, e2e.log,
+e2e-functional-isolated.log, visual-results.json, setup-result.json,
+extra-results.json, restart-result.json e preservation-after.json.
+
+PRESERVAÇÃO
+Checkouts principais, alterações locais, .env, bancos e lockfiles originais,
+branches e worktrees anteriores foram preservados. A configuração e o arquivo
+de processos do ambiente manual anterior permanecem iguais. Não foram feitos
+commit, push, merge ou deploy; os arquivos rastreados das PRs não foram alterados.
+O único arquivo extra gerado no backend é .adonisjs/server/routes.json, do bootstrap
+normal do Adonis. A demonstração fica disponível para avaliação, não como
+aprovação técnica ou declaração de prontidão para produção.

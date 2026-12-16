@@ -1,0 +1,258 @@
+Estamos desenvolvendo o sistema **Lourenço Barbearia**.
+
+Vamos implementar a **Fase 3 — Etapa 6: Modelagem e Persistência de Reservas**, preparando o backend para a futura API de agendamento.
+
+**Repositório local:**
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+**Repositório GitHub:**
+`alissonrochas/lourenco-backend`
+
+A PR #11 já foi integrada à `main`.
+
+Commit de merge:
+`cff192f6044b0e75023d15a7306239a06c5fde8b`
+
+## 1. Preparação
+
+Antes de modificar qualquer arquivo:
+
+1. Verifique o estado atual do Git.
+2. Sincronize a `main` com `origin/main` de forma segura.
+3. Crie a branch `feat/booking-reservation-model`.
+4. Preserve alterações locais, `.env`, banco de desenvolvimento, `package-lock.json`, `types/better_sqlite3.d.ts` e branches anteriores.
+5. Não utilize `reset --hard`, `clean -fd` ou force push.
+6. Não execute migrations no banco de desenvolvimento sem autorização.
+
+Leia a documentação existente, quando disponível:
+
+- `docs/booking-mvp-plan.md`
+- `docs/booking-availability-engine.md`
+- `docs/booking-schedule-model.md`
+- `docs/admin-booking-settings-api.md`
+- `docs/admin-calendar-exceptions-api.md`
+- `docs/public-booking-availability-api.md`
+
+Examine também as migrations, models, validators e serviços existentes. Não invente contratos ou estruturas sem verificar o código real.
+
+## 2. Objetivo
+
+Criar a estrutura de persistência das reservas da barbearia.
+
+Regras de produto confirmadas:
+
+- Um único barbeiro.
+- Uma única agenda.
+- Cada reserva ocupa exatamente 60 minutos.
+- Os agendamentos começam em horas cheias.
+- Fuso da barbearia: `America/Sao_Paulo`.
+- Cliente não precisa criar conta.
+- Cliente informa nome e telefone.
+- Cliente escolhe um serviço ativo.
+- Reservas confirmadas não podem ocupar o mesmo horário.
+- Somente o administrador terá acesso ao painel administrativo.
+
+Nesta etapa, não implementar endpoints de criação ou cancelamento.
+
+## 3. Modelagem da reserva
+
+Crie uma migration e um model `Booking` para uma tabela `bookings`.
+
+Planeje cuidadosamente os campos, incluindo:
+
+- ID interno.
+- Referência ao cliente, conforme o model `Customer` já existente.
+- Referência ao serviço, conforme o model `Service` já existente.
+- Início UTC.
+- Término UTC.
+- Data local da reserva.
+- Minuto local de início.
+- Status da reserva.
+- Snapshot do nome do serviço.
+- Snapshot do preço do serviço.
+- Timestamps de criação e atualização.
+- Dados necessários para auditoria básica de cancelamento, se compatíveis com o escopo do MVP.
+
+O cliente deve ser referenciado pelo cadastro já existente, sem criar uma segunda tabela de pessoas.
+
+Evite duplicação desnecessária de informações pessoais.
+
+Avalie o armazenamento de snapshots para que o histórico da reserva não mude quando um serviço for editado posteriormente.
+
+## 4. Status
+
+Para o MVP, proponho os status:
+
+- `confirmed`
+- `cancelled`
+
+Não introduzir pagamentos, check-in, no-show ou fluxos adicionais nesta etapa.
+
+Defina claramente:
+
+- Qual status ocupa o horário.
+- Qual status libera o horário.
+- Como o cancelamento preservará o histórico.
+- Quais transições de status serão permitidas futuramente.
+
+Não implementar cancelamento administrativo ainda.
+
+## 5. Integridade do banco
+
+Essa é uma das partes mais importantes.
+
+Garanta por constraints e índices que:
+
+1. IDs de cliente e serviço sejam referências válidas.
+2. Os timestamps obrigatórios não sejam nulos.
+3. O término seja posterior ao início.
+4. Reservas confirmadas tenham duração exata de 60 minutos.
+5. O início local respeite horas cheias.
+6. A data local seja válida.
+7. O status pertença ao conjunto permitido.
+8. Duas reservas confirmadas não possam ocupar o mesmo horário.
+
+Para exclusividade, avalie um **índice UNIQUE parcial sobre o instante de início UTC, aplicado apenas ao status `confirmed`**.
+
+Isso permitirá preservar reservas canceladas no histórico e posteriormente confirmar uma nova reserva naquele mesmo horário.
+
+Não dependa somente de uma verificação em JavaScript para impedir duplicações.
+
+## 6. Fuso horário e consistência
+
+Armazene os instantes de reserva de forma inequívoca em UTC.
+
+O instante de término deve corresponder exatamente a 60 minutos depois do início.
+
+A data local e o minuto local devem representar o horário escolhido em `America/Sao_Paulo`.
+
+Defina um formato único, canônico e documentado para persistência de instantes no SQLite.
+
+Evite converter datas locais em UTC por parsing implícito.
+
+Avalie quais constraints podem ser verificadas pelo SQLite e quais exigirão validação adicional no serviço de domínio futuro.
+
+Não afirme que o banco consegue garantir sozinho a correspondência histórica entre timezone e instante UTC se isso depender de regras IANA da aplicação.
+
+## 7. Proteção contra concorrência
+
+A migration deve criar garantias suficientes para que duas operações simultâneas não consigam persistir duas reservas confirmadas no mesmo instante.
+
+Prepare a estrutura para que a futura criação de reservas:
+
+1. Abra uma transação de escrita.
+2. Adquira a trava de escrita SQLite antes das leituras relevantes.
+3. Recalcule a disponibilidade dentro dessa transação.
+4. Verifique ocupação por reservas confirmadas.
+5. Persista a reserva.
+6. Trate conflitos de unicidade com HTTP 409.
+
+Não implementar esse serviço de criação agora.
+
+Documente também como futuras alterações administrativas de horários e bloqueios deverão consultar reservas confirmadas na mesma estratégia transacional.
+
+## 8. Relacionamentos e histórico
+
+Verifique o comportamento atual das tabelas `Customer` e `Service`.
+
+Defina política segura de chaves estrangeiras para preservar histórico.
+
+Evite exclusão em cascata que apague reservas ao excluir clientes ou serviços.
+
+Verifique se snapshots de serviço permanecem consistentes caso o cadastro seja alterado.
+
+Não alterar os fluxos existentes de cadastro de cliente e de gerenciamento de serviços nesta PR.
+
+## 9. Testes
+
+Inclua testes unitários e de integração para:
+
+1. Aplicação da migration.
+2. Rollback e reaplicação.
+3. Preservação das tabelas e dados anteriores.
+4. Criação de reserva por model em SQLite isolado.
+5. Relações com cliente e serviço.
+6. Rejeição de FKs inexistentes.
+7. Rejeição de status inválido.
+8. Rejeição de data local inválida.
+9. Rejeição de início fora de hora cheia.
+10. Rejeição de término anterior ao início.
+11. Rejeição de duração diferente de 60 minutos.
+12. Bloqueio de duas reservas confirmadas no mesmo início.
+13. Possibilidade de preservar uma reserva cancelada e criar uma nova confirmada no mesmo horário.
+14. Histórico de snapshots.
+15. Preservação de IDs e timestamps.
+16. Ausência de exclusões em cascata.
+17. Concorrência utilizando duas conexões independentes SQLite.
+18. Compatibilidade com o motor de disponibilidade.
+19. Preservação dos endpoints existentes.
+20. Regressão de autenticação, CSRF e API pública.
+
+Não executar testes contra o banco de desenvolvimento.
+
+## 10. Documentação
+
+Crie:
+
+`docs/booking-reservation-model.md`
+
+Documente:
+
+- Estrutura da tabela.
+- Status.
+- Relacionamentos.
+- Índices e constraints.
+- Instantes UTC e representação local.
+- Snapshots.
+- Histórico.
+- Política de cancelamento futuro.
+- Estratégia de concorrência.
+- Relação com o motor de disponibilidade.
+- Requisitos da futura API de agendamentos.
+
+Explique com clareza quais garantias já são oferecidas pelo banco e quais ainda dependerão da futura camada de aplicação.
+
+## 11. Restrições
+
+Não implementar nesta PR:
+
+- Endpoint de criação de reservas.
+- Endpoint de cancelamento.
+- Listagem administrativa de reservas.
+- Modificações no frontend.
+- Autenticação de clientes.
+- Notificações.
+- Pagamentos.
+- Múltiplos barbeiros.
+- Alterações nas regras de duração do MVP.
+- Refatorações fora do escopo.
+
+Não criar dados fictícios permanentes nem seeds de reservas.
+
+## 12. Entrega
+
+Execute:
+
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+
+Depois:
+
+1. Faça commit somente dos arquivos relacionados.
+2. Publique a branch.
+3. Abra a PR para `main`.
+4. **NÃO faça merge.**
+
+Informe:
+
+- Link da PR.
+- Commit.
+- Arquivos alterados.
+- Regras de integridade implementadas.
+- Total de testes aprovados.
+- Resultados de lint e build.
+- Decisões técnicas e limitações.
+
+Aguarde revisão técnica antes da integração.

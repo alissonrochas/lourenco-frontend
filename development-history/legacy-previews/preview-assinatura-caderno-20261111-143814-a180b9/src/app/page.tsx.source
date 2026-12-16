@@ -1,0 +1,45 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { services } from '@/data/demo/repository';
+import { money } from '@/domain/availability';
+import { resolveTenant } from '@/config/tenants';
+
+export default function Home() {
+  const tenant = resolveTenant('lourenco');
+  const media = tenant.theme.media;
+  return <main id="conteudo">
+    <section className="opening wrap" aria-labelledby="opening-title">
+      <p className="opening-note">{tenant.brand.introduction}</p>
+      <h1 id="opening-title">Corte e barba.<br />Atendimento pessoal.</h1>
+      <div className="opening-action">
+        <Button asChild><Link href="/agendar/">Agendar horário</Link></Button>
+        <p>Sem cadastro.<br /> Agenda demonstrativa.</p>
+      </div>
+    </section>
+    <section className="portrait-spread wrap" aria-labelledby="portrait-title">
+      <figure className="portrait-study">
+        <div className="portrait-image">
+          <Image src={media.portrait} alt={media.alt} width={960} height={640} sizes="(max-width: 760px) 100vw, 70vw" style={{ objectPosition: media.objectPosition }} />
+          <span className="portrait-label">Estudo de retrato</span>
+        </div>
+        <figcaption>{media.caption}</figcaption>
+      </figure>
+      <div className="portrait-copy">
+        <p className="section-kicker">{tenant.name}</p>
+        <h2 id="portrait-title">O atendimento<br /> é com a mesma pessoa.</h2>
+        <p>Uma barbearia com um único profissional. Você escolhe o serviço e o horário; o atendimento já tem com quem contar.</p>
+        <p className="editor-note">O retrato e a apresentação do profissional serão incluídos com autorização. Este espaço é um estudo editorial.</p>
+      </div>
+    </section>
+    <section id="servicos" className="services wrap" aria-labelledby="services-title">
+      <div className="section-heading"><h2 id="services-title">Corte, barba<br />ou os dois.</h2><p>Escolha o serviço para explorar os horários.<br />Valores ilustrativos neste protótipo.</p></div>
+      <div className="service-list">{services.map(service => <Link key={service.id} href={`/agendar/?servico=${service.id}`} className="service-row">
+        <div><h3>{service.name}</h3><p>{service.description}</p></div>
+        <span className="service-meta">{service.duration} min <strong>{money(service.price)}</strong></span>
+        <span className="service-link">Ver horários <span aria-hidden="true">↗</span></span>
+      </Link>)}</div>
+    </section>
+    <section className="closing"><div className="wrap closing-inner"><h2>Escolha um serviço.<br />Veja os horários.</h2><div><Button asChild><Link href="/agendar/">Agendar horário</Link></Button><p>Nesta demonstração, nenhum horário é reservado.</p></div></div></section>
+  </main>;
+}

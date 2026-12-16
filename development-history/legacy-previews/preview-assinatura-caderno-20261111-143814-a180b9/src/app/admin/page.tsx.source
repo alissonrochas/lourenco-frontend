@@ -1,0 +1,8 @@
+import { AdminDemo } from '@/components/admin-demo';
+export const metadata = { title: 'Painel demonstrativo' };
+export default function AdminPage() {
+  return <main id="conteudo" className="wrap inner-page admin-page">
+    <p className="admin-notice"><strong>Painel demonstrativo público.</strong> Agenda fictícia, sem autenticação ou acesso à operação real.</p>
+    <AdminDemo />
+  </main>;
+}

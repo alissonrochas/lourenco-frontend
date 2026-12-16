@@ -1,0 +1,27 @@
+import {chromium,expect} from '../frontend/node_modules/@playwright/test/index.mjs'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+export {expect}
+export const demoRoot=fileURLToPath(new URL('../',import.meta.url)),root=demoRoot+'reports/'
+export const config=JSON.parse(readFileSync(demoRoot+'config.json'))
+export const credentials=config.credentials,front=config.front,api=config.api
+export function save(name,data){writeFileSync(root+name,JSON.stringify(data,null,2))}
+export async function browser(){return chromium.launch({channel:'chrome',env:{...process.env,LANGUAGE:'pt_BR'}})}
+export async function context(b,width=1440){return b.newContext({locale:'pt-BR',timezoneId:'America/Sao_Paulo',viewport:{width,height:1000}})}
+export async function login(p,email=credentials.email){
+ await p.goto(front+'/admin');await p.getByLabel('E-mail',{exact:true}).fill(email);await p.getByLabel('Senha',{exact:true}).fill(credentials.password)
+ const done=p.waitForResponse(r=>r.url()===api+'/api/admin/login'&&r.request().method()==='POST');await p.getByRole('button',{name:'Entrar na gestão'}).click();const r=await done;expect(r.status()).toBe(200);return r.json()
+}
+export async function write(page,path,body,method='POST'){
+ return page.evaluate(async({api,path,body,method})=>{
+  const headers={'Content-Type':'application/json'}
+  if(path==='/api/admin/booking-settings'||path==='/api/admin/calendar-exceptions'){
+   const query=path.endsWith('calendar-exceptions')?'?'+new URLSearchParams({from:body.localDate,to:body.localDate}):''
+   const before=await fetch(api+path+query,{credentials:'include',cache:'no-store'});headers['If-Match']=before.headers.get('ETag')
+  }
+  if(!document.cookie.includes('XSRF-TOKEN='))await fetch(api+'/api/csrf',{credentials:'include'})
+  headers['X-XSRF-TOKEN']=decodeURIComponent(document.cookie.split(/;\s*/).find(c=>c.startsWith('XSRF-TOKEN='))?.slice(11)??'')
+  const r=await fetch(api+path,{method,credentials:'include',headers,...(body===undefined?{}:{body:JSON.stringify(body)})})
+  return{status:r.status,body:await r.json().catch(()=>null)}
+ },{api,path,body,method})
+}

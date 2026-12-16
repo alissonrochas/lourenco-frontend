@@ -1,0 +1,384 @@
+# CODEX — LOURENÇO BARBEARIA
+## ETAPA 11.2 — FUNDAÇÃO VISUAL, DESIGN TOKENS E ACESSIBILIDADE
+
+### 1. Contexto e repositório
+
+Frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+Backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Frontend `main` após merge da PR #10:
+`3122f3bb6f429952574090497d0c8a1295be73cd`
+
+Backend `main` após merge da PR #21:
+`de1c8c8d11718cd7d295a2dbd827dcdceaf3b7b9`
+
+A Etapa 11.1 foi concluída e documentada em:
+
+- `docs/premium-redesign-audit.md`
+- `docs/premium-redesign-skills.md`
+- `docs/premium-redesign-evidence/`
+
+**Objetivo desta etapa:** implementar a fundação visual premium da Lourenço Barbearia, corrigindo problemas de cores, foco, tipografia, componentes compartilhados e movimento reduzido.
+
+Esta PR não deve reorganizar páginas nem implementar todo o redesign.
+
+**Não realizar merge nem deploy.**
+
+### 2. Preparação e preservação
+
+Antes de qualquer modificação:
+
+1. Verificar `git status`, branch e HEAD dos repositórios.
+2. Preservar alterações locais, `.env`, lockfiles, bancos, arquivos não rastreados e worktrees existentes.
+3. Atualizar as referências remotas sem descartar alterações locais.
+4. Criar um worktree isolado a partir da `main` atualizada.
+5. Criar a branch `feat/premium-design-foundation-11-2`.
+6. Confirmar que a base contém o merge `3122f3b`.
+7. Não modificar o backend.
+8. Não realizar operações destrutivas.
+
+### 3. Uso de skills
+
+Consultar o inventário `docs/premium-redesign-skills.md`.
+
+Verificar novamente quais skills estão efetivamente disponíveis nesta sessão.
+
+Priorizar a skill `sites:sites`, especialmente suas orientações de design e composição editorial, **somente nas partes aplicáveis a um frontend React/Vite existente**.
+
+Não executar o fluxo de hospedagem ou publicação de Sites.
+
+Não migrar a aplicação para outra stack.
+
+Não instalar skills ou bibliotecas sem necessidade demonstrada.
+
+Se outras skills especializadas estiverem disponíveis, avaliar sua aplicabilidade, ler as instruções relevantes e documentar seu uso real.
+
+No relatório final, discriminar:
+
+- Skills disponíveis.
+- Skills utilizadas.
+- Instruções efetivamente aplicadas.
+- Limitações.
+
+Não afirmar uso de skills inexistentes.
+
+### 4. Corrigir o problema crítico de cores — V01
+
+A auditoria identificou tokens completos `oklch(...)` sendo envolvidos por `hsl(var(...))`, produzindo valores inválidos como:
+
+`hsl(oklch(0.205 0 0))`
+
+Isso fez com que os botões de login e logout aparecessem sem preenchimento.
+
+Investigar `src/index.css`, o mapeamento do Tailwind 4 e `src/components/ui/button.tsx`.
+
+Implementar uma estratégia única e correta de tokens semânticos.
+
+Requisitos:
+
+- Nenhuma combinação inválida `hsl(oklch(...))`.
+- Compatibilidade com Tailwind 4.
+- Cores de fundo e texto aplicadas corretamente.
+- Variantes default, secondary, outline, ghost e destructive funcionando.
+- Estados hover, focus, active e disabled distinguíveis.
+- Cores semânticas para ações, superfícies, bordas e feedback.
+- Sem introduzir cores literais aleatórias em cada componente.
+
+Seguir a paleta proposta na auditoria, validando os valores e contrastes antes da aplicação.
+
+Não substituir a identidade existente por um tema genérico de shadcn.
+
+### 5. Design system premium
+
+Consolidar os tokens aprovados no planejamento:
+
+- Azul-marinho profundo como identidade principal.
+- Dourado discreto como acento.
+- Canvas neutro `#F5F6F8`.
+- Superfícies claras e legíveis.
+- Texto escuro de alto contraste.
+- Estados de erro, aviso e sucesso semanticamente distintos.
+
+Preservar Geist e a tipografia serif editorial já disponíveis.
+
+Definir escala consistente de:
+
+- Tipografia em `rem`.
+- Espaçamento.
+- Altura de controles.
+- Raios de borda.
+- Bordas.
+- Foco.
+- Transições.
+- Estados interativos.
+
+Evitar excesso de sombras, gradientes, efeitos 3D ou novas bibliotecas.
+
+Não alterar textos de negócio nem criar informações fictícias.
+
+### 6. Corrigir foco e navegação por teclado — V02
+
+A auditoria demonstrou que o botão de login recebia `:focus-visible`, mas não apresentava indicador visual perceptível.
+
+Implementar um padrão de foco consistente para:
+
+- Botões.
+- Links.
+- Inputs.
+- Selects.
+- Radios.
+- Controles administrativos.
+- Ações destrutivas.
+
+O foco deve:
+
+- Ser perceptível em superfícies claras e escuras.
+- Não depender exclusivamente da cor.
+- Não desaparecer por causa de tokens inválidos.
+- Funcionar com Tab e Shift+Tab.
+- Não modificar indevidamente a ordem de navegação.
+
+Preservar o gerenciamento de foco dos diálogos nativos existentes.
+
+Testar foco real em navegador, não apenas verificar presença de classes CSS.
+
+### 7. Componentes compartilhados
+
+Inspecionar e evoluir, somente quando necessário:
+
+- `src/components/ui/button.tsx`
+- `FormField.tsx`
+- `Feedback.tsx`
+- Estilos compartilhados em `src/index.css`
+
+Não presumir que todos os componentes shadcn estejam instalados.
+
+Unificar a aparência de:
+
+- Botões primários e secundários.
+- Ações destrutivas.
+- Campos de formulário.
+- Labels.
+- Hints e mensagens de erro.
+- Estados loading e disabled.
+- Feedback de sucesso, aviso e falha.
+
+Preservar as APIs dos componentes, atributos HTML, handlers e comportamento atual.
+
+Almejar controles confortáveis ao toque, geralmente com área interativa de 44–48 px quando apropriado, sem declarar que toda altura inferior é automaticamente uma violação WCAG.
+
+Não refatorar hooks ou lógica de negócio nesta etapa.
+
+### 8. Movimento reduzido — V08
+
+A auditoria constatou que o scroll permanecia smooth mesmo com:
+
+`prefers-reduced-motion: reduce`
+
+Corrigir esse comportamento.
+
+Requisitos:
+
+- Respeitar a preferência do sistema.
+- Desativar smooth scrolling quando necessário.
+- Reduzir animações não essenciais.
+- Preservar feedback funcional.
+- Evitar transições que dificultem a navegação.
+
+Testar com emulação real de reduced motion no navegador.
+
+### 9. Responsividade
+
+Validar as larguras:
+
+- 320 px
+- 360 px
+- 390 px
+- 768 px
+- 1440 px
+
+Esta etapa não deve reorganizar a página pública ou o painel administrativo; isso pertence às PRs seguintes.
+
+Entretanto, as mudanças globais não podem causar:
+
+- Overflow horizontal.
+- Botões cortados.
+- Texto ilegível.
+- Perda de indicadores de foco.
+- Sobreposição de controles.
+- Regressão em formulários.
+
+Preservar a estrutura atual de navegação.
+
+### 10. Contratos e segurança
+
+Não modificar:
+
+- `usePublicBooking`.
+- `useAdminSession`.
+- `src/lib/api.ts`.
+- Endpoints.
+- Payloads.
+- Política de reservas.
+- Tratamento de 409, 422, 429 e 503.
+- Cookies.
+- CSRF.
+- Autenticação e autorização.
+- Fluxos de cancelamento.
+- Controle de concorrência.
+
+Não criar novos bootstraps de `/api/csrf`.
+
+Não alterar a regra de confirmação de reserva.
+
+Não armazenar dados pessoais em URLs, storage ou logs.
+
+### 11. Testes automatizados
+
+Adicionar testes específicos para os problemas corrigidos.
+
+Cobrir:
+
+1. Tokens de cor válidos.
+2. Variantes do Button.
+3. Estados disabled e loading.
+4. Foco por teclado.
+5. Associação de labels e mensagens de erro.
+6. Reduced motion.
+7. Preservação de atributos e eventos dos componentes.
+
+Não substituir testes funcionais por snapshots superficiais.
+
+Evitar testes excessivamente acoplados a nomes de classes quando for possível verificar comportamento real.
+
+### 12. Validação visual real
+
+Executar o frontend e backend em ambiente isolado com dados sintéticos.
+
+Usar navegador real para verificar:
+
+- Botão de login com fundo preenchido.
+- Indicador de foco visível.
+- Contraste de texto e controles.
+- Botões públicos.
+- Ações administrativas.
+- Estados de erro e sucesso.
+- Reduced motion.
+- Ausência de overflow nas cinco larguras.
+
+Registrar capturas antes/depois.
+
+Medir estilos computados relevantes, especialmente:
+
+- `background-color`
+- `color`
+- `border-color`
+- `outline`
+- `box-shadow`
+- `height`
+- `scroll-behavior`
+
+Não confundir capturas sintéticas com evidências de produção.
+
+### 13. Regressão completa
+
+A linha de base da auditoria foi:
+
+- 253 testes Vitest.
+- 44 E2E reais.
+- Typecheck aprovado.
+- Lint aprovado.
+- Build aprovado.
+
+Executar novamente:
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm run build`
+- `npm test`
+- `npm run test:e2e`
+
+Os E2E devem utilizar o backend real em ambiente descartável.
+
+Não alterar testes apenas para fazê-los passar.
+
+Se o número de testes aumentar, informar a nova contagem.
+
+Verificar também o tamanho dos assets gerados e comparar com a linha de base documentada, sem apresentar tamanho de bundle como Core Web Vitals.
+
+### 14. Documentação
+
+Criar:
+
+`docs/premium-design-foundation-11-2.md`
+
+Incluir:
+
+- Problemas corrigidos.
+- Tokens anteriores e novos.
+- Paleta final implementada.
+- Contrastes calculados.
+- Decisões de tipografia.
+- Componentes alterados.
+- Comportamento de foco.
+- Reduced motion.
+- Capturas antes/depois.
+- Resultados dos testes.
+- Comparação de bundle.
+- Skills efetivamente utilizadas.
+- Limitações e riscos residuais.
+
+Atualizar a auditoria original apenas para indicar que V01, V02 e V08 foram tratados, se houver evidência suficiente.
+
+Não apagar os achados históricos.
+
+### 15. Escopo e entrega
+
+Abrir uma PR exclusiva da Etapa 11.2.
+
+Alterar somente a fundação visual e os testes/documentos necessários.
+
+Não implementar ainda:
+
+- Novo hero.
+- Nova página inicial.
+- Nova estrutura de agendamento.
+- Novo dashboard.
+- Laboratório 3D.
+- Novas funcionalidades.
+- Backend ou infraestrutura.
+
+Na entrega, informar:
+
+1. Link da PR.
+2. SHA do commit.
+3. Arquivos alterados.
+4. Tokens implementados.
+5. Problemas visuais corrigidos.
+6. Skills utilizadas.
+7. Capturas antes/depois.
+8. Resultado dos testes.
+9. Resultado dos 44 E2E reais.
+10. Riscos residuais.
+11. Confirmação de que não houve merge nem deploy.
+
+**Aguardar revisão técnica e visual do ChatGPT antes de integrar.**
+
+### 16. Critério de aceite
+
+A PR estará pronta quando:
+
+- As cores forem válidas e renderizadas corretamente.
+- Login/logout tiverem aparência consistente.
+- O foco por teclado estiver visível.
+- Reduced motion funcionar.
+- Componentes compartilhados forem coerentes.
+- Não houver regressões responsivas.
+- Os contratos e fluxos existentes permanecerem intactos.
+- A suíte completa passar.
+- O resultado visual for comprovado em navegador real.
+
+Priorizar qualidade visual, acessibilidade e mudanças pequenas e revisáveis.

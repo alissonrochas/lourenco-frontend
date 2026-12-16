@@ -1,0 +1,166 @@
+# CODEX — LOURENÇO BARBEARIA | ETAPA 10.5 — R07
+
+## Objetivo
+
+Corrigir a vulnerabilidade R07 identificada na auditoria de prontidão para produção: amplificação de sessões anônimas por meio do endpoint `GET /api/csrf`.
+
+Repositório:
+https://github.com/alissonrochas/lourenco-backend
+
+Branch base: `main`
+
+Último merge confirmado:
+`6b9be11114f929856d438ad47cf4062527943ba2`
+
+Criar uma branch de trabalho:
+
+`fix/anonymous-session-amplification-r07`
+
+**Não realizar merge nem deploy.**
+
+## 1. Contexto
+
+O sistema utiliza AdonisJS, sessões, Shield/CSRF, autenticação administrativa e rate limiting em memória.
+
+A auditoria demonstrou que 20 requisições anônimas independentes a `/api/csrf`, sem reutilização de cookies, criaram 20 sessões no banco.
+
+O endpoint `GET /api/availability` já possui tratamento stateless, mas `/api/csrf` continua utilizando o pipeline de sessão.
+
+Precisamos reduzir o potencial de amplificação de escrita e armazenamento sem comprometer a segurança das requisições legítimas.
+
+## 2. Diagnóstico obrigatório
+
+Antes de modificar qualquer arquivo:
+
+1. Verificar o estado do Git e preservar alterações locais.
+2. Criar um worktree isolado a partir da `main` atualizada.
+3. Inspecionar `start/routes.ts`, `start/kernel.ts`, `config/session.ts` e `config/shield.ts`.
+4. Examinar `availability_state_middleware.ts`, a infraestrutura de rate limiting e o fluxo de autenticação.
+5. Investigar como o frontend obtém e reutiliza os tokens CSRF.
+6. Reproduzir a amplificação em banco descartável.
+7. Registrar a quantidade de sessões criadas antes da correção.
+
+Não modificar o banco original, arquivos `.env`, lockfiles preexistentes ou o frontend.
+
+## 3. Implementação
+
+Escolher a abordagem mais segura e simples, respeitando o funcionamento real do AdonisJS.
+
+Priorizar a aplicação de um limite de requisições ao bootstrap CSRF **antes da criação ou persistência da sessão**.
+
+Reutilizar a infraestrutura de rate limiting corrigida na Etapa 10.1, quando apropriado.
+
+A solução deve:
+
+- Limitar novas requisições de bootstrap por IP confiável.
+- Impedir que requisições bloqueadas criem novas sessões.
+- Retornar HTTP 429 com `Retry-After`.
+- Preservar cookies e tokens CSRF legítimos.
+- Manter o funcionamento do login e logout.
+- Não permitir bypass por cabeçalhos IP falsificados.
+- Preservar a proteção CSRF de POST, PUT, PATCH e DELETE.
+- Evitar contagem dupla no limitador.
+- Preservar a política `Cache-Control: no-store`.
+- Não criar crescimento ilimitado de chaves no limitador.
+
+Investigar a possibilidade de reutilizar sessões válidas e evitar gravações redundantes.
+
+Não presumir que `/api/csrf` possa funcionar totalmente sem sessão.
+
+**Proibições:**
+
+- Não desabilitar CSRF globalmente.
+- Não criar um mecanismo próprio de criptografia ou tokens CSRF.
+- Não remover a autenticação.
+- Não abrir rotas administrativas.
+- Não alterar as regras de reservas.
+- Não introduzir Redis ou novos serviços externos.
+- Não enfraquecer os testes para obter aprovação.
+
+Se a solução ideal exigir mudança de arquitetura, explicar o motivo e escolher a menor alteração segura possível.
+
+## 4. Testes obrigatórios
+
+Adicionar testes funcionais e unitários que comprovem:
+
+**Amplificação:** executar pelo menos 20 requisições anônimas independentes e comparar a quantidade de sessões persistidas antes e depois.
+
+**Rate limiting:** após o limite, novas requisições devem receber 429, com `Retry-After`, sem criar sessões adicionais.
+
+**CSRF legítimo:** obter um token válido e realizar uma reserva, login administrativo e operação protegida.
+
+**CSRF inválido:** rejeitar requisições sem token, com token incorreto ou pertencente a outra sessão.
+
+**IP falsificado:** garantir que `X-Forwarded-For` e `X-Real-IP` de origem não confiável não permitam contornar o limite.
+
+**Concorrência:** testar requisições simultâneas e verificar que o contador não permite ultrapassar indevidamente a quota.
+
+**Disponibilidade:** confirmar que `GET /api/availability` permanece stateless e com seu limite independente.
+
+**Regressões:** garantir que autenticação, autorização, logout, reservas e calendário permaneçam funcionando.
+
+## 5. Validação completa
+
+Executar os comandos oficiais do projeto para:
+
+- Typecheck completo, com zero diagnósticos.
+- Testes unitários.
+- Testes funcionais.
+- Lint.
+- Build.
+- Os 44 testes E2E reais com o frontend atual, em ambiente isolado.
+
+Não aumentar timeouts arbitrariamente nem substituir E2E reais por mocks.
+
+Se algum teste não puder ser executado, informar explicitamente.
+
+## 6. Documentação
+
+Criar:
+
+`docs/anonymous-session-amplification-r07.md`
+
+Registrar:
+
+- Causa raiz.
+- Evidência original.
+- Estratégias consideradas.
+- Justificativa da solução escolhida.
+- Limite aplicado e seu impacto em usuários legítimos.
+- Quantidade de sessões antes e depois.
+- Resultados dos testes adversariais.
+- Limitações do rate limiter em memória.
+- Riscos residuais de proxy/CDN e infraestrutura.
+
+Atualizar `docs/production-readiness-audit.md`.
+
+Registrar que R09/R11 foram integrados na PR #20, preservando as evidências históricas.
+
+Não declarar o sistema pronto para produção.
+
+## 7. Entrega
+
+Criar uma PR exclusiva para R07 no backend.
+
+Ao terminar, apresentar:
+
+1. Causa raiz e solução implementada.
+2. Quantidade de sessões antes e depois.
+3. Quota aplicada e justificativa.
+4. Arquivos modificados.
+5. Testes adicionados.
+6. Resultados de typecheck, lint e build.
+7. Resultados dos testes unitários e funcionais.
+8. Resultados dos 44 E2E reais.
+9. Riscos residuais.
+10. Link da PR e SHA do commit.
+
+Não realizar merge nem deploy.
+
+**Aguardar revisão técnica do ChatGPT antes de integrar.**
+
+## 8. Critério de conclusão
+
+A etapa estará pronta para revisão quando a amplificação de sessões estiver comprovadamente limitada, requisições bloqueadas não criarem sessões, CSRF continuar funcionando corretamente e todos os testes existentes permanecerem aprovados.
+
+Priorizar segurança, compatibilidade e mudanças pequenas. Não fazer refatorações fora do escopo.

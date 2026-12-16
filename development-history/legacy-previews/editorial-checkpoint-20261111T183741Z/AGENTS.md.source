@@ -1,0 +1,23 @@
+# Padrões do projeto
+
+- Stack: Next.js App Router, TypeScript strict, Tailwind CSS, componentes shadcn/ui (Radix + CVA), PostgreSQL/Supabase, Vitest e Playwright.
+- Leia README.md e docs/architecture.md antes de alterar arquitetura. Preserve alterações existentes. Não instale skills de terceiros sem aprovação.
+- Use Server Components por padrão. Limite `use client` à interação. Domínio não importa React, Next ou Supabase; acesso a dados fica em src/data; identidade visual em src/config.
+- Não duplique páginas por tenant. Resolva tenant por configuração validada; nunca aceite tenant_id enviado pelo cliente como autorização.
+- HTML semântico, landmarks, labels e navegação por teclado obrigatórios. Foco visível, contraste AA, alvos de toque de pelo menos 44px e respeito a prefers-reduced-motion. Feedback assíncrono usa aria-live; erros devem permitir recuperação.
+- Evite fontes remotas, scripts externos e dependências desnecessárias. Imagens locais dimensionadas, hero prioritário; use next/image. Verifique layout a 360px e desktop. Não afirme Core Web Vitals sem medição.
+- Nunca exponha service_role, tokens ou dados pessoais. Não registre segredos. Produção requer Auth, autorização server-side e RLS; não use a demo pública como painel real.
+- Demonstração não faz POST de reservas, não persiste clientes nem confirma atendimento. Não adicionar autenticação falsa. Identifique dados, valores e imagens ilustrativos.
+- Reservas reais exigem transação e constraint de exclusão compartilhada com bloqueios, além de validação de expediente e timezone. Consultar docs/availability.md.
+- Execute npm run lint, npm run typecheck, npm test, npm run test:e2e e npm run build conforme disponibilidade. Teste regras e comportamento observável; documente limitações sem apresentar teste não executado como aprovado.
+- Sem deploy, serviços pagos, WhatsApp ou dados reais sem autorização. Não executar migrations remotas nesta etapa.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

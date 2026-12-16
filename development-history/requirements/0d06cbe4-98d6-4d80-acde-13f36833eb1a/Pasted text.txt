@@ -1,0 +1,160 @@
+# CODEX — ETAPA 10.2: PROTEÇÃO CONTRA RESERVAS ABUSIVAS (R04)
+
+## Contexto
+
+Projeto: Lourenço Barbearia.
+
+Backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+A Etapa 10.1 foi concluída com o merge da PR #17.
+
+Commit de merge:
+`723431ac055adbc94c203820f5b37786dd93c838`
+
+Agora vamos tratar o achado R04 da auditoria de preparação para produção.
+
+Consulte:
+- `docs/production-readiness-audit.md`
+- `docs/production-readiness-evidence.json`
+- Implementação atual de reservas e disponibilidade.
+- Testes unitários, funcionais e E2E existentes.
+
+## Objetivo
+
+Projetar uma proteção contra reservas abusivas que seja segura, simples e compatível com uma barbearia real.
+
+O sistema não deve permitir que uma pessoa ocupe indiscriminadamente a agenda, mas também não deve dificultar desnecessariamente o agendamento de clientes legítimos.
+
+**Nesta primeira fase, faça diagnóstico e proposta técnica. Não implemente alterações de código ainda.**
+
+## 1. Investigar o funcionamento atual
+
+Analise:
+
+- Criação pública de reservas.
+- Validação de datas e horários.
+- Motor de disponibilidade.
+- Estados das reservas.
+- Cancelamentos e alterações administrativas.
+- Identificação por telefone normalizado.
+- Rate limiter existente.
+- Regras de concorrência e integridade do SQLite.
+- Comportamento do frontend no agendamento.
+
+Identifique os pontos exatos em que novas regras deveriam ser aplicadas.
+
+## 2. Investigar os riscos
+
+Considere especialmente:
+
+1. Um telefone criando muitas reservas futuras.
+2. Um mesmo IP utilizando telefones diferentes.
+3. Reservas feitas para datas excessivamente distantes.
+4. Tentativas simultâneas de ocupar vários horários.
+5. Reservas canceladas que não deveriam continuar consumindo o limite de reservas ativas.
+6. Clientes legítimos que agendam mais de um serviço ou atendimento.
+7. Famílias ou estabelecimentos que compartilham o mesmo IP.
+8. Uso de telefones falsos ou de terceiros.
+9. Possibilidade de contornar regras com diferentes formatações de telefone.
+10. Efeitos sobre a disponibilidade apresentada no frontend.
+
+Não presumir que o telefone informado comprova a identidade de quem está agendando.
+
+## 3. Propor uma política de proteção
+
+Avalie e compare alternativas para:
+
+### Horizonte de agendamento
+
+Definir um limite configurável de antecedência.
+
+Apresente opções, como 15, 30 e 60 dias, explicando vantagens e desvantagens para a operação de uma barbearia.
+
+### Reservas ativas por telefone
+
+Propor uma quantidade máxima de reservas futuras confirmadas por telefone normalizado.
+
+Avaliar como essa regra se comportaria com:
+- Múltiplos serviços.
+- Agendamentos para familiares.
+- Cancelamentos.
+- Reservas já concluídas.
+- Reservas feitas diretamente pelo administrador.
+
+### Proteção por IP
+
+Avaliar se o rate limiter atual é suficiente ou se precisamos de alguma proteção adicional.
+
+Evitar regras que bloqueiem indiscriminadamente clientes que compartilham uma rede.
+
+### Concorrência
+
+Definir como aplicar as regras dentro de transações, evitando que requisições simultâneas ultrapassem os limites.
+
+Preservar a integridade das reservas existentes.
+
+## 4. Compatibilidade com o frontend
+
+Avalie como cada regra afetaria a interface pública.
+
+Por exemplo:
+
+- Datas fora do horizonte devem ficar indisponíveis.
+- A API deve retornar erros claros e consistentes.
+- O frontend deve explicar limitações sem expor informações privadas.
+- Não revelar se um telefone específico possui reservas de terceiros.
+- Evitar mensagens que permitam enumerar dados de clientes.
+
+Não modificar o frontend ainda.
+
+## 5. Recomendar uma solução mínima
+
+Apresente a política mais adequada para um MVP profissional.
+
+Priorize:
+
+- Segurança.
+- Simplicidade.
+- Boa experiência do cliente.
+- Baixa complexidade operacional.
+- Facilidade de manutenção.
+- Testabilidade.
+
+Não recomendar automaticamente CAPTCHA, SMS, contas obrigatórias ou serviços pagos.
+
+Se algum desses mecanismos for realmente necessário, justificar com evidências.
+
+## 6. Entrega obrigatória
+
+Produza um relatório com:
+
+1. Diagnóstico da implementação atual.
+2. Riscos confirmados e riscos apenas potenciais.
+3. Comparação das alternativas.
+4. Política recomendada, com valores sugeridos e justificativas.
+5. Impacto no backend.
+6. Impacto no frontend.
+7. Estratégia de concorrência e transações.
+8. Plano de testes.
+9. Arquivos que precisariam ser modificados.
+10. Decisões de negócio que precisam da aprovação do responsável pelo projeto.
+
+Inclua referências a arquivos e linhas do código real.
+
+**Não criar branch ou PR nesta fase. Não modificar código, migrations, banco, frontend, configurações ou documentação.**
+
+Preservar todos os arquivos locais, incluindo `.env`, SQLite, lockfiles e alterações não commitadas.
+
+Não executar testes destrutivos no banco original.
+
+## 7. Critério de conclusão
+
+Esta fase termina com uma proposta técnica fundamentada, não com uma implementação.
+
+Aguarde a revisão do ChatGPT e a aprovação das regras de negócio antes de desenvolver a correção R04.
+
+Não realizar merge nem deploy.

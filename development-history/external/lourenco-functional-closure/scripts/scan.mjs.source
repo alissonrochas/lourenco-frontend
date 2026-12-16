@@ -1,0 +1,20 @@
+import { createRequire } from 'node:module'
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
+import { join,relative,dirname,resolve } from 'node:path'
+const root='/home/sid/.local/share/lourenco-functional-closure';const ts=createRequire(join(root,'backend/package.json'))('typescript')
+const walk=p=>readdirSync(p,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(join(p,x.name)):[join(p,x.name)])
+const tags=new Set(['a','button','input','select','textarea','form','dialog','details','summary','Button','Link','NavLink','Form','FormField','Route'])
+const controls=[],files=[]
+for(const [repo,folder]of[['frontend','src'],['backend','inertia']])for(const file of walk(join(root,repo,folder)).filter(p=>/\.tsx?$/.test(p)&&!/[.]test[.]/.test(p)&&!p.includes('/test/'))){
+ const text=readFileSync(file,'utf8'),sf=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS)
+ let count=0;const imports=[]
+ function visit(n){
+ if(ts.isImportDeclaration(n))imports.push(n.moduleSpecifier.text)
+ if((ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))&& (tags.has(n.tagName.getText(sf)) || n.attributes.properties.some(a => ts.isJsxAttribute(a) && (/^on[A-Z]/.test(a.name.getText(sf)) || a.name.getText(sf) === 'role')))){
+ const attrs=Object.fromEntries(n.attributes.properties.filter(ts.isJsxAttribute).map(a=>[a.name.getText(sf),a.initializer?.getText(sf)??true]));const parent=ts.isJsxOpeningElement(n)?n.parent:n
+ controls.push({repository:repo,file:relative(join(root,repo),file),line:sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1,tag:n.tagName.getText(sf),attributes:attrs,template:parent.getText(sf).replace(/\s+/g,' ').slice(0,650)});count++
+ }ts.forEachChild(n,visit)}visit(sf);files.push({repository:repo,file:relative(join(root,repo),file),controls:count,imports})
+}
+const routes=[];const routeFile=join(root,'backend/start/routes.ts');const sf=ts.createSourceFile(routeFile,readFileSync(routeFile,'utf8'),ts.ScriptTarget.Latest,true)
+function visit(n){if(ts.isCallExpression(n)&&ts.isPropertyAccessExpression(n.expression)&&['get','post','patch','delete','put','on'].includes(n.expression.name.text)&&n.arguments[0]&&ts.isStringLiteral(n.arguments[0]))routes.push({method:n.expression.name.text==='on'?'GET':n.expression.name.text.toUpperCase(),path:n.arguments[0].text,line:sf.getLineAndCharacterOfPosition(n.getStart(sf)).line+1,handler:n.arguments[1]?.getText(sf)??'renderInertia chained'}) ;ts.forEachChild(n,visit)}visit(sf)
+const name=process.argv[2]??'candidate';mkdirSync(join(root,'reports'),{recursive:true});writeFileSync(join(root,'reports',`source-${name}.json`),JSON.stringify({sourceFiles:files,controlTemplates:controls,backendRoutes:routes},null,2));console.log(name,files.length,'source files;',controls.length,'control/route templates;',routes.length,'backend route declarations')

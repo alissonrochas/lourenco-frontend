@@ -1,0 +1,80 @@
+import type { CSSProperties } from 'react';
+
+export type TenantConfig = {
+  id: string;
+  slug: string;
+  name: string;
+  timezone: string;
+  brand: { wordmark: string; descriptor: string; introduction: string; headline: string; presentationTitle: string; presentation: string };
+  theme: {
+    scheme: 'light' | 'dark';
+    colors: {
+      canvas: string; surface: string; ink: string; muted: string;
+      border: string; boundary: string; accent: string;
+      action: string; onAction: string; institutional: string; inverse: string;
+      selected: string; positive: string;
+    };
+    typography: { display: string; body: string };
+    spacing: { page: string; section: string; gap: string; control: string };
+    radii: { control: string; panel: string };
+    media: { treatment: 'typographic' | 'portrait'; portrait: string; alt: string; caption: string; objectPosition: string };
+    composition: 'signature' | 'service-first';
+    operations: 'notebook' | 'spacious';
+  };
+};
+
+export const lourenco: TenantConfig = {
+  id: '00000000-0000-4000-8000-000000000001',
+  slug: 'lourenco',
+  name: 'Lourenço Barbearia',
+  timezone: 'America/Bahia',
+  brand: {
+    wordmark: 'Lourenço',
+    descriptor: 'Barbearia',
+    introduction: 'Cabelo, barba e acabamento.',
+    headline: 'Corte e barba. Atendimento pessoal.',
+    presentationTitle: 'A marca de um atendimento pessoal.',
+    presentation: 'Na Lourenço, o atendimento é com um único profissional. Escolha o serviço e encontre um horário para experimentar a agenda.',
+  },
+  theme: {
+    scheme: 'light',
+    colors: {
+      canvas: '#F5F1E8', surface: '#FFFCF6', ink: '#0D1020', muted: '#5C5B57',
+      border: '#D9D2C6', boundary: '#888276', accent: '#C5A46D',
+      action: '#0D1020', onAction: '#F5F1E8', institutional: '#0D1020', inverse: '#F5F1E8',
+      selected: '#E8E1D3', positive: '#315D47',
+    },
+    // Local system families keep the prototype free of font downloads.
+    typography: { display: 'Georgia, "Times New Roman", serif', body: 'Arial, Helvetica, sans-serif' },
+    spacing: { page: 'clamp(1.25rem, 4vw, 4rem)', section: 'clamp(3.5rem, 7vw, 6rem)', gap: '1.25rem', control: '3rem' },
+    radii: { control: '0.2rem', panel: '0.35rem' },
+    media: {
+      treatment: 'typographic',
+      portrait: '/images/portrait-placeholder.svg',
+      alt: 'Estudo gráfico de um retrato, sem representar uma pessoa real.',
+      caption: 'Composição tipográfica conceitual. Não representa uma fotografia ou assinatura pessoal.',
+      objectPosition: 'center',
+    },
+    composition: 'signature',
+    operations: 'notebook',
+  },
+};
+
+const tenants: Record<string, TenantConfig> = { lourenco };
+export function resolveTenant(slug: string): TenantConfig {
+  const tenant = tenants[slug];
+  if (!tenant) throw new Error('Estabelecimento não encontrado');
+  return tenant;
+}
+
+export function themeStyles(config: TenantConfig): CSSProperties {
+  const { colors, typography, spacing, radii } = config.theme;
+  return {
+    ...Object.fromEntries(Object.entries(colors).map(([key, value]) => [`--${key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`, value])),
+    '--color-scheme': config.theme.scheme,
+    '--font-display': typography.display, '--font-body': typography.body,
+    '--space-page': spacing.page, '--space-section': spacing.section,
+    '--space-gap': spacing.gap, '--control-height': spacing.control,
+    '--radius-control': radii.control, '--radius-panel': radii.panel,
+  } as CSSProperties;
+}

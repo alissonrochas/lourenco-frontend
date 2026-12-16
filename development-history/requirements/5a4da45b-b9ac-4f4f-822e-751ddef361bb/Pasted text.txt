@@ -1,0 +1,289 @@
+Estamos desenvolvendo a **Lourenço Barbearia**, com backend AdonisJS e frontend React.
+
+A PR #14 do backend foi integrada à main.
+
+Backend:
+`alissonrochas/lourenco-backend`
+
+Commit de merge do backend:
+`cbffde26b30777d16cfc782557229743267c11fc`
+
+Frontend:
+`alissonrochas/lourenco-frontend`
+
+**Objetivo desta etapa:** implementar o fluxo completo de agendamento público no frontend, consumindo as APIs reais do backend.
+
+Esta será uma PR exclusivamente no repositório frontend. Não presuma o número da PR; o GitHub atribuirá o número correspondente ao histórico desse repositório.
+
+## 1. Preparação
+
+1. Localize o repositório local correspondente a `alissonrochas/lourenco-frontend` e confirme o remote antes de modificar arquivos.
+2. Verifique alterações locais e sincronize `main` com `origin/main` de maneira segura.
+3. Crie a branch `feat/public-booking-flow`.
+4. Preserve `.env`, arquivos locais não commitados, lockfile e branches existentes.
+5. Não altere o backend ou banco de dados nesta PR.
+6. Não utilize reset --hard, clean -fd ou force push.
+
+Inspecione os arquivos existentes, especialmente:
+
+- `src/App.tsx`
+- `src/pages/PublicPage.tsx`
+- `src/pages/AdminPage.tsx`
+- `src/layouts/SiteLayout.tsx`
+- `src/lib/api.ts`
+- `src/lib/api.test.ts`
+- `src/components/FormField.tsx`
+- `src/components/Feedback.tsx`
+- `src/index.css`
+- `README.md`
+
+Inspecione também as respostas reais do backend e sua documentação antes de definir os tipos TypeScript.
+
+## 2. Objetivo funcional
+
+Substituir o formulário público temporário da rota `/` por um fluxo completo de agendamento.
+
+O cliente deve conseguir:
+
+1. Visualizar os serviços disponíveis.
+2. Escolher um serviço.
+3. Escolher uma data.
+4. Visualizar os horários disponíveis naquela data.
+5. Selecionar um horário.
+6. Informar nome e telefone.
+7. Revisar os detalhes.
+8. Confirmar a reserva.
+9. Visualizar uma confirmação de sucesso.
+
+Não exigir login ou cadastro com senha.
+
+Não criar uma segunda operação de cadastro de cliente antes da reserva: o backend já resolve ou cria o cliente durante POST /api/bookings.
+
+## 3. Integração com o backend
+
+Consumir os endpoints existentes:
+
+- GET /api/services
+- GET /api/availability?date=YYYY-MM-DD
+- POST /api/bookings
+
+Reutilizar `src/lib/api.ts`, incluindo:
+
+- `VITE_API_URL`
+- `credentials: include`
+- Preparação de CSRF antes de POST.
+- Header `X-XSRF-TOKEN`.
+- Tratamento dos erros HTTP.
+- Respeito ao `Retry-After` no 429.
+
+Não duplicar o cliente HTTP nem criar outro mecanismo de CSRF.
+
+Defina tipos explícitos para serviços, disponibilidade, slots e confirmação conforme os contratos reais publicados no backend.
+
+Não exponha tokens, segredos ou variáveis de ambiente privadas no frontend.
+
+## 4. Fluxo da interface
+
+Organize a experiência em etapas claras:
+
+**Etapa 1 — Serviço**
+
+- Buscar serviços ativos.
+- Exibir nome, descrição e preço formatado em BRL.
+- Mostrar estados de carregamento, lista vazia e erro.
+- Permitir selecionar um único serviço.
+
+**Etapa 2 — Data**
+
+- Disponibilizar seleção acessível de data.
+- Trabalhar com datas locais YYYY-MM-DD.
+- Não converter uma data escolhida para UTC por meio de `new Date('YYYY-MM-DD').toISOString()`.
+- Evitar seleção de datas passadas.
+- Manter as restrições definitivas no backend.
+
+**Etapa 3 — Horário**
+
+- Consultar a disponibilidade real para a data selecionada.
+- Exibir somente os slots retornados pelo backend.
+- Usar o fuso America/Sao_Paulo e os minutos locais informados.
+- Exibir horários em formato brasileiro, como 09:00 e 10:00.
+- Não gerar horários artificialmente no frontend.
+- Mostrar mensagem apropriada para datas sem disponibilidade.
+- Invalidar a seleção anterior quando a data mudar.
+- Evitar respostas assíncronas antigas sobrescrevendo a disponibilidade da nova data.
+
+**Etapa 4 — Dados pessoais**
+
+- Solicitar nome e telefone.
+- Validar campos básicos para oferecer feedback imediato.
+- Manter o backend como autoridade final.
+- Evitar persistir nome e telefone em localStorage ou sessionStorage.
+
+**Etapa 5 — Revisão e confirmação**
+
+Exibir um resumo com:
+
+- Serviço.
+- Preço.
+- Data.
+- Horário.
+- Duração do bloco: 60 minutos.
+- Nome e telefone informados.
+
+Enviar somente:
+
+{
+  "serviceId": 1,
+  "localDate": "2026-12-28",
+  "startsAtMinute": 540,
+  "name": "Cliente Exemplo",
+  "phone": "71999999999"
+}
+
+Os valores devem ser os selecionados pelo cliente, não exemplos fixos.
+
+Não enviar preço, status, timestamps UTC, duração nem campos administrativos.
+
+## 5. Confirmação e tratamento de falhas
+
+Ao receber HTTP 201:
+
+- Apresentar confirmação clara.
+- Exibir ID, serviço, preço, data e horário devolvidos pelo servidor.
+- Utilizar exclusivamente os dados da resposta como fonte da confirmação.
+- Não realizar automaticamente uma segunda reserva.
+
+Tratar especificamente:
+
+- 409: horário acabou de ser ocupado; informar e permitir atualizar a disponibilidade, preservando serviço e dados do cliente.
+- 422: entrada inválida ou serviço indisponível; orientar o cliente a corrigir a seleção.
+- 429: respeitar Retry-After.
+- 503: informar indisponibilidade temporária.
+- Erros de rede: mostrar estado incerto, sem afirmar que a reserva falhou ou foi confirmada.
+
+**Atenção à ausência de idempotência no backend:** se houver timeout após o envio do POST, a reserva pode ter sido criada sem a resposta chegar ao cliente. Não repetir o POST automaticamente. Explique essa limitação na interface e na documentação, com orientação para contato com a barbearia sem inventar um número de telefone.
+
+Impedir cliques repetidos enquanto o POST estiver em andamento.
+
+Não apresentar como confirmada uma reserva baseada apenas em horário disponível pelo GET.
+
+## 6. Experiência visual
+
+Criar uma interface responsiva, profissional e adequada para mobile.
+
+Identidade desejada:
+
+- Azul-marinho como base.
+- Dourado como destaque.
+- Aparência premium e minimalista.
+- Tipografia legível.
+- Boa hierarquia visual.
+- Botões e horários fáceis de selecionar pelo toque.
+- Feedback de etapas concluídas.
+- Contraste e acessibilidade adequados.
+
+Reaproveite o SiteLayout, os componentes disponíveis e a estrutura visual existente quando fizer sentido.
+
+Evite dependências novas e não introduza bibliotecas grandes de UI apenas para esse fluxo.
+
+Não implementar o laboratório 3D nesta etapa.
+
+Não sacrificar legibilidade ou usabilidade em nome de efeitos visuais.
+
+## 7. Navegação e estado
+
+- Preservar a rota `/`.
+- Preservar `/admin` e seu funcionamento atual.
+- Preservar a página 404.
+- Permitir voltar às etapas anteriores sem perder desnecessariamente os dados.
+- Limpar horários selecionados quando o serviço ou a data exigir revalidação.
+- Evitar chamadas repetitivas desnecessárias.
+- Tratar corretamente montagem, desmontagem e mudanças rápidas de data.
+- Não bloquear toda a interface por falhas temporárias de API.
+
+## 8. Testes obrigatórios
+
+Usar Vitest e Testing Library existentes.
+
+Cobrir:
+
+1. Carregamento de serviços.
+2. Serviço selecionado.
+3. Lista vazia de serviços.
+4. Erro na consulta de serviços.
+5. Seleção de data local.
+6. Data passada.
+7. Consulta de horários da data escolhida.
+8. Dia sem disponibilidade.
+9. Mudança rápida entre datas sem exibir resposta antiga.
+10. Seleção de um slot retornado pela API.
+11. Validação de nome e telefone.
+12. Navegação entre etapas.
+13. Resumo da reserva.
+14. Payload exato de POST.
+15. CSRF e cookies.
+16. Confirmação HTTP 201.
+17. Impedimento de submissão duplicada.
+18. Tratamento de 409, 422, 429 e 503.
+19. Timeout e resultado incerto, sem retry automático.
+20. Atualização de disponibilidade após conflito.
+21. Ausência de persistência indevida de dados pessoais.
+22. Preservação de `/admin`.
+23. Preservação de login/logout administrativo.
+24. Responsividade e acessibilidade básica.
+
+Não substituir testes funcionais por snapshots superficiais.
+
+## 9. Documentação
+
+Atualize o README e, se necessário, crie um documento específico do fluxo público.
+
+Documente:
+
+- Etapas de agendamento.
+- Endpoints consumidos.
+- Tipos e contratos.
+- CSRF, cookies e CORS.
+- Variável `VITE_API_URL`.
+- Tratamento de conflitos e erros.
+- Limitação atual de idempotência.
+- Como executar e testar localmente.
+- Como validar manualmente com backend real.
+
+## 10. Restrições
+
+Não implementar:
+
+- Painel administrativo de reservas.
+- Cancelamento pelo cliente.
+- Reagendamento.
+- Notificações.
+- Pagamentos.
+- Login de cliente.
+- Múltiplos barbeiros.
+- Mudanças no banco.
+- Alterações no backend.
+- Laboratório 3D ou animações complexas.
+
+Se descobrir incompatibilidade entre os contratos atuais do backend e a interface planejada, não invente um endpoint ou contorne validações de segurança. Documente o impedimento e apresente alternativas.
+
+## 11. Validação e entrega
+
+Execute:
+
+- `npm test`
+- `npm run lint`
+- `npm run build`
+
+Se o ambiente permitir, realize também uma validação visual e interativa em desktop e mobile.
+
+Ao concluir:
+
+1. Faça commit somente dos arquivos relacionados.
+2. Publique a branch no repositório frontend.
+3. Abra uma PR para main do frontend.
+4. **NÃO faça merge.**
+
+Informe o link da PR, commit, arquivos modificados, testes, lint, build, decisões de UX e limitações.
+
+Aguarde revisão técnica antes da integração.

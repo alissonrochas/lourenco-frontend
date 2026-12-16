@@ -1,0 +1,17 @@
+export type Interval = { start: number; end: number };
+export type Service = { id: string; name: string; duration: number; price: number; description: string };
+export type Professional = { id: string; name: string; serviceIds: string[] };
+export function overlaps(a: Interval, b: Interval): boolean { return a.start < b.end && b.start < a.end; }
+export function availableSlots({ duration, windows, occupied, step = 30, now = 0 }: { duration: number; windows: Interval[]; occupied: Interval[]; step?: number; now?: number }): number[] {
+  if (duration <= 0 || step <= 0) return [];
+  const slots = new Set<number>();
+  for (const window of windows) {
+    for (let start = window.start; start + duration <= window.end; start += step) {
+      if (start >= now && !occupied.some(block => overlaps({ start, end: start + duration }, block))) slots.add(start);
+    }
+  }
+  return [...slots].sort((a, b) => a - b);
+}
+export function timeLabel(minutes: number): string { return `${Math.floor(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}`; }
+export function money(value: number): string { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value); }
+export function initialProfessional(professionals: Professional[]): string { return professionals.length === 1 ? professionals[0].id : ''; }

@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess,json,hashlib
+r=Path('/home/sid/.local/share/lourenco-launch-consolidation');series=json.loads((r/'reports/series.json').read_text());meta=[]
+for item in series:
+ p=Path(item['path']);git=lambda *args:subprocess.check_output(['git',*args],cwd=p,text=True).strip()
+ assert git('rev-parse','HEAD')==item['sha'],item['key']
+ assert not git('status','--porcelain'),item['key']
+ assert git('ls-remote','origin','refs/heads/'+item['branch']).split()[0]==item['sha']
+ assert not git('diff','--name-only','HEAD','--','package-lock.json')
+ subprocess.run(['git','diff','--check',item['parent'],'HEAD'],cwd=p,check=True)
+ repo='alissonrochas/lourenco-'+item['repo']
+ result=json.loads(subprocess.check_output(['gh','pr','view',item['branch'],'--repo',repo,'--json','number,url,state,isDraft,headRefName,headRefOid,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,autoMergeRequest'],cwd=p,text=True))
+ assert result['state']=='OPEN'and result['isDraft']and result['headRefOid']==item['sha']and result['autoMergeRequest']is None
+ result['repository']=repo;result['key']=item['key'];meta.append(result)
+for repo,sha in [('frontend','f9997d97b410015bf914f2305bbe6879c9ab5cf3'),('backend','8ec82e3f98d27f2253beb8bca0d2aabf2a791285')]:
+ p=next(Path(i['path'])for i in series if i['repo']==repo)
+ assert subprocess.check_output(['git','ls-remote','origin','refs/heads/main'],cwd=p,text=True).split()[0]==sha
+ deployments=json.loads(subprocess.check_output(['gh','api','repos/alissonrochas/lourenco-'+repo+'/deployments'],text=True));assert len(deployments)==0
+for root,repo in [(Path('/home/sid/.local/share/lourenco-functional-closure'),'frontend'),(Path('/home/sid/.local/share/lourenco-production-readiness'),None)]:
+ m=json.loads((root/'reports/candidate-manifest.json').read_text());assert all(hashlib.sha256((root/repo/f if repo else root/f).read_bytes()).hexdigest()==v for f,v in m.items())
+(r/'reports/pull-requests-final.json').write_text(json.dumps(meta,indent=2))
+print('9 PRs abertas em rascunho, SHAs corretos, sem auto-merge; mains e manifestos preservados; deployments registrados: 0.')

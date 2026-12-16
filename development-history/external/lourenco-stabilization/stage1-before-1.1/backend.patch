@@ -1,0 +1,220 @@
+diff --git a/app/controllers/customers_controller.ts b/app/controllers/customers_controller.ts
+index bdac218..1657bc9 100644
+--- a/app/controllers/customers_controller.ts
++++ b/app/controllers/customers_controller.ts
+@@ -54,10 +54,7 @@ export default class CustomersController {
+     return response.ok({ message: 'Solicitação recebida.' })
+   }
+ 
+-  /**
+-   * Fills in the name on the booking page. Anyone who knows a customer's whole phone
+-   * number can see that name, so return nothing else and never match part of a number.
+-   */
++  /** Compatibility response: a phone number does not prove its ownership. */
+   async lookup({ request, response }: HttpContext) {
+     const payload = await request.validateUsing(lookupCustomerValidator, { data: request.body() })
+     if (!isValidPhone(payload.phone)) {
+@@ -66,10 +63,8 @@ export default class CustomersController {
+       })
+     }
+ 
+-    // The same customer that a booking with this phone would use.
+-    const phone = normalizePhone(payload.phone)
+-    const customer =
+-      (await Customer.findBy('phoneNormalized', phone)) ?? (await Customer.findBy('phone', phone))
+-    return response.ok({ data: { name: customer?.name ?? null } })
++    // Never query customer data here: existence, names and legacy matches are private.
++    response.header('Cache-Control', 'no-store')
++    return response.ok({ data: { name: null } })
+   }
+ }
+diff --git a/app/middleware/customer_lookup_rate_limit_middleware.ts b/app/middleware/customer_lookup_rate_limit_middleware.ts
+index 80c7a0c..d0adbdc 100644
+--- a/app/middleware/customer_lookup_rate_limit_middleware.ts
++++ b/app/middleware/customer_lookup_rate_limit_middleware.ts
+@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
+ import type { NextFn } from '@adonisjs/core/types/http'
+ import { checkRateLimit } from '#services/rate_limiter'
+ 
+-/** Stricter than the other public routes: each answer may reveal a customer's name. */
++/** Keep the legacy lookup budget; responses never disclose customer data. */
+ export default class CustomerLookupRateLimitMiddleware {
+   async handle(ctx: HttpContext, next: NextFn) {
+     ctx.response.header('Cache-Control', 'no-store')
+diff --git a/docs/rate-limiter.md b/docs/rate-limiter.md
+index 878dc06..30ff28f 100644
+--- a/docs/rate-limiter.md
++++ b/docs/rate-limiter.md
+@@ -10,7 +10,7 @@ Esta correção trata exclusivamente o crescimento de memória e a ordem de veri
+ | Login por contato | 5 por IP/e-mail / 15 minutos | login-email + IP + e-mail normalizado |
+ | Reservas | 10 por IP / minuto | booking-ip + IP |
+ | Cadastro de clientes | 20 por IP / minuto | customer-ip + IP |
+-| Busca do nome pelo telefone | 20 por IP / 10 minutos | customer-lookup-ip + IP |
++| Consulta legada de telefone (resposta sempre anônima) | 20 por IP / 10 minutos | customer-lookup-ip + IP |
+ | Disponibilidade | 60 por IP / minuto | availability-ip + IP |
+ 
+ Os dois endpoints de login compartilham os mesmos orçamentos, como antes. A origem do IP continua sendo `ctx.request.ip()` conforme TRUST_PROXY; não foi criada leitura manual de X-Forwarded-For.
+@@ -100,3 +100,6 @@ E2E_BROWSER_CHANNEL=chrome npm run test:e2e
+ - R04 (política contra ocupação abusiva), implantação, backup, logs e os demais achados da auditoria não foram corrigidos nesta subetapa. A revisão técnica deve aprovar R03 antes do merge; não se declara a aplicação pronta para produção.
+ 
+ Os resultados acima são relatados pelo Codex a partir de execuções locais em ambientes isolados. A PR não possui workflows/checks do GitHub que forneçam verificação independente automática; a revisão técnica continua necessária.
++
++
++A rota legada `POST /api/customers/lookup` não consulta mais a tabela de clientes e retorna sempre `{ "data": { "name": null } }` para telefones válidos, inclusive cadastrados. O orçamento de 20/IP/10 minutos, CSRF e `no-store` permanecem para compatibilidade; não são usados como justificativa para divulgar nomes. O frontend atual não chama essa rota. Não há verificação de posse do telefone nem integração externa nesta etapa.
+diff --git a/tests/functional/customer_and_admin_auth.spec.ts b/tests/functional/customer_and_admin_auth.spec.ts
+index c80e183..00a6707 100644
+--- a/tests/functional/customer_and_admin_auth.spec.ts
++++ b/tests/functional/customer_and_admin_auth.spec.ts
+@@ -109,7 +109,7 @@ test.group('customer registration and admin authorization', (group) => {
+     assert.equal(await User.query().where('email', 'Lucas Silva').first(), null)
+   })
+ 
+-  test('it returns only the name for a whole registered phone', async () => {
++  test('it never discloses names or existence for registered, legacy or unknown phones', async () => {
+     await Customer.create({
+       name: 'Lucas Silva',
+       phone: '11999991234',
+@@ -118,17 +118,12 @@ test.group('customer registration and admin authorization', (group) => {
+     await Customer.create({ name: 'Cadastro Antigo', phone: '11988887777' })
+     const before = await Customer.query().orderBy('id')
+     let cookie = ''
+-    for (const [phone, name] of [
+-      ['(11) 99999-1234', 'Lucas Silva'],
+-      ['11988887777', 'Cadastro Antigo'],
+-      ['1199999123', null],
+-      ['11900000000', null],
+-    ]) {
++    for (const phone of ['(11) 99999-1234', '11988887777', '1199999123', '11900000000']) {
+       const result = await postJson('/api/customers/lookup', { phone }, cookie)
+       cookie = result.cookieHeader
+       assert.equal(result.response.status, 200)
+       assert.equal(result.response.headers.get('cache-control'), 'no-store')
+-      assert.deepEqual(await result.response.json(), { data: { name } })
++      assert.deepEqual(await result.response.json(), { data: { name: null } })
+     }
+     const after = await Customer.query().orderBy('id')
+     assert.deepEqual(
+@@ -154,6 +149,7 @@ test.group('customer registration and admin authorization', (group) => {
+       const result = await postJson(path, body, cookie)
+       cookie = result.cookieHeader
+       assert.equal(result.response.status, 422)
++      assert.equal(result.response.headers.get('cache-control'), 'no-store')
+       assert.doesNotMatch(await result.response.text(), /Lucas/)
+     }
+     const response = await fetch(`${baseUrl}/api/customers/lookup`, {
+@@ -162,6 +158,7 @@ test.group('customer registration and admin authorization', (group) => {
+       body: JSON.stringify({ phone: '11999991234' }),
+     })
+     assert.equal(response.status, 403)
++    assert.equal(response.headers.get('cache-control'), 'no-store')
+     assert.doesNotMatch(await response.text(), /Lucas/)
+   })
+ 
+diff --git a/tests/unit/migration_ten_minute_hours.spec.ts b/tests/unit/migration_ten_minute_hours.spec.ts
+index c8ba24e..dc1e6d6 100644
+--- a/tests/unit/migration_ten_minute_hours.spec.ts
++++ b/tests/unit/migration_ten_minute_hours.spec.ts
+@@ -14,9 +14,11 @@ const previous = [
+   '1732333200000_create_customers_table',
+   '1761885935168_create_users_table',
+   '1763400000000_add_role_to_users',
++  '1794952394110_create_sessions_table',
+   '1795452000000_add_normalized_phone_to_customers',
+   '1795564800000_create_services_table',
+   '1795651200000_create_booking_schedule_tables',
++  '1795737600000_create_calendar_exception_tables',
+   '1795824000000_create_bookings_table',
+ ]
+ const target = '1795996800000_allow_ten_minute_opening_hours'
+@@ -356,3 +358,91 @@ test.group('ten-minute opening hours migration', () => {
+     }
+   })
+ })
++
++test('all five PR22 migrations preserve a populated prior schema and reverse and reapply safely', async () => {
++  const { client, run, cleanup, expose, enforced } = await createDatabase()
++  const five = [
++    '1795910400000_add_setup_completed_at_to_users',
++    target,
++    completion,
++    '1796169600000_add_icon_to_services',
++    services,
++  ]
++  try {
++    await client.table('users').insert({
++      id: 1,
++      full_name: 'Administrador sintético',
++      email: 'migration@example.test',
++      password: 'CONFIGURE_PRIVATE_VALUE_EXTERNALLY',
++      role: 'admin',
++      created_at: createdAt,
++    })
++    await client.table('sessions').insert({
++      id: 'synthetic-session',
++      data: '{}',
++      user_id: '1',
++      expires_at: '2027-01-01 00:00:00',
++    })
++    await client.table('date_blocks').insert({
++      local_date: '2026-12-29',
++      is_blocked: 1,
++      reason: 'Teste',
++      created_at: createdAt,
++    })
++    await client.table('date_slot_blocks').insert({
++      local_date: '2026-12-30',
++      starts_at_minute: 540,
++      is_blocked: 1,
++      created_at: createdAt,
++    })
++    const preserved = [
++      'customers',
++      'users',
++      'sessions',
++      'services',
++      ...tables,
++      'date_blocks',
++      'date_slot_blocks',
++    ]
++    const snapshot = async () =>
++      Promise.all(preserved.map((table) => client.from(table).orderBy('id')))
++    const before = await snapshot()
++    five.forEach(expose)
++    const up = await run('up')
++    assert.ifError(up.error)
++    assert.equal(Object.keys(up.migratedFiles).length, 5)
++    const after = await snapshot()
++    for (let i = 0; i < preserved.length; i++) {
++      assert.equal(after[i].length, before[i].length)
++      for (let j = 0; j < before[i].length; j++)
++        for (const key of Object.keys(before[i][j]))
++          assert.deepEqual(after[i][j][key], before[i][j][key])
++    }
++    assert.deepEqual(await client.from('booking_services'), [
++      {
++        booking_id: 1,
++        service_id: 1,
++        position: 1,
++        service_name_snapshot: 'Corte',
++        price_cents_snapshot: 4500,
++      },
++    ])
++    assert.deepEqual(await client.rawQuery('PRAGMA foreign_key_check'), [])
++    assert.ok(await enforced())
++    for (let i = 0; i < five.length; i++) {
++      const down = await run('down')
++      assert.ifError(down.error)
++      assert.equal(Object.keys(down.migratedFiles).length, 1)
++    }
++    assert.deepEqual(await snapshot(), before)
++    assert.equal(await client.schema.hasTable('booking_services'), false)
++    assert.deepEqual(await client.rawQuery('PRAGMA foreign_key_check'), [])
++    const recovery = await run('up')
++    assert.ifError(recovery.error)
++    assert.equal(Object.keys(recovery.migratedFiles).length, 5)
++    assert.deepEqual(await snapshot(), after)
++    assert.ok(await enforced())
++  } finally {
++    await cleanup()
++  }
++})

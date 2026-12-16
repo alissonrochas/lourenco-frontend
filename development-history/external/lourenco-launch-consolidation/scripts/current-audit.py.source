@@ -1,0 +1,8 @@
+from pathlib import Path
+import subprocess,json
+r=Path('/home/sid/.local/share/lourenco-launch-consolidation')
+for repo,path in [('backend','backend-ci'),('frontend','frontend-operations-review')]:
+ p=subprocess.run(['npm','audit','--json','--cache',str(r/'.npm-cache')],cwd=r/path,capture_output=True,text=True)
+ (r/'reports'/f'{repo}-audit-current.json').write_text(p.stdout)
+ data=json.loads(p.stdout)
+ print(repo,data.get('metadata',{}).get('vulnerabilities',data.get('error',{})))

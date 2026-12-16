@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound() { return <main id="conteudo" className="wrap inner-page"><p className="eyebrow">404</p><h1>Um caminho <em>diferente.</em></h1><p>Esta página não foi encontrada.</p><Link className="button button-gold" href="/">Voltar ao início</Link></main>; }

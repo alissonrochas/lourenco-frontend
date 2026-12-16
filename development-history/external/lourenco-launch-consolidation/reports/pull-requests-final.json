@@ -1,0 +1,181 @@
+[
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "headRefName": "docs/launch-functional-inventory",
+    "headRefOid": "4b6a8ef9cb9d7ce5d2b78d03fea472696c5cb5c3",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 17,
+    "state": "OPEN",
+    "statusCheckRollup": [],
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/17",
+    "repository": "alissonrochas/lourenco-frontend",
+    "key": "frontend-audit"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "docs/launch-functional-inventory",
+    "headRefName": "feat/manual-whatsapp-contact-review",
+    "headRefOid": "c85d555dd711cbddf9b2ecd949f63adb1cf35486",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 18,
+    "state": "OPEN",
+    "statusCheckRollup": [],
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/18",
+    "repository": "alissonrochas/lourenco-frontend",
+    "key": "frontend-contact-review"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "feat/manual-whatsapp-contact-review",
+    "headRefName": "fix/admin-settings-information-review",
+    "headRefOid": "2e156725c24058411128ba03aa42dbd7ac2b5d6b",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 19,
+    "state": "OPEN",
+    "statusCheckRollup": [],
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/19",
+    "repository": "alissonrochas/lourenco-frontend",
+    "key": "frontend-settings-review"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "fix/admin-settings-information-review",
+    "headRefName": "ci/frontend-quality-review",
+    "headRefOid": "12910ee94b29d4d79ad67d834a87dbf857d9e67d",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 20,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-15T23:19:38Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/alissonrochas/lourenco-frontend/actions/runs/49672464494/job/152999968965",
+        "name": "quality",
+        "startedAt": "2026-12-15T23:18:59Z",
+        "status": "COMPLETED",
+        "workflowName": "Quality (no deployment)"
+      }
+    ],
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/20",
+    "repository": "alissonrochas/lourenco-frontend",
+    "key": "frontend-ci-review"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "ci/frontend-quality-review",
+    "headRefName": "docs/frontend-production-operations-review",
+    "headRefOid": "8cd2dd91b32964a548bd228a5e32648d1930b0a4",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 21,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-15T23:22:14Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/alissonrochas/lourenco-frontend/actions/runs/49672914385/job/153001533959",
+        "name": "quality",
+        "startedAt": "2026-12-15T23:21:35Z",
+        "status": "COMPLETED",
+        "workflowName": "Quality (no deployment)"
+      }
+    ],
+    "url": "https://github.com/alissonrochas/lourenco-frontend/pull/21",
+    "repository": "alissonrochas/lourenco-frontend",
+    "key": "frontend-operations-review"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "headRefName": "feat/production-runtime-health",
+    "headRefOid": "4765c72317adffde873a24dd95e723bdb67aede8",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 23,
+    "state": "OPEN",
+    "statusCheckRollup": [],
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/23",
+    "repository": "alissonrochas/lourenco-backend",
+    "key": "backend-runtime"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "feat/production-runtime-health",
+    "headRefName": "chore/sqlite-backup-operations",
+    "headRefOid": "51989322685fe68ec2fcd6b2ed71c9aee14236ce",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 24,
+    "state": "OPEN",
+    "statusCheckRollup": [],
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/24",
+    "repository": "alissonrochas/lourenco-backend",
+    "key": "backend-operations"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "chore/sqlite-backup-operations",
+    "headRefName": "ci/backend-quality",
+    "headRefOid": "aafb757a58291102bd0a30d1989fddfe58cb73ea",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 25,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-15T23:16:59Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/alissonrochas/lourenco-backend/actions/runs/49671936481/job/152998089732",
+        "name": "quality",
+        "startedAt": "2026-12-15T23:15:56Z",
+        "status": "COMPLETED",
+        "workflowName": "Quality (no deployment)"
+      }
+    ],
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/25",
+    "repository": "alissonrochas/lourenco-backend",
+    "key": "backend-ci"
+  },
+  {
+    "autoMergeRequest": null,
+    "baseRefName": "ci/backend-quality",
+    "headRefName": "docs/coordinated-launch-review",
+    "headRefOid": "979b696f65b7d812c011749bc74a25a751350909",
+    "isDraft": true,
+    "mergeStateStatus": "CLEAN",
+    "mergeable": "MERGEABLE",
+    "number": 26,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-15T23:23:44Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/alissonrochas/lourenco-backend/actions/runs/49673163353/job/153002411787",
+        "name": "quality",
+        "startedAt": "2026-12-15T23:23:02Z",
+        "status": "COMPLETED",
+        "workflowName": "Quality (no deployment)"
+      }
+    ],
+    "url": "https://github.com/alissonrochas/lourenco-backend/pull/26",
+    "repository": "alissonrochas/lourenco-backend",
+    "key": "backend-launch-review"
+  }
+]

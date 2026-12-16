@@ -1,0 +1,157 @@
+[
+  {
+    "key": "frontend-audit",
+    "repo": "frontend",
+    "branch": "docs/launch-functional-inventory",
+    "parent": "origin/main",
+    "sha": "4b6a8ef9cb9d7ce5d2b78d03fea472696c5cb5c3",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/frontend-audit",
+    "files": [
+      "docs/full-functional-inventory.md",
+      "docs/functional-inventory/backend-routes.json",
+      "docs/functional-inventory/controls.csv",
+      "docs/functional-inventory/coverage.json",
+      "docs/functional-inventory/entrypoints-and-assets.md",
+      "docs/functional-inventory/features.md",
+      "docs/functional-inventory/source-files.json",
+      "docs/launch-essential-scope.md"
+    ],
+    "message": "docs: inventory launch functionality and remaining decisions"
+  },
+  {
+    "key": "frontend-contact-review",
+    "repo": "frontend",
+    "branch": "feat/manual-whatsapp-contact-review",
+    "parent": "90564182b8bd83feb20d7c53bf494b690acba58c",
+    "sha": "c85d555dd711cbddf9b2ecd949f63adb1cf35486",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/frontend-contact-review",
+    "files": [
+      ".env.example",
+      "README.md",
+      "docs/whatsapp-contact.md",
+      "e2e/real-integration.e2e.ts",
+      "package.json",
+      "scripts/check-public-contact.mjs",
+      "src/components/admin/CustomerWhatsApp.test.tsx",
+      "src/components/admin/CustomerWhatsApp.tsx",
+      "src/components/admin/CustomersDashboard.test.tsx",
+      "src/components/admin/CustomersDashboard.tsx",
+      "src/components/booking/BookingConfirmed.tsx",
+      "src/components/booking/PublicContactLinks.test.tsx",
+      "src/components/booking/PublicContactLinks.tsx",
+      "src/index.css",
+      "src/lib/contact.ts",
+      "src/lib/contactConfig.test.ts",
+      "src/lib/contactConfig.ts",
+      "src/pages/PublicPage.test.tsx",
+      "src/pages/PublicPage.tsx"
+    ],
+    "message": "feat: provide configurable manual WhatsApp contact with safe handoff"
+  },
+  {
+    "key": "frontend-settings-review",
+    "repo": "frontend",
+    "branch": "fix/admin-settings-information-review",
+    "parent": "c85d555dd711cbddf9b2ecd949f63adb1cf35486",
+    "sha": "2e156725c24058411128ba03aa42dbd7ac2b5d6b",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/frontend-settings-review",
+    "files": [
+      "src/components/admin/SettingsDashboard.test.tsx",
+      "src/components/admin/SettingsDashboard.tsx",
+      "e2e/real-integration.e2e.ts"
+    ],
+    "message": "fix: replace fictitious settings content with accurate information"
+  },
+  {
+    "key": "frontend-ci-review",
+    "repo": "frontend",
+    "branch": "ci/frontend-quality-review",
+    "parent": "2e156725c24058411128ba03aa42dbd7ac2b5d6b",
+    "sha": "12910ee94b29d4d79ad67d834a87dbf857d9e67d",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/frontend-ci-review",
+    "files": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/real-e2e.yml"
+    ],
+    "message": "ci: check frontend quality and offer isolated manual E2E runs"
+  },
+  {
+    "key": "frontend-operations-review",
+    "repo": "frontend",
+    "branch": "docs/frontend-production-operations-review",
+    "parent": "12910ee94b29d4d79ad67d834a87dbf857d9e67d",
+    "sha": "8cd2dd91b32964a548bd228a5e32648d1930b0a4",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/frontend-operations-review",
+    "files": [
+      ".gitignore",
+      "docs/production.md",
+      "docs/remaining-features-implementation-plan.md",
+      "README.md"
+    ],
+    "message": "docs: define frontend production topology and protect local environments"
+  },
+  {
+    "key": "backend-runtime",
+    "repo": "backend",
+    "branch": "feat/production-runtime-health",
+    "parent": "origin/main",
+    "sha": "4765c72317adffde873a24dd95e723bdb67aede8",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/backend-runtime",
+    "files": [
+      "app/middleware/health_middleware.ts",
+      "config/database.ts",
+      "start/env.ts",
+      "start/kernel.ts",
+      "tests/functional/health.spec.ts"
+    ],
+    "message": "feat: require persistent production SQLite path and expose stateless health"
+  },
+  {
+    "key": "backend-operations",
+    "repo": "backend",
+    "branch": "chore/sqlite-backup-operations",
+    "parent": "4765c72317adffde873a24dd95e723bdb67aede8",
+    "sha": "51989322685fe68ec2fcd6b2ed71c9aee14236ce",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/backend-operations",
+    "files": [
+      ".gitignore",
+      "adonisrc.ts",
+      "deploy/backup-run.mjs",
+      "deploy/lourenco-api.service",
+      "deploy/lourenco-backup.service",
+      "deploy/lourenco-backup.timer",
+      "deploy/nginx.conf.example",
+      "deploy/production.env.example",
+      "deploy/sqlite-copy.mjs",
+      "deploy/staging.env.example",
+      "docs/production-launch-plan.md",
+      "docs/production-readiness-audit.md",
+      "tests/unit/sqlite_copy.spec.ts"
+    ],
+    "message": "chore: prepare consistent SQLite backups and isolated hosting runbooks"
+  },
+  {
+    "key": "backend-ci",
+    "repo": "backend",
+    "branch": "ci/backend-quality",
+    "parent": "51989322685fe68ec2fcd6b2ed71c9aee14236ce",
+    "sha": "aafb757a58291102bd0a30d1989fddfe58cb73ea",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/backend-ci",
+    "files": [
+      ".github/workflows/ci.yml"
+    ],
+    "message": "ci: validate backend with isolated SQLite and synthetic test secrets"
+  },
+  {
+    "key": "backend-launch-review",
+    "repo": "backend",
+    "branch": "docs/coordinated-launch-review",
+    "parent": "aafb757a58291102bd0a30d1989fddfe58cb73ea",
+    "sha": "979b696f65b7d812c011749bc74a25a751350909",
+    "path": "/home/sid/.local/share/lourenco-launch-consolidation/backend-launch-review",
+    "files": [
+      "docs/production-launch-plan.md"
+    ],
+    "message": "docs: align launch diagnosis with coordinated review and manual contact"
+  }
+]

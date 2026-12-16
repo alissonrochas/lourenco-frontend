@@ -1,0 +1,292 @@
+# LOURENÇO BARBEARIA — Estabilização de UX, calendário e responsividade
+
+Atue como engenheiro de software sênior full-stack, especialista em React, AdonisJS, acessibilidade, testes E2E e experiência do usuário.
+
+Quero que você investigue, reproduza, corrija e valide problemas reais encontrados durante o teste manual da Lourenço Barbearia.
+
+**IMPORTANTE: estou utilizando a demonstração local enquanto você trabalha. Não interrompa, reinicie, modifique ou utilize o banco dessa demonstração.**
+
+## 1. CONTEXTO
+
+Repositórios:
+
+- Frontend: `alissonrochas/lourenco-frontend`
+- Backend: `alissonrochas/lourenco-backend`
+
+Commits de referência:
+
+- Frontend main: `d5c1dd03da9cf5abe4560b653d363b56d0e75194`
+- Backend main: `8ec82e3f98d27f2253beb8bca0d2aabf2a791285`
+
+Demonstração em uso pelo proprietário:
+
+- Frontend: `http://localhost:5195`
+- Backend: `http://localhost:3355`
+- Diretório: `/home/sid/.local/share/lourenco-product-demo`
+
+**Esses recursos são protegidos. Não tocar neles.**
+
+Crie worktrees independentes e utilize portas diferentes para executar os testes.
+
+Antes de começar, verifique o estado do Git e preserve todos os worktrees, branches e alterações locais existentes.
+
+## 2. PROBLEMA PRINCIPAL — BLOQUEIOS POR DATA
+
+### Relato real do usuário
+
+No painel administrativo:
+
+Configurações → Horário de funcionamento → Bloqueios por data.
+
+Ao selecionar uma data e clicar em **Consultar data**, a página sobe inesperadamente.
+
+Isso causa confusão, porque o usuário acredita que precisa clicar em **Recarregar calendário**.
+
+Ao clicar nesse segundo botão, aparece a mensagem **Carregando calendário…**.
+
+O usuário não consegue entender claramente se a consulta funcionou ou qual é o próximo passo.
+
+### Sua missão
+
+Primeiro, reproduza o comportamento no navegador.
+
+Investigue:
+
+1. O submit do formulário Consultar data.
+2. O hook `useAdminSchedule`.
+3. A atualização dos dados após a consulta.
+4. Os estados de loading.
+5. O comportamento de scroll e foco.
+6. Possíveis desmontagens/remontagens de componentes.
+7. A diferença entre Consultar data e Recarregar calendário.
+8. A posição e visibilidade do resultado após a consulta.
+9. O comportamento em mobile e desktop.
+10. Os estados de erro, timeout, 429 e perda de conexão.
+
+Não assuma que a causa é simplesmente ausência de `scrollIntoView`.
+
+Identifique a causa real e registre evidências antes de implementar a correção.
+
+## 3. MELHORIA DA EXPERIÊNCIA DE BLOQUEIOS POR DATA
+
+A interface deve permitir que um administrador sem conhecimento técnico compreenda facilmente o funcionamento.
+
+### Fluxo desejado
+
+1. Selecionar uma data.
+2. Clicar em Consultar data.
+3. Visualizar claramente os bloqueios existentes.
+4. Escolher uma ação: bloquear dia inteiro, bloquear horário ou liberar bloqueio.
+5. Revisar a alteração.
+6. Confirmar.
+7. Visualizar o resultado atualizado.
+
+### Requisitos
+
+- Não deslocar inesperadamente a página para o topo.
+- Manter o resultado consultado visível.
+- Exibir estado de carregamento contextualizado.
+- Mostrar claramente a data consultada.
+- Diferenciar consulta de alteração.
+- Exibir mensagens compreensíveis de sucesso e erro.
+- Evitar que o usuário confunda Recarregar calendário com Consultar data.
+- Preservar foco e navegação por teclado.
+- Não criar saltos de layout desnecessários.
+- Não executar alterações sem confirmação.
+- Não perder alterações não salvas silenciosamente.
+- Preservar o design premium azul-marinho e dourado.
+
+Você pode reorganizar a apresentação dos controles para melhorar a clareza, mas não deve alterar as regras de negócio existentes.
+
+**Não remova funcionalidades válidas.**
+
+## 4. PRESERVAR REGRAS DE NEGÓCIO
+
+O backend deve continuar sendo a autoridade sobre disponibilidade.
+
+Preserve:
+
+- Bloqueios semanais.
+- Intervalos.
+- Bloqueios por data.
+- Bloqueios de horas.
+- Liberação de bloqueios.
+- Proteção de reservas existentes.
+- Validação de conflitos.
+- Controle de concorrência por ETag/If-Match.
+- CSRF.
+- Autorização administrativa.
+- Timezone America/Sao_Paulo.
+- Política de disponibilidade.
+- Confirmação explícita de alterações.
+
+Não altere o contrato da API sem necessidade demonstrada.
+
+## 5. CORREÇÕES DE RESPONSIVIDADE
+
+A auditoria anterior encontrou problemas reproduzidos.
+
+### A01 — Clientes a 200%
+
+Em larguras de 320, 360 e 390 px, com fonte ampliada a 200%, os cartões de resumo ultrapassam o contêiner e se sobrepõem à busca e à lista de clientes.
+
+Investigue e corrija a causa estrutural.
+
+Não utilize soluções superficiais como esconder overflow, reduzir fonte ou simplesmente aumentar uma altura fixa.
+
+### A03 — Foco encoberto
+
+Alguns campos ficam parcialmente escondidos pela barra de navegação inferior.
+
+Corrija o comportamento de rolagem/foco.
+
+Valide por coordenadas reais do elemento focado e da barra, não apenas por screenshots ou ausência de overflow.
+
+### A04 — Revisão pública a 320/200%
+
+A revisão do agendamento mantém duas colunas e fragmenta informações importantes.
+
+Melhore a apresentação em espaços restritos, preferencialmente com uma coluna quando necessário.
+
+Preserve valores, nomes, datas, horários e informações de confirmação.
+
+## 6. TESTES OBRIGATÓRIOS
+
+Crie regressões automatizadas para os problemas corrigidos.
+
+Teste a consulta de bloqueios por data:
+
+- Com registros existentes.
+- Sem registros.
+- Com data diferente da anterior.
+- Com resposta lenta.
+- Com erro de rede.
+- Com erro de autorização.
+- Com alterações não salvas.
+- Com bloqueio de dia inteiro.
+- Com bloqueio de horário.
+- Com liberação.
+- Com conflito por reserva existente.
+
+Verifique que o usuário não precisa clicar em Recarregar calendário para concluir uma consulta normal.
+
+Execute também a matriz visual:
+
+- 320 px.
+- 360 px.
+- 390 px.
+- 768 px.
+- 1440 px.
+- Fonte 100%.
+- Fonte 200%.
+
+Verifique:
+
+- Scroll.
+- Foco.
+- Interseção vertical.
+- Overflow horizontal.
+- Legibilidade.
+- Layout.
+- Navegação por teclado.
+- Modais.
+- Feedback de carregamento.
+- Ausência de regressões em outras seções.
+
+Execute typecheck, lint, build, testes unitários, funcionais e Playwright E2E relevantes.
+
+Se utilizar testes com interceptações, diferencie-os dos testes com API e banco reais.
+
+## 7. INSPEÇÃO VISUAL REAL
+
+Não considere a tarefa concluída apenas porque os testes passaram.
+
+Abra a aplicação no navegador automatizado.
+
+Execute o fluxo completo de Bloqueios por data antes e depois da correção.
+
+Capture evidências do comportamento corrigido em desktop e mobile.
+
+Confirme que a experiência é compreensível sem instruções externas.
+
+Verifique que os controles são visíveis e que o usuário entende o resultado de cada ação.
+
+## 8. AUDITORIA DE DEPENDÊNCIAS
+
+A auditoria anterior identificou alertas relacionados a `cross-spawn` e outras dependências.
+
+Nesta tarefa:
+
+- Investigue os alertas.
+- Identifique versões e cadeias afetadas.
+- Diferencie dependências de desenvolvimento e produção.
+- Avalie a aplicabilidade dos vetores conhecidos.
+- Documente uma estratégia segura de atualização.
+
+**Não execute `npm audit fix` automaticamente.**
+
+Não atualize dependências nesta PR sem necessidade direta para as correções de interface. Registre recomendações para uma PR separada.
+
+## 9. GIT E ENTREGA
+
+Crie uma branch exclusiva de estabilização, por exemplo:
+
+`fix/schedule-date-ux-and-reflow`
+
+Trabalhe em worktree isolado.
+
+Após concluir:
+
+1. Revise o diff completo.
+2. Confirme que não há arquivos temporários, segredos ou bancos no commit.
+3. Execute os testes.
+4. Faça commit apenas das alterações relacionadas.
+5. Envie a branch para o GitHub.
+6. Abra uma PR direcionada à main.
+7. Não faça merge.
+
+Documente:
+
+- Causa raiz de cada problema.
+- Arquivos modificados.
+- Antes e depois.
+- Testes executados.
+- Resultados reais.
+- Evidências visuais.
+- Riscos residuais.
+- Link da PR.
+
+Se encontrar necessidade de modificar o backend, explique o motivo e mantenha alterações separadas por repositório e PR.
+
+## 10. RESTRIÇÕES
+
+Você está autorizado a implementar as correções de frontend descritas e criar uma PR.
+
+Não está autorizado a:
+
+- Alterar a demonstração existente.
+- Reiniciar seus servidores.
+- Modificar seu SQLite.
+- Alterar worktrees históricos.
+- Fazer merge.
+- Fazer deploy.
+- Executar migrations em bancos existentes.
+- Apagar branches.
+- Fazer alterações de escopo não relacionado.
+- Introduzir novas funcionalidades de negócio.
+
+Use recursos isolados para os testes.
+
+## CRITÉRIO FINAL DE ACEITAÇÃO
+
+Quero que a experiência de Bloqueios por data seja tão intuitiva que o administrador consiga:
+
+**Selecionar uma data → consultar → entender os bloqueios → alterar → confirmar → visualizar o resultado.**
+
+Sem saltos inesperados, sem confusão com Recarregar calendário e sem necessidade de explicação técnica.
+
+Também quero os problemas A01, A03 e A04 corrigidos, com evidências de regressão.
+
+**Não encerre a tarefa somente com um relatório. Implemente, execute, teste, inspecione visualmente e abra a PR.**
+
+Ao terminar, informe o link da PR e confirme explicitamente que a demonstração em `localhost:5195` e `localhost:3355` permaneceu intacta.

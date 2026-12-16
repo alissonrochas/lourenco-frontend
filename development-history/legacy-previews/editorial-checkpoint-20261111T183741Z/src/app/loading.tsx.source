@@ -1,0 +1,1 @@
+export default function Loading() { return <main id="conteudo" className="wrap inner-page" role="status"><p className="eyebrow">LOURENÇO BARBEARIA</p><h1>Preparando <em>seu momento.</em></h1><p>Carregando a experiência…</p></main>; }

@@ -1,0 +1,49 @@
+import {browser,context,login,expect,root,save,front} from './qa-utils.mjs'
+import {readFileSync,mkdirSync,existsSync} from 'node:fs'
+import {firefox,webkit} from '../frontend/node_modules/@playwright/test/index.mjs'
+const b=await browser(),c=await b.newContext({locale:"pt-BR",timezoneId:"America/Sao_Paulo",viewport:{width:1440,height:1000},storageState:root+"qa-session.json"}),p=await c.newPage(),rows=[],focusRows=[],errors=[],demo=JSON.parse(readFileSync(root+'demo-data.json'))
+mkdirSync(root+'responsive',{recursive:true});p.on('pageerror',e=>errors.push(e.message))
+async function measure(section,width,font){
+ await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ const geometry=await p.evaluate(()=>{
+  const nav=document.querySelector('.admin-sections'),rects=[...document.querySelectorAll('main input:not([type=hidden]),main select,main textarea,main button')].filter(el=>el.getBoundingClientRect().height>0).map(el=>({tag:el.tagName,label:el.getAttribute('aria-label')||el.textContent?.trim().slice(0,60),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,scroll:el.scrollWidth,client:el.clientWidth}))
+  return{viewport:innerWidth,document:document.documentElement.scrollWidth,controls:rects,navigationHeight:nav?.getBoundingClientRect().height,header:document.querySelector('.site-header').getBoundingClientRect().toJSON()}
+ });rows.push({section,width,font,...geometry});await p.screenshot({path:root+`responsive/${section}-${width}-${font}.png`,fullPage:true})
+}
+try{
+ await p.goto(front+"/admin");await expect(p.getByRole("navigation",{name:"Seções administrativas"})).toBeVisible()
+ for(const width of [320,360,390,768,1440]){
+  await p.setViewportSize({width,height:1000})
+  for(const font of ['100','200']){
+   await p.evaluate(v=>document.documentElement.style.fontSize=v+'%',font)
+   for(const section of ['Início','Agenda','Serviços','Clientes','Config.','Horários']){
+    if(section==='Horários')await p.getByRole('button',{name:/^Horário de funcionamento/}).click()
+    else await p.getByRole('navigation',{name:'Seções administrativas'}).getByRole('button',{name:section,exact:true}).click()
+    await expect(p.getByText(/Carregando/)).toHaveCount(0);await measure(section,width,font)
+    if(section==='Horários'){
+     await p.getByLabel('Dia da semana').focus()
+     for(let i=0;i<6;i++){
+      await p.keyboard.press('Tab')
+      const f=await p.evaluate(()=>{const a=document.activeElement,box=a.getBoundingClientRect(),nav=document.querySelector('.admin-sections'),bar=nav.getBoundingClientRect(),style=getComputedStyle(a);return{label:a.getAttribute('aria-label')||a.id||a.tagName,rect:box.toJSON(),nav:bar.toJSON(),outline:style.outlineStyle,obscuredByNav:getComputedStyle(nav).position==='fixed'&&box.bottom>bar.top&&box.top<bar.bottom}})
+      focusRows.push({width,font,...f})
+      if(f.obscuredByNav)await p.screenshot({path:root+`responsive/focus-overlap-${width}-${font}-${i}.png`})
+     }
+    }
+   }
+  }
+ }
+ await p.goto(front);await expect(p.getByRole('checkbox',{name:/Corte demonstração revisado/})).toBeVisible()
+ for(const section of ['public-services','public-dates','public-review']){
+  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>document.documentElement.style.fontSize='100%')
+  if(section==='public-dates'){await p.getByRole('checkbox',{name:/Corte demonstração revisado/}).check();await p.getByRole('button',{name:'Próximo',exact:true}).click()}
+  if(section==='public-review'){
+   const date=demo.tomorrow,month=new Intl.DateTimeFormat('pt-BR',{month:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))
+   await p.getByRole('group',{name:'Escolher dia'}).getByRole('button',{name:new RegExp(`, ${date.slice(8)} de ${month}`,'i')}).click();await p.getByRole('radio').first().check();await p.getByRole('button',{name:'Próximo',exact:true}).click();await p.getByLabel('Nome completo').fill('Rascunho visual sintético');await p.getByLabel('Telefone',{exact:true}).fill('12025550170');await p.getByRole('button',{name:'Revisar agendamento'}).click()
+  }
+  for(const width of [320,360,390,768,1440]){await p.setViewportSize({width,height:1000});for(const font of ['100','200']){await p.evaluate(v=>document.documentElement.style.fontSize=v+'%',font);await measure(section,width,font)}}
+ }
+}catch(e){errors.push(String(e));await p.screenshot({path:root+'responsive-failure.png',fullPage:true});process.exitCode=1}
+finally{
+ save('responsive-results.json',{browser:b.version(),measurements:rows,focus:focusRows,javascriptErrors:errors,otherBrowsers:[{name:'firefox',executablePresent:existsSync(firefox.executablePath())},{name:'webkit',executablePresent:existsSync(webkit.executablePath())}]});await c.close();await b.close()
+ console.log('Matriz',rows.length,'foco',focusRows.length,'overflow',rows.filter(x=>x.document>x.width+1).length,'foco encoberto',focusRows.filter(x=>x.obscuredByNav).length,'erros',errors.length)
+}

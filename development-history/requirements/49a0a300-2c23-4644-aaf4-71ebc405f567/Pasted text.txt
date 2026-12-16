@@ -1,0 +1,273 @@
+# LOURENÇO BARBEARIA — Operação completa de desenvolvimento, demonstração e auditoria
+
+Você atuará como engenheiro de software full-stack, QA e responsável pelo ambiente local de desenvolvimento da Lourenço Barbearia.
+
+Não quero apenas um relatório de código. Quero que você execute a aplicação, prepare uma demonstração funcional e me entregue um sistema pronto para testar manualmente no navegador.
+
+Você tem autorização para utilizar as ferramentas locais disponíveis, incluindo terminal, Git, Node.js, npm, SQLite, Playwright, navegador automatizado, scripts e processos de desenvolvimento.
+
+Trabalhe com autonomia nas operações locais seguras e reversíveis. Não solicite confirmação a cada comando rotineiro.
+
+## CONTEXTO
+
+Repositórios:
+
+Backend:
+`https://github.com/alissonrochas/lourenco-backend`
+
+Frontend:
+`https://github.com/alissonrochas/lourenco-frontend`
+
+Versões de referência:
+
+- Backend main: `8ec82e3f98d27f2253beb8bca0d2aabf2a791285`
+- Frontend main: `d5c1dd03da9cf5abe4560b653d363b56d0e75194`
+
+A PR #15 foi integrada ao frontend, adicionando Configurações → Horário de funcionamento.
+
+Existem worktrees históricos, branches de funcionalidades anteriores, alterações locais não commitadas e demonstrações antigas que devem ser preservados.
+
+## FASE 1 — Inspecionar e sincronizar
+
+1. Identifique os repositórios e worktrees existentes.
+2. Verifique branches, alterações locais e commits.
+3. Execute git fetch nos dois repositórios.
+4. Confirme que as mains remotas contêm os commits de referência.
+5. Se houver commits posteriores, inspecione-os e confirme que são apropriados antes de utilizá-los.
+6. Atualize as mains locais somente por fast-forward, se for seguro.
+7. Não altere as branches atualmente abertas nas pastas principais.
+8. Não modifique os worktrees históricos.
+
+Crie novos worktrees exclusivos para a demonstração, derivados das mains verificadas, sem reutilizar os worktrees de implementação.
+
+Não utilize reset --hard, git clean, stash, rebase ou force push.
+
+## FASE 2 — Preparar o ambiente completo
+
+Prepare um ambiente de desenvolvimento isolado e reproduzível.
+
+Requisitos:
+
+- Backend AdonisJS.
+- Frontend React.
+- Banco SQLite exclusivo para demonstração.
+- Credenciais sintéticas.
+- Configuração de ambiente independente.
+- Portas livres, sem encerrar serviços de terceiros.
+- Dependências instaladas de forma reproduzível.
+- Migrations aplicadas somente ao banco descartável.
+- Logs separados de frontend e backend.
+
+Não copie bancos reais ou credenciais existentes.
+
+Se forem necessários scripts auxiliares, crie-os somente dentro do diretório exclusivo da demonstração.
+
+## FASE 3 — Popular dados de demonstração
+
+Crie dados fictícios suficientes para representar uma barbearia funcionando.
+
+Inclua, conforme os contratos existentes:
+
+- Administrador de demonstração.
+- Pelo menos quatro serviços.
+- Clientes fictícios.
+- Reservas futuras.
+- Reservas concluídas.
+- Reservas canceladas.
+- Horários livres e ocupados.
+- Dias de atendimento.
+- Intervalos de almoço.
+- Bloqueios semanais.
+- Exceções por data.
+
+Use dados claramente sintéticos e telefones que não pertençam a clientes reais.
+
+Respeite o timezone America/Sao_Paulo e as regras atuais do motor de disponibilidade.
+
+A demonstração deve permitir testar cenários positivos e negativos.
+
+Não contorne validações do sistema para inserir dados inválidos.
+
+## FASE 4 — Iniciar a aplicação e mantê-la disponível
+
+Inicie frontend e backend.
+
+Quero que a aplicação permaneça funcionando depois que você terminar sua execução, para que eu possa acessar os endereços locais no meu navegador.
+
+Não dependa de um terminal interativo que será encerrado ao finalizar a tarefa.
+
+Use um gerenciador de processos local apropriado, ou scripts de start/status/stop, para manter os serviços ativos e permitir reiniciá-los.
+
+Confirme por requisições HTTP e, quando possível, pelo navegador, que ambos estão acessíveis.
+
+Entregue:
+
+- URL do frontend público.
+- URL do painel administrativo.
+- URL da API.
+- Credenciais de demonstração.
+- Comandos para verificar status.
+- Comandos para iniciar novamente.
+- Comandos para parar.
+
+Não exponha a aplicação à internet nem configure túneis públicos.
+
+## FASE 5 — Testes automatizados
+
+Execute:
+
+### Backend
+- Testes unitários.
+- Testes funcionais.
+- Typecheck.
+- Lint.
+- Build.
+
+### Frontend
+- Testes de componentes.
+- Typecheck.
+- Lint.
+- Build.
+- Playwright E2E desktop.
+- Playwright E2E mobile.
+
+Execute os testes E2E com ambientes descartáveis próprios, separados da demonstração persistente.
+
+Registre resultados reais, sem apresentar testes antigos como se tivessem sido executados agora.
+
+Não altere testes apenas para obter aprovação.
+
+## FASE 6 — Auditoria interativa no navegador
+
+Abra a aplicação em um navegador automatizado e percorra os fluxos reais.
+
+### Administração
+
+1. Login.
+2. Página inicial.
+3. Agenda.
+4. Cadastro e edição de serviços.
+5. Gestão de clientes.
+6. Criação de reservas administrativas.
+7. Conclusão e cancelamento de reservas.
+8. Configurações.
+9. Edição dos horários semanais.
+10. Intervalos e bloqueios.
+11. Exceções por data.
+12. Logout.
+
+### Agendamento público
+
+1. Selecionar serviço.
+2. Selecionar data.
+3. Consultar disponibilidade.
+4. Selecionar horário.
+5. Informar dados.
+6. Revisar e confirmar.
+7. Verificar persistência na agenda administrativa.
+
+Teste também indisponibilidade, conflito de oferta, validações e tentativas de duplicação.
+
+Use exclusivamente dados fictícios.
+
+### Responsividade
+
+Verifique:
+
+- 320 px.
+- 360 px.
+- 390 px.
+- 768 px.
+- 1440 px.
+- Fonte normal.
+- Fonte ampliada a 200%.
+
+Não se limite a verificar ausência de overflow.
+
+Inspecione visualmente alinhamento, legibilidade, espaçamentos, menus, modais, campos, botões e navegação.
+
+Capture screenshots dos estados relevantes.
+
+Se houver navegador Firefox ou WebKit disponível, realize verificações complementares sem instalar componentes pesados desnecessariamente.
+
+## FASE 7 — Auditoria de produto e experiência
+
+Depois dos testes, avalie o sistema como um produto destinado a uma barbearia real.
+
+Identifique:
+
+- Funcionalidades concluídas.
+- Funcionalidades incompletas.
+- Elementos que ainda são placeholders.
+- Problemas de experiência do cliente.
+- Problemas de experiência do administrador.
+- Fluxos confusos.
+- Problemas de acessibilidade.
+- Inconsistências visuais.
+- Riscos de segurança.
+- Riscos de integridade dos dados.
+- Limitações de desempenho.
+- Lacunas para uma implantação futura.
+
+Classifique os achados em:
+
+- P0 — Crítico.
+- P1 — Alto.
+- P2 — Médio.
+- P3 — Baixo.
+
+Diferencie problemas reproduzidos de hipóteses e melhorias opcionais.
+
+Não implemente novas funcionalidades nesta etapa.
+
+## FASE 8 — Entrega final
+
+Produza um relatório técnico e executivo contendo:
+
+1. Commits e branches utilizados.
+2. Diretórios dos novos worktrees.
+3. Configuração do ambiente.
+4. URLs da aplicação.
+5. Credenciais sintéticas de demonstração.
+6. Status dos processos.
+7. Dados fictícios disponíveis.
+8. Resultados de cada suíte de testes.
+9. Resultados da auditoria interativa.
+10. Capturas de tela.
+11. Problemas encontrados e evidências.
+12. Funcionalidades ainda pendentes.
+13. Próximas cinco melhorias recomendadas, em ordem de prioridade.
+14. Comandos para iniciar, parar e reiniciar a demonstração.
+
+Quero uma conclusão objetiva:
+
+**A Lourenço Barbearia já oferece uma experiência funcional e consistente para o cliente e para o administrador? O que falta para ser um produto pronto para uso real?**
+
+## RESTRIÇÕES OBRIGATÓRIAS
+
+Você está autorizado a:
+- Criar worktrees isolados.
+- Instalar dependências locais.
+- Criar bancos descartáveis.
+- Aplicar migrations nesses bancos.
+- Popular dados sintéticos.
+- Executar testes.
+- Iniciar servidores locais.
+- Usar navegador automatizado.
+- Gerar screenshots e relatórios.
+- Criar scripts de gerenciamento da demonstração.
+
+Você NÃO está autorizado a:
+- Fazer commits ou pushes.
+- Abrir ou integrar PRs.
+- Alterar mains.
+- Fazer deploy.
+- Alterar bancos ou ambientes anteriores.
+- Apagar branches ou worktrees existentes.
+- Usar credenciais reais.
+- Expor serviços publicamente.
+- Corrigir código de produção sem autorização.
+
+Se encontrar um problema bloqueante, tente primeiro diagnosticar e resolver apenas a configuração isolada da demonstração. Se exigir alteração no código do produto, documente o problema e solicite autorização.
+
+**Critério de conclusão:** não basta os testes passarem. A aplicação deve estar rodando, com URLs acessíveis, dados de demonstração e instruções suficientes para eu testá-la imediatamente.

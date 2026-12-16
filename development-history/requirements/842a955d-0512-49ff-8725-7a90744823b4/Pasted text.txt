@@ -1,0 +1,255 @@
+Estamos desenvolvendo o sistema Lourenço Barbearia.
+
+Vamos iniciar a **Fase 3 — Etapa 4: motor de cálculo de disponibilidade da agenda**, sem implementar reservas ou endpoints públicos nesta PR.
+
+Repositório:
+`/home/sid/Área de trabalho/Lourenço Barbearia/backend`
+
+A PR #9 já foi integrada à main.
+
+Commit de merge:
+`79f340b6debb5647eb6b2aebc0eba333bfeba455`
+
+Leia previamente:
+
+- `docs/booking-mvp-plan.md`
+- `docs/booking-schedule-model.md`
+- `docs/admin-booking-settings-api.md`
+- `docs/admin-calendar-exceptions-api.md`
+
+Inspecione os models, migrations, services e testes existentes antes de implementar.
+
+## 1. Preparação
+
+- Verifique o estado do Git.
+- Sincronize a main com origin/main de forma segura.
+- Crie a branch `feat/booking-availability-engine`.
+- Preserve `package-lock.json`, `types/better_sqlite3.d.ts`, `.env`, banco de desenvolvimento e demais alterações locais.
+- Não utilize reset --hard, clean -fd ou force push.
+- Não execute migrations no banco de desenvolvimento.
+
+## 2. Objetivo
+
+Criar um serviço de domínio reutilizável que calcule os blocos disponíveis para uma data local específica.
+
+Regras confirmadas:
+
+- Um único barbeiro.
+- Uma única agenda.
+- Blocos fixos de 60 minutos.
+- Início sempre em horas cheias.
+- Fuso `America/Sao_Paulo`.
+- Clientes futuramente poderão reservar sem login.
+- Os horários de funcionamento são definidos pelo administrador.
+- A duração cadastrada no serviço não determina o tamanho do bloco do MVP.
+
+Não utilizar horários fixos ou inventados.
+
+## 3. Cálculo de disponibilidade
+
+Para uma data local `YYYY-MM-DD`, o motor deverá:
+
+1. Validar rigorosamente a data.
+2. Identificar o dia da semana no calendário local.
+3. Consultar o funcionamento semanal correspondente.
+4. Retornar lista vazia se o dia estiver fechado ou não configurado.
+5. Gerar blocos de 60 minutos dentro da abertura e do fechamento.
+6. Excluir blocos que intersectem intervalos semanais ativos.
+7. Excluir horários com bloqueios semanais ativos.
+8. Excluir todos os horários se houver bloqueio integral ativo na data.
+9. Excluir horários com bloqueios específicos ativos naquela data.
+10. Ignorar registros de bloqueios desativados, sem transformá-los em autorizações especiais.
+11. Excluir blocos que já começaram ou terminaram, conforme a política explícita de impedir agendamentos no passado.
+12. Retornar os horários restantes em ordem cronológica crescente.
+
+O motor deve ser independente de controllers HTTP.
+
+## 4. Precedência das regras
+
+Qualquer impedimento ativo torna o bloco indisponível.
+
+A liberação de um bloqueio excepcional não pode:
+
+- Abrir um dia semanalmente fechado.
+- Ignorar pausas.
+- Ignorar bloqueios recorrentes.
+- Criar horários fora da abertura.
+- Ignorar outras exceções.
+
+Não permitir disponibilidade parcial de blocos.
+
+Exemplo ilustrativo:
+
+Funcionamento: 09:00–18:00.
+
+Intervalo: 12:00–13:00.
+
+Bloqueio semanal: 10:00–11:00.
+
+Bloqueio excepcional: 15:00–16:00.
+
+Resultado esperado para uma data futura desse dia da semana:
+
+09:00, 11:00, 13:00, 14:00, 16:00 e 17:00.
+
+O exemplo não deve ser persistido como configuração padrão.
+
+## 5. Representação de horários e fuso
+
+Utilize `America/Sao_Paulo` corretamente.
+
+Os dados semanais e excepcionais representam horários locais, não instantes UTC.
+
+Para cada bloco, disponibilize uma representação consistente de:
+
+- Data local.
+- Início local.
+- Término local.
+- Instante de início em UTC.
+- Instante de término em UTC.
+- Offset aplicável ao instante local, quando pertinente.
+
+Proponha tipos TypeScript claros para o resultado do cálculo.
+
+Use Luxon, já disponível no projeto, se adequado.
+
+Não presuma que São Paulo sempre possui o mesmo offset UTC: considere transições históricas e futuras possíveis.
+
+Datas e horas locais inexistentes ou ambíguas devido a mudanças de fuso devem seguir uma política explícita, segura e testável.
+
+Evite conversões por `new Date("YYYY-MM-DD")` que possam mudar o dia local indevidamente.
+
+## 6. Datas passadas e relógio
+
+O motor deve receber um instante de referência opcional/injetável, para testes determinísticos.
+
+Não espalhar chamadas diretas ao relógio do sistema pelo cálculo.
+
+Defina e documente se um bloco só é oferecido quando seu início é estritamente futuro.
+
+Recomendação: exigir início futuro, nunca oferecer blocos já iniciados.
+
+Ainda não introduzir limite de antecedência ou horizonte máximo de reserva sem decisão do produto.
+
+## 7. Persistência e consultas
+
+- Reutilize os models existentes.
+- Não crie novas tabelas.
+- Não altere migrations anteriores.
+- Não grave disponibilidade no banco.
+- Execute as leituras necessárias de forma consistente.
+- Prefira uma consulta transacional/snapshot coerente.
+- Evite consultas redundantes e N+1.
+- Permita que o serviço seja reutilizado futuramente dentro de uma transação de criação de reserva.
+- Não dependa de estado global mutável.
+
+Ainda não existe tabela de reservas. Portanto, não simule ocupação nem declare que o motor já evita duas reservas simultâneas.
+
+Documente claramente o ponto em que a futura camada de reservas deverá excluir horários confirmados.
+
+## 8. Validação dos serviços
+
+O motor deverá calcular disponibilidade da agenda, não de um serviço específico.
+
+Nesta etapa:
+
+- Não exigir `serviceId`.
+- Não consultar o catálogo de serviços.
+- Não utilizar `durationMinutes` para alterar os blocos.
+- Não aceitar uma duração arbitrária enviada pelo frontend.
+
+A validação do serviço ativo será responsabilidade da futura API de reservas.
+
+## 9. Testes automatizados
+
+Criar testes unitários e de integração para:
+
+1. Data válida e inválida.
+2. Dias da semana corretamente identificados.
+3. Dia sem configuração.
+4. Dia desativado.
+5. Funcionamento de um único bloco.
+6. Funcionamento de múltiplos blocos.
+7. Horário de abertura e fechamento.
+8. Intervalos recorrentes ativos.
+9. Intervalos desativados.
+10. Bloqueios semanais ativos.
+11. Bloqueios semanais liberados.
+12. Bloqueio integral de data.
+13. Liberação do bloqueio integral.
+14. Bloqueios específicos de data.
+15. Liberação de bloqueios específicos.
+16. Combinação de diferentes regras.
+17. Precedência correta de fechamentos.
+18. Dias passados.
+19. Data atual com horários já iniciados.
+20. Horários futuros no mesmo dia.
+21. Ordenação cronológica.
+22. Virada de mês e ano.
+23. Anos bissextos.
+24. Fuso `America/Sao_Paulo`.
+25. Transições históricas de horário de verão.
+26. Horários locais ambíguos ou inexistentes.
+27. Ausência de escrita no banco durante o cálculo.
+28. Consistência das consultas.
+29. Reutilização com cliente transacional, quando aplicável.
+30. Preservação das suítes existentes.
+
+Execute testes usando somente bancos temporários ou isolados.
+
+## 10. Documentação
+
+Crie:
+
+`docs/booking-availability-engine.md`
+
+Inclua:
+
+- Arquitetura do motor.
+- Regras de cálculo.
+- Tipos de entrada e saída.
+- Exemplos de horários retornados.
+- Precedência dos bloqueios.
+- Tratamento do fuso horário.
+- Política para horários passados.
+- Regras de consistência das consultas.
+- Limitações da etapa.
+- Integração futura com reservas e API pública.
+
+## 11. Restrições
+
+Não implementar nesta PR:
+
+- Endpoints públicos de disponibilidade.
+- Endpoints administrativos novos.
+- Criação de reservas.
+- Tabelas de agendamentos.
+- Frontend.
+- Autenticação de clientes.
+- Múltiplos barbeiros.
+- Notificações.
+- Integrações externas.
+- Dependências desnecessárias.
+
+## 12. Entrega
+
+Execute testes, lint e build.
+
+Depois:
+
+1. Faça commit apenas dos arquivos relacionados.
+2. Publique a branch.
+3. Abra uma PR para main.
+4. NÃO faça merge.
+
+Apresente:
+
+- Link da PR.
+- SHA do commit.
+- Arquivos alterados.
+- Regras implementadas.
+- Quantidade de testes aprovados.
+- Resultados de lint e build.
+- Limitações e decisões técnicas.
+
+Aguarde revisão técnica antes de integrar.

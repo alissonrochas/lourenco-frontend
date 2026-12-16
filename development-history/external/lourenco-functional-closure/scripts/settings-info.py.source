@@ -1,0 +1,39 @@
+from pathlib import Path
+r=Path('/home/sid/.local/share/lourenco-functional-closure/frontend')
+p=r/'src/components/admin/SettingsDashboard.tsx';s=p.read_text().replace("import { PlannedDialog } from './PlannedDialog'", "import { useModalDialog } from '@/hooks/useModalDialog'\nimport { Button } from '@/components/ui/button'\nimport { contact } from '@/lib/contact'\nimport { policyHref, releaseLabel } from '@/lib/contactConfig'")
+s=s.replace('type Item = { title: string; summary: string; Icon: LucideIcon; plans: string[] }','type Item = { title: string; summary: string; Icon: LucideIcon }').replace('    plans: [],\n','').replace("    plans: ['Alteração de e-mail, senha e duração da sessão.'],\n",'').replace("    plans: ['pipipopopo'],\n",'').replace('/** Calendar settings use the existing editor; other entries remain planned. */','/** Shows actual information; no planned action is presented as an implemented setting. */')
+s=s.replace('<p className="settings-version">v1.0.0</p>','<p className="settings-version">{releaseLabel(contact.release)}</p>')
+s=s.replace('<PlannedDialog','<SettingsInfoDialog').replace('          plans={selected.plans}\n','')
+s+='''
+
+function SettingsInfoDialog({ title, triggerFocus, fallbackFocus, onClose }: {
+  title: string
+  triggerFocus: React.RefObject<HTMLElement | null>
+  fallbackFocus: React.RefObject<HTMLElement | null>
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useModalDialog(dialog, triggerFocus, fallbackFocus)
+  const privacy = policyHref(contact.privacy), terms = policyHref(contact.terms)
+  return <dialog ref={dialog} className="cancel-dialog panel-dialog" aria-labelledby="settings-info-title"
+    onCancel={event => { event.preventDefault(); onClose() }}
+    onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+    <div>
+      <h3 id="settings-info-title">{title === 'Sobre' ? 'Sobre a Lourenço Barbearia' : 'Segurança e acesso'}</h3>
+      {title === 'Sobre' ? <>
+        <p>{releaseLabel(contact.release)}</p>
+        <p>Agendamentos e gestão da barbearia. A reserva só é confirmada após a resposta do servidor.</p>
+        {privacy ? <p><a href={privacy} target="_blank" rel="noopener noreferrer">Política de privacidade</a></p> : <p>Política de privacidade ainda não publicada.</p>}
+        {terms ? <p><a href={terms} target="_blank" rel="noopener noreferrer">Termos de uso</a></p> : <p>Termos de uso ainda não publicados.</p>}
+      </> : <>
+        <p>O acesso exige uma sessão administrativa válida. Permissões e expiração são verificadas pelo servidor.</p>
+        <p>Para encerrar a sessão, abra Perfil e use Sair da gestão.</p>
+        <p>Alterar e-mail, senha ou duração da sessão ainda não está disponível neste painel. A recuperação de acesso exige atendimento pelo responsável técnico.</p>
+      </>}
+      <Button type="button" className="panel-action" onClick={onClose}>Fechar</Button>
+    </div>
+  </dialog>
+}
+'''
+s=s.replace("import { useRef, useState }", "import { useRef, useState, type RefObject }").replace('React.RefObject<','RefObject<');p.write_text(s)
+p=r/'src/components/admin/CustomerWhatsApp.tsx';s=p.read_text().replace("import { useRef, useState }", "import { useRef, useState, type RefObject }").replace('React.RefObject<','RefObject<');p.write_text(s)

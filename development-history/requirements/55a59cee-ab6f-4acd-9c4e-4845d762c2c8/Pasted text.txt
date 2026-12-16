@@ -1,0 +1,336 @@
+# LOURENÇO BARBEARIA — ETAPA 11.3
+## Redesign premium da experiência pública e do shell compartilhado
+
+Você é o Codex atuando como engenheiro frontend sênior, especialista em React, TypeScript, acessibilidade, design de interfaces e testes automatizados.
+
+**Objetivo:** implementar a Etapa 11.3 do redesign premium da Lourenço Barbearia, priorizando o shell público, a identidade visual e a entrada no fluxo de agendamento.
+
+Trabalhe com autonomia técnica, mas respeite rigorosamente o escopo e os critérios de segurança abaixo.
+
+### 1. Contexto confirmado
+
+Repositório:
+`alissonrochas/lourenco-frontend`
+
+Base obrigatória: `main` atualizada após o merge da PR #11.
+
+Merge commit esperado:
+`9712c2a69a081a4ef7f0a5c3ca218c00e3de1b73`
+
+Arquitetura existente:
+
+- React 19, TypeScript, Vite e Tailwind CSS 4.
+- React Router com `/`, `/admin` e fallback.
+- `src/App.tsx` define as rotas.
+- `src/layouts/SiteLayout.tsx` contém o shell compartilhado.
+- `src/pages/PublicPage.tsx` implementa a experiência pública.
+- `usePublicBooking` controla estado e requisições.
+- `src/lib/api.ts` controla integração HTTP e CSRF.
+- `src/index.css` contém a fundação visual.
+- Componentes compartilhados `Button`, `FormField` e `Feedback`.
+
+A Etapa 11.2 corrigiu os tokens de cor, botões, foco por teclado e reduced motion. **Preserve essas correções.**
+
+Leia antes de implementar:
+
+- `docs/premium-redesign-audit.md`
+- `docs/premium-design-foundation-11-2.md`
+- `src/layouts/SiteLayout.tsx`
+- `src/pages/PublicPage.tsx`
+- Componentes e hooks utilizados pela página pública
+- Testes existentes relacionados a essas áreas
+
+Não assuma que a arquitetura permanece exatamente como descrita. Confira os arquivos reais.
+
+### 2. Skills e orientação de design
+
+Antes de modificar código:
+
+1. Descubra as skills efetivamente disponíveis no ambiente.
+2. Leia e utilize a skill **Sites**, caso esteja acessível.
+3. Verifique se há outras skills relevantes para design, frontend, React, acessibilidade ou testes.
+4. Não presuma que uma skill anunciada esteja instalada.
+5. Não instale skills ou dependências sem necessidade e autorização.
+6. Não execute ações de publicação, hospedagem ou deploy.
+
+A skill Sites deve orientar qualidade visual, hierarquia, responsividade e acabamento. Não deve substituir a análise da arquitetura existente.
+
+Documente brevemente quais skills foram utilizadas.
+
+### 3. Segurança do ambiente
+
+Antes de começar:
+
+- Inspecione branch, HEAD, status e arquivos modificados.
+- Utilize uma branch exclusiva, preferencialmente `feat/premium-public-experience-11-3`.
+- Prefira um worktree isolado.
+- Não descarte nem sobrescreva alterações existentes.
+- Preserve `.env`, bancos de dados, arquivos não rastreados e lockfiles.
+- Não modifique o backend original.
+- Para testes integrados, utilize somente ambiente e banco descartáveis.
+- Nunca utilize credenciais reais nas evidências.
+- Não faça merge nem deploy.
+
+Se a `main` não contiver a Etapa 11.2, interrompa e reporte.
+
+### 4. Objetivo visual
+
+Construir uma experiência premium, cinematográfica na composição, editorial, minimalista e funcional.
+
+Identidade:
+
+- Azul-marinho: `#0F2238`
+- Canvas: `#F5F6F8`
+- Dourado discreto: utilizar os tokens existentes
+- Geist Variable para interface
+- Georgia para elementos editoriais, quando apropriado
+- Superfícies claras, contraste consistente e bastante espaço visual
+
+Evitar:
+
+- Gradientes genéricos de templates SaaS.
+- Excesso de dourado.
+- Animações desnecessárias.
+- Carrosséis ou vídeos automáticos.
+- Imagens genéricas sem relação com a marca.
+- Hero gigante no celular.
+- Uma nova landing page antes do formulário.
+- Elementos 3D nesta etapa.
+
+A interface deve transmitir uma barbearia de posicionamento premium, sem sacrificar legibilidade ou velocidade.
+
+### 5. Escopo funcional
+
+#### 5.1 Shell e identidade
+
+Refinar `SiteLayout` e os estilos diretamente relacionados para:
+
+- Cabeçalho compacto, elegante e responsivo.
+- Marca com presença visual consistente.
+- Navegação pública simples.
+- Estados de foco e hover perceptíveis.
+- Rodapé discreto.
+- Comportamento coerente em desktop e mobile.
+- Link de salto para o conteúdo principal, se viável sem quebrar a semântica existente.
+- Sem prejudicar o acesso administrativo.
+
+Como `SiteLayout` é compartilhado, qualquer mudança deve preservar `/admin` e a página de erro.
+
+Não reorganizar o dashboard administrativo nesta etapa.
+
+#### 5.2 Entrada do agendamento
+
+Corrigir principalmente o achado **V03** da auditoria.
+
+Hoje, no mobile, há distância excessiva entre o topo da página e a primeira escolha de serviço.
+
+Redesenhar a composição para:
+
+- Apresentar a identidade da barbearia com clareza.
+- Exibir o título e uma descrição curta.
+- Permitir chegar rapidamente à primeira opção de serviço.
+- Reduzir o espaço ocupado pela introdução no mobile.
+- Preservar os cinco passos existentes.
+- Manter indicação de progresso compreensível.
+- Melhorar o equilíbrio visual entre introdução e formulário no desktop.
+- Evitar duplicação de ações ou informações.
+
+**Regra principal:** o cliente não deve precisar atravessar uma longa apresentação institucional para começar a reservar.
+
+No mobile, a escolha do serviço é prioridade. No desktop, a composição pode ser mais editorial, desde que preserve a clareza do formulário.
+
+#### 5.3 Hierarquia e acessibilidade
+
+Tratar a parte aplicável do achado **V07** na área pública:
+
+- H1 único e coerente.
+- Hierarquia correta de títulos.
+- Região principal identificável.
+- Link de salto funcional.
+- Fieldsets e legends preservados.
+- Labels e descrições acessíveis.
+- Estados de loading, erro, vazio e sucesso legíveis.
+- Foco visível, sem regressão da 11.2.
+- Respeito a `prefers-reduced-motion`.
+- Alvos de interação confortáveis.
+- Navegação completa por teclado.
+
+Não declarar conformidade WCAG integral sem auditoria correspondente.
+
+#### 5.4 Estados da experiência pública
+
+O redesign deve funcionar em todos os estados existentes:
+
+1. Seleção de serviço.
+2. Escolha de data.
+3. Escolha de horário.
+4. Dados do cliente.
+5. Revisão.
+6. Confirmação.
+7. Carregamento.
+8. Catálogo vazio.
+9. Erros HTTP e Retry-After.
+10. Resultado incerto da confirmação.
+
+Não esconder mensagens importantes em nome da estética.
+
+### 6. Restrições arquiteturais
+
+Esta é uma etapa de apresentação, não de negócio.
+
+**Não modificar:**
+
+- Contratos HTTP.
+- Endpoints.
+- Política CSRF.
+- Autenticação ou sessões.
+- Regras de disponibilidade.
+- Cálculo de preço e duração.
+- Validação de reservas.
+- Regras de Retry-After.
+- Prevenção de submissões duplicadas.
+- Semântica de confirmação incerta.
+- Banco de dados ou migrations.
+- Backend.
+
+Não reimplementar lógica de `usePublicBooking` em componentes visuais.
+
+Não criar um fluxo de login para clientes.
+
+Não adicionar funcionalidades administrativas.
+
+Não criar dependências novas sem justificativa técnica e autorização.
+
+Preservar o funcionamento do deep link de serviço, caso suportado pelo fluxo atual.
+
+### 7. Estratégia de implementação
+
+Primeiro, apresente um plano técnico curto contendo:
+
+- Arquivos que pretende modificar.
+- Componentes que serão reaproveitados.
+- Eventuais componentes de apresentação a extrair.
+- Riscos de regressão.
+- Testes que serão adicionados.
+
+Depois implemente.
+
+Prefira mudanças pequenas, coesas e fáceis de revisar.
+
+Não reescreva `PublicPage.tsx` integralmente se a mesma melhoria puder ser alcançada com composição e CSS.
+
+Evite uma segunda camada de design tokens. Reutilize a fundação da 11.2.
+
+Se identificar um problema relevante fora do escopo, documente-o e não amplie a PR automaticamente.
+
+### 8. Validação obrigatória
+
+Executar, quando o ambiente permitir:
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm run test`
+- `npm run build`
+- `npm run test:e2e`
+
+Utilizar o runner E2E existente, respeitando seu isolamento.
+
+Não reduzir assertions, remover testes ou aumentar timeouts arbitrariamente para conseguir resultados verdes.
+
+Adicionar testes específicos para:
+
+- Navegação e semântica do shell.
+- Link de salto.
+- Fluxo público após o redesign.
+- Navegação por teclado.
+- Layout mobile.
+- Preservação dos estados de erro e confirmação.
+
+Validar visualmente, no mínimo, as larguras:
+
+- 320 px
+- 360 px
+- 390 px
+- 768 px
+- 1440 px
+
+Verificar:
+
+- Ausência de overflow horizontal.
+- Primeira escolha de serviço acessível e visível.
+- Foco por teclado.
+- Textos longos.
+- Reduced motion.
+- Loading, erros e estados vazios.
+- Desktop e mobile.
+- Ausência de erros JavaScript.
+
+Medir a posição da primeira opção de serviço e do botão principal antes/depois, com viewport e método iguais.
+
+Não apresentar essas medições como Core Web Vitals.
+
+Quando possível, incluir testes de zoom/reflow, Firefox e WebKit; se indisponíveis, documentar a limitação sem afirmar cobertura.
+
+### 9. Evidências visuais
+
+Criar:
+
+`docs/premium-public-experience-11-3.md`
+
+O documento deve conter:
+
+- Diagnóstico resumido do antes.
+- Decisões de design.
+- Arquivos modificados.
+- Capturas antes/depois.
+- Evidências mobile e desktop.
+- Medições de distância até a escolha do serviço.
+- Resultados dos testes.
+- Tamanho do bundle antes/depois.
+- Limitações conhecidas.
+- Próximos itens do redesign.
+
+Gerar capturas representativas dos estados públicos, sem incluir dados pessoais reais.
+
+Evitar versionar artefatos enormes, traces desnecessários, bancos, cookies, tokens ou segredos.
+
+### 10. Critérios de aceitação
+
+A etapa só estará concluída se:
+
+1. A experiência pública apresentar identidade premium consistente.
+2. O primeiro serviço estiver substancialmente mais acessível no mobile, demonstrado por medições.
+3. O fluxo continuar com os cinco passos existentes.
+4. O cliente continuar agendando sem login.
+5. A administração continuar funcionando.
+6. Não houver alteração de regras de negócio ou contratos.
+7. Os testes existentes continuarem aprovados.
+8. Houver testes novos para as mudanças.
+9. As evidências visuais demonstrarem o resultado real.
+10. Não houver regressão dos tokens, foco e reduced motion da 11.2.
+
+### 11. Entrega
+
+Ao finalizar:
+
+- Faça commit na branch exclusiva.
+- Publique uma PR para `main`.
+- Não realize merge.
+- Não realize deploy.
+- Não modifique o backend.
+- Não declare o produto pronto para produção.
+
+Informe:
+
+- Link da PR.
+- Branch e SHA do commit.
+- Arquivos modificados.
+- Resumo das decisões visuais.
+- Resultado exato dos testes.
+- Evidências antes/depois.
+- Impacto no bundle.
+- Riscos e limitações restantes.
+
+**Importante:** não quero apenas um relatório dizendo que o visual melhorou. Quero uma implementação verificável, com comparação visual e funcional real.
+
+A PR deve permanecer aberta para revisão técnica e visual independente antes de qualquer integração.

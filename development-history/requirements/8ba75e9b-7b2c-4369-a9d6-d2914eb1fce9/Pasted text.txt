@@ -1,0 +1,298 @@
+# CODEX — ETAPA 10.4: PRIVACIDADE, ERROS HTTP E CACHE (R09/R11)
+
+## 1. Contexto e objetivo
+
+Projeto: Lourenço Barbearia.
+
+Backend:
+https://github.com/alissonrochas/lourenco-backend
+
+Frontend:
+https://github.com/alissonrochas/lourenco-frontend
+
+A PR #19 foi integrada ao backend, com merge commit:
+
+`a17494c91fcab7f215dafe6f96bd919e210dfa45`
+
+Nesta etapa, corrigir dois achados da auditoria:
+
+- **R09:** respostas de erro inconsistentes nas rotas `/api/*` e possibilidade de exposição de dados pessoais ou parâmetros SQL nos logs.
+- **R11:** ausência de política explícita de não armazenamento em algumas respostas privadas.
+
+Objetivo: tornar o tratamento de erros previsível, impedir exposição desnecessária de dados e garantir que respostas administrativas sensíveis não sejam armazenadas por caches HTTP.
+
+**Não realizar merge nem deploy.**
+
+## 2. Diagnóstico antes das alterações
+
+Inspecionar obrigatoriamente:
+
+- `app/exceptions/handler.ts`
+- `config/logger.ts`
+- `app/controllers/admin_auth_controller.ts`
+- `app/controllers/customers_controller.ts`
+- Todos os controllers de `/api/admin/*`.
+- Middlewares de autenticação, autorização e CSRF.
+- `start/routes.ts` e `start/kernel.ts`.
+- Testes funcionais existentes.
+- `docs/production-readiness-audit.md`.
+
+Reproduzir, em ambiente descartável, os problemas documentados na auditoria.
+
+Registrar o comportamento atual de:
+
+- Erro interno 500 com `Accept: text/html`.
+- Erro interno 500 com `Accept: application/json`.
+- Erro 404 em `/api/*`.
+- Falha de validação 422.
+- Falha de autenticação 401.
+- Falha de autorização 403.
+- CSRF inválido.
+- Respostas administrativas com informações de usuários e clientes.
+
+Utilizar exclusivamente dados sintéticos.
+
+## 3. R09 — Contrato de erros da API
+
+Toda rota sob `/api/*` deve retornar erros em JSON, independentemente do cabeçalho `Accept`.
+
+Preservar os contratos públicos já estabelecidos:
+
+- 201 — reserva criada.
+- 409 — conflito ou horário indisponível.
+- 422 — validação, horizonte e recusa pela política pública.
+- 429 — rate limiting, inclusive `Retry-After`.
+- 503 — indisponibilidade temporária.
+
+Preservar os códigos específicos:
+
+- `BOOKING_DATE_OUT_OF_RANGE`
+- `PUBLIC_BOOKING_NOT_ACCEPTED`
+- `E_BAD_CSRF_TOKEN`
+
+Não substituir erros de negócio por respostas genéricas 500.
+
+Para erros internos inesperados, responder com JSON genérico, sem stack trace, SQL, bindings, tokens, cookies ou dados pessoais.
+
+Utilizar um contrato consistente, por exemplo:
+
+`{ "code": "INTERNAL_SERVER_ERROR", "message": "Não foi possível processar a solicitação." }`
+
+Ajustar esse formato somente se necessário para preservar compatibilidade com os clientes existentes.
+
+**Importante:** não modificar a negociação HTML/Inertia das páginas fora de `/api/*`. As páginas 404 e 500 do Inertia devem continuar funcionando.
+
+## 4. R09 — Privacidade dos logs
+
+Investigar o fluxo real de logging de exceções no AdonisJS, incluindo:
+
+- `ExceptionHandler.report()`.
+- Serialização de objetos de erro.
+- Erros de SQLite/Lucid.
+- Bindings e parâmetros de consultas.
+- Dados de request.
+- Dados de sessão e autenticação.
+
+Implementar proteção para que erros inesperados não registrem dados sensíveis.
+
+Não registrar:
+
+- Senhas.
+- Tokens.
+- Cookies.
+- Cabeçalhos de autorização.
+- Telefones.
+- E-mails de clientes.
+- Corpos completos de requisições.
+- Bindings SQL contendo dados pessoais.
+
+Preservar informações operacionais úteis, como tipo de falha, código seguro, rota sanitizada e identificador de correlação quando disponível.
+
+Evitar tanto o vazamento de informações quanto a eliminação completa da observabilidade.
+
+Não introduzir um sistema externo de monitoramento nesta etapa.
+
+## 5. Testes adversariais de privacidade
+
+Criar testes funcionais usando marcadores sintéticos exclusivos para:
+
+- Telefone.
+- E-mail.
+- Token.
+- Cookie.
+- Valor de binding SQL.
+
+Provocar falhas controladas em banco descartável.
+
+Verificar que os marcadores não aparecem:
+
+- No corpo HTTP.
+- Nos cabeçalhos de resposta.
+- Nos registros produzidos pelo fluxo de logging.
+
+Verificar também que o erro permanece diagnosticável sem expor dados pessoais.
+
+Não realizar testes destrutivos no banco original.
+
+## 6. R11 — Cache das respostas privadas
+
+Auditar as respostas de todas as rotas administrativas autenticadas.
+
+Aplicar política explícita de não armazenamento onde houver dados privados.
+
+Priorizar:
+
+- `GET /api/admin/me`
+- `GET /api/customers`
+- Listagens de reservas.
+- Dados administrativos de serviços.
+- Configurações de agenda.
+- Exceções de calendário.
+- Outras respostas privadas identificadas.
+
+Utilizar `Cache-Control: no-store` de forma consistente.
+
+Avaliar também respostas de autenticação e logout.
+
+Evitar duplicação desnecessária de cabeçalhos em múltiplos controllers se uma solução centralizada e restrita às rotas privadas for mais segura.
+
+Não aplicar `no-store` indiscriminadamente a assets estáticos versionados.
+
+Preservar o comportamento das respostas públicas.
+
+## 7. Testes de cache
+
+Adicionar testes que confirmem:
+
+- Respostas privadas 200 contêm `Cache-Control: no-store`.
+- Respostas privadas de erro também recebem a política adequada.
+- Requisições não autorizadas não expõem dados.
+- Nenhum cabeçalho contraditório permite armazenamento.
+- Respostas públicas continuam funcionando.
+- Assets estáticos não sofrem regressão.
+
+Se possível, testar o comportamento de cache por meio de um intermediário HTTP descartável.
+
+Não afirmar que um proxy real de produção foi validado sem evidência.
+
+## 8. Compatibilidade e regressões
+
+Preservar:
+
+- Autenticação e autorização.
+- Sessões e CSRF.
+- Rate limiter.
+- Política de duas reservas por telefone.
+- Horizonte de 30 dias.
+- Concorrência SQLite.
+- Calendário.
+- CRUD administrativo.
+- Integração Inertia.
+- Contratos consumidos pelo frontend.
+
+Não alterar modelos ou migrations sem justificativa técnica indispensável.
+
+Não modificar o frontend nesta PR.
+
+Se uma alteração do contrato exigir adaptação futura do frontend, documentar precisamente a dependência.
+
+## 9. Qualidade
+
+Executar:
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm run build`
+- Testes unitários.
+- Testes funcionais.
+- Os 44 E2E reais com o frontend atual, se o ambiente permitir.
+
+O typecheck deve permanecer com zero diagnósticos.
+
+Não suprimir erros, reduzir cobertura ou enfraquecer asserções.
+
+Não aumentar timeouts arbitrariamente.
+
+Registrar separadamente testes não executados e testes aprovados.
+
+## 10. Preservação do ambiente
+
+Antes de começar, verificar `git status`.
+
+Preservar o workspace original, incluindo:
+
+- `.env`.
+- Banco SQLite original.
+- Lockfile modificado preexistente.
+- Arquivos não rastreados.
+- Credenciais.
+- Branches anteriores.
+
+Utilizar worktree isolado ou cópia segura.
+
+Não executar migrations no banco original.
+
+Não modificar o frontend.
+
+## 11. Estratégia Git
+
+Criar branch:
+
+`fix/api-errors-privacy-cache-r09-r11`
+
+Basear na `main` atualizada do backend.
+
+Abrir uma PR focada exclusivamente em R09/R11.
+
+Não realizar merge nem deploy.
+
+## 12. Documentação e auditoria
+
+Criar documentação técnica explicando:
+
+- Contrato final de erros `/api/*`.
+- Política de logging seguro.
+- Proteção de respostas privadas.
+- Testes adversariais.
+- Compatibilidade com o frontend.
+- Riscos residuais.
+
+Atualizar `docs/production-readiness-audit.md`.
+
+Aproveitar para corrigir as notas de andamento de R03, R04 e R08, agora integradas à main, preservando a evidência histórica original e os links para commits auditados.
+
+Marcar R09/R11 como corrigidos apenas se houver evidências suficientes.
+
+Não declarar prontidão geral para produção.
+
+## 13. Entrega obrigatória
+
+Ao finalizar, informar:
+
+1. Causa raiz de R09 e R11.
+2. Contratos HTTP anteriores e posteriores.
+3. Estratégia de sanitização dos logs.
+4. Cobertura das rotas privadas.
+5. Arquivos modificados.
+6. Testes adversariais adicionados.
+7. Resultados de typecheck, lint e build.
+8. Resultados unitários e funcionais.
+9. Resultado dos E2E reais.
+10. Riscos residuais.
+11. Link da PR.
+12. SHA do commit final.
+13. Confirmação de que nenhum merge ou deploy foi realizado.
+
+## 14. Critério de conclusão
+
+A Etapa 10.4 estará pronta para revisão quando:
+
+- Erros de `/api/*` forem consistentemente JSON.
+- Erros internos não expuserem informações sensíveis.
+- Logs de exceção não registrarem marcadores de dados pessoais ou segredos.
+- Respostas administrativas privadas tiverem `Cache-Control: no-store`.
+- Os contratos existentes forem preservados.
+- Typecheck, lint, build e testes estiverem aprovados.
+- A PR estiver aberta para revisão.
+
+**Implementar a correção completa, não apenas produzir um diagnóstico. Aguardar revisão técnica antes de qualquer integração.**

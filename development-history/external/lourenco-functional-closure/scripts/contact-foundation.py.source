@@ -1,0 +1,181 @@
+from pathlib import Path
+import json
+r=Path('/home/sid/.local/share/lourenco-functional-closure/frontend')
+def write(p,s):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(s)
+write(r/'src/lib/contactConfig.ts', '''export type ContactConfig = {
+  whatsapp: string
+  maps: string
+  email: string
+  reviews: string
+  privacy: string
+  terms: string
+  release: string
+}
+
+/** Public build configuration only. Never put provider keys/passwords in VITE_ variables. */
+export function readContactConfig(env: Record<string, unknown>): ContactConfig {
+  const text = (key: string) => typeof env[key] === 'string' ? env[key].trim() : ''
+  return {
+    whatsapp: text('VITE_BARBERSHOP_WHATSAPP'), maps: text('VITE_BARBERSHOP_MAPS_URL'),
+    email: text('VITE_BARBERSHOP_EMAIL'), reviews: text('VITE_BARBERSHOP_REVIEWS_URL'),
+    privacy: text('VITE_PRIVACY_URL'), terms: text('VITE_TERMS_URL'), release: text('VITE_RELEASE_ID'),
+  }
+}
+
+/** Require an explicit country code; never guess 55 from a customer's stored digits. */
+export function internationalPhone(value: string): string | null {
+  if (!/^\\+[0-9 ()-]+$/.test(value.trim())) return null
+  const normalized = value.replace(/[ ()-]/g, '').trim()
+  return /^\\+[1-9][0-9]{7,14}$/.test(normalized) ? normalized : null
+}
+export function whatsappHref(value: string): string | null {
+  const phone = internationalPhone(value)
+  return phone ? `https://wa.me/${phone.slice(1)}` : null
+}
+function secureUrl(value: string): URL | null {
+  if (!value || value.length > 2048 || /[\\u0000-\\u0020\\u007f]/.test(value)) return null
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port ? url : null
+  } catch { return null }
+}
+export function mapsHref(value: string): string | null {
+  const url = secureUrl(value)
+  if (!url) return null
+  const allowed = (['www.google.com','google.com'].includes(url.hostname) && /^\\/maps(?:\\/|$)/.test(url.pathname))
+    || (url.hostname === 'maps.google.com')
+    || (url.hostname === 'maps.app.goo.gl' && url.pathname.length > 1)
+    || (url.hostname === 'goo.gl' && url.pathname.startsWith('/maps/'))
+  return allowed ? url.href : null
+}
+export function reviewsHref(value: string): string | null {
+  const url = secureUrl(value)
+  if (!url) return null
+  if ((url.hostname === 'g.page' && /^\\/r\\/[^/]+\\/review\\/?$/.test(url.pathname))
+    || (url.hostname === 'search.google.com' && url.pathname === '/local/writereview' && !!url.searchParams.get('placeid')))
+    return url.href
+  return mapsHref(value)
+}
+export function emailHref(value: string): string | null {
+  return value.length <= 254 && /^[a-z0-9.!+_-]+@[a-z0-9-]+(?:\\.[a-z0-9-]+)+$/i.test(value)
+    ? `mailto:${encodeURIComponent(value)}` : null
+}
+export const policyHref = (value: string) => secureUrl(value)?.href ?? null
+export const releaseLabel = (value: string) => /^[a-z0-9._-]{1,64}$/i.test(value) ? value : 'Versão de desenvolvimento'
+
+export function contactConfigErrors(config: ContactConfig) {
+  const errors: string[] = []
+  if (!whatsappHref(config.whatsapp)) errors.push('VITE_BARBERSHOP_WHATSAPP: informe número internacional explícito e confirme a conta real.')
+  if (!mapsHref(config.maps)) errors.push('VITE_BARBERSHOP_MAPS_URL: informe o link oficial e confirme o local real.')
+  for (const [value, valid, label] of [
+    [config.email, emailHref(config.email), 'VITE_BARBERSHOP_EMAIL'],
+    [config.reviews, reviewsHref(config.reviews), 'VITE_BARBERSHOP_REVIEWS_URL'],
+    [config.privacy, policyHref(config.privacy), 'VITE_PRIVACY_URL'],
+    [config.terms, policyHref(config.terms), 'VITE_TERMS_URL'],
+  ] as const) if (value && !valid) errors.push(`${label}: configuração inválida.`)
+  if (config.release && releaseLabel(config.release) !== config.release) errors.push('VITE_RELEASE_ID: identificador inválido.')
+  return errors
+}
+''')
+write(r/'src/lib/contact.ts', '''import { readContactConfig } from './contactConfig'
+
+/** Public contact information supplied by the owner at build time; empty by default. */
+export const contact = readContactConfig(import.meta.env)
+''')
+write(r/'src/components/booking/PublicContactLinks.tsx', '''import { contact } from '@/lib/contact'
+import { whatsappHref, emailHref, policyHref } from '@/lib/contactConfig'
+
+/** Opening an external client is not evidence that any message was sent or delivered. */
+export function PublicContactLinks() {
+  const whatsapp = whatsappHref(contact.whatsapp), email = emailHref(contact.email)
+  const privacy = policyHref(contact.privacy)
+  return (
+    <aside className="public-contact" aria-label="Contato da barbearia">
+      {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Entre em contato pelo WhatsApp</a>
+        : <p>WhatsApp da barbearia não configurado.</p>}
+      {email && <a href={email}>Abrir aplicativo de e-mail</a>}
+      {(whatsapp || email) && <p>A conversa ou aplicativo será aberto. Você revisa e envia a mensagem; o site não confirma a entrega.</p>}
+      {privacy && <a href={privacy} target="_blank" rel="noopener noreferrer">Política de privacidade</a>}
+    </aside>
+  )
+}
+''')
+p=r/'src/pages/PublicPage.tsx';s=p.read_text().replace("import { BookingConfirmed }", "import { PublicContactLinks } from '@/components/booking/PublicContactLinks'\nimport { BookingConfirmed }");s=s.replace('      </form>\n    </div>','      </form>\n      <PublicContactLinks />\n    </div>');p.write_text(s)
+p=r/'src/components/booking/BookingConfirmed.tsx';s=p.read_text().replace("import { useState, type ReactNode, type RefObject }", "import { type ReactNode, type RefObject }")
+s=s.replace("import { contact } from '@/lib/contact'", "import { contact } from '@/lib/contact'\nimport { whatsappHref, mapsHref, reviewsHref } from '@/lib/contactConfig'\nimport { PublicContactLinks } from './PublicContactLinks'")
+s=s.replace("  const [missing, setMissing] = useState('')\n",'').replace("    href: string,", "    href: string | null,")
+s=s.replace('rel="noreferrer"','rel="noopener noreferrer"')
+start=s.index('      <button\n        type="button"\n        className="confirmed-contact"')
+end=s.index('\n    )\n  }',start)
+s=s[:start]+'''      <div className="confirmed-contact" aria-label={`${name}: indisponível`}>
+        {icon}<span><strong>{name}</strong><small>{unavailable}</small></span>
+      </div>'''+s[end:]
+s=s.replace("contact.whatsapp && `https://wa.me/${contact.whatsapp}`", "whatsappHref(contact.whatsapp)").replace('        contact.maps,','        mapsHref(contact.maps),')
+s=s.replace('''      <p role="status" className="booking-note" hidden={!missing}>
+        {missing}
+      </p>''','''      {reviewsHref(contact.reviews) && <a className="booking-text-button" href={reviewsHref(contact.reviews)!} target="_blank" rel="noopener noreferrer">Consultar avaliações reais no Google</a>}
+      <PublicContactLinks />''')
+p.write_text(s)
+write(r/'src/components/admin/CustomerWhatsApp.tsx', '''import { useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { WhatsAppIcon } from '@/components/WhatsAppIcon'
+import { useModalDialog } from '@/hooks/useModalDialog'
+import { internationalPhone, whatsappHref } from '@/lib/contactConfig'
+import type { AdminCustomer } from '@/lib/api'
+
+/** Read-only handoff: no guessing country, no API send, no message content in URLs/storage. */
+export function CustomerWhatsApp({ customer }: { customer: AdminCustomer }) {
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  return <>
+    <Button ref={trigger} type="button" variant="ghost" size="icon-sm" className="customer-whatsapp"
+      aria-label={`WhatsApp de ${customer.name}`} aria-haspopup="dialog" onClick={() => setOpen(true)}><WhatsAppIcon /></Button>
+    {open && <Conversation customer={customer} trigger={trigger} onClose={() => setOpen(false)} />}
+  </>
+}
+function Conversation({ customer, trigger, onClose }: {
+  customer: AdminCustomer
+  trigger: React.RefObject<HTMLButtonElement | null>
+  onClose: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [phone, setPhone] = useState(() => internationalPhone(customer.phone) ?? '')
+  const [checked, setChecked] = useState(false)
+  const href = whatsappHref(phone)
+  useModalDialog(dialog, trigger, trigger)
+  return <dialog ref={dialog} className="cancel-dialog" aria-labelledby="customer-whatsapp-title"
+    onCancel={event => { event.preventDefault(); onClose() }}>
+    <h3 id="customer-whatsapp-title">Conferir WhatsApp de {customer.name}</h3>
+    <p>Telefone cadastrado: {customer.phone}. Confira o código do país antes de abrir a conversa.</p>
+    <label htmlFor="customer-whatsapp-number">Número internacional do WhatsApp</label>
+    <input id="customer-whatsapp-number" type="tel" autoComplete="off" inputMode="tel" maxLength={30}
+      value={phone} onChange={event => { setPhone(event.target.value); setChecked(false) }}
+      onBlur={() => setChecked(true)} aria-invalid={checked && !href} aria-describedby="customer-whatsapp-hint" />
+    <p id="customer-whatsapp-hint">Use +, código do país, DDD e número. O site não presume o país, não salva esta correção e não envia mensagens automaticamente.</p>
+    {checked && !href && <p role="alert">Informe um número internacional válido com o código do país.</p>}
+    <div className="booking-actions">
+      {href ? <a className="booking-primary" href={href} target="_blank" rel="noopener noreferrer">Abrir conversa no WhatsApp</a>
+        : <Button type="button" disabled>Abrir conversa no WhatsApp</Button>}
+      <Button type="button" variant="outline" onClick={onClose}>Voltar sem abrir</Button>
+    </div>
+    <p>A conta precisa existir no WhatsApp. Abrir a conversa não confirma envio ou entrega; confira o destinatário antes de enviar.</p>
+  </dialog>
+}
+''')
+p=r/'src/components/admin/CustomersDashboard.tsx';s=p.read_text().replace("import { WhatsAppIcon } from '@/components/WhatsAppIcon'", "import { CustomerWhatsApp } from './CustomerWhatsApp'")
+start=s.index('                {/* Opening the conversation is planned in TODO.md. */}');end=s.index('\n              </div>',start)
+s=s[:start]+'                <CustomerWhatsApp customer={customer} />'+s[end:];p.write_text(s)
+p=r/'.env.example';s=p.read_text()+'''\n# PUBLIC build data supplied by the owner; no provider secrets here.\n# WhatsApp requires an explicit + country code. Leave unset until owner verification.\nVITE_BARBERSHOP_WHATSAPP=\nVITE_BARBERSHOP_MAPS_URL=\nVITE_BARBERSHOP_EMAIL=\nVITE_BARBERSHOP_REVIEWS_URL=\nVITE_PRIVACY_URL=\nVITE_TERMS_URL=\nVITE_RELEASE_ID=\n''';p.write_text(s)
+write(r/'scripts/check-public-contact.mjs', '''import { loadEnv } from 'vite'
+import { readContactConfig, contactConfigErrors } from '../src/lib/contactConfig.ts'
+const errors = contactConfigErrors(readContactConfig(loadEnv('production', process.cwd(), 'VITE_')))
+if (errors.length) {
+  for (const error of errors) console.error(error)
+  process.exitCode = 1
+} else {
+  console.log('Contact configuration has valid syntax. Owner must verify account/location and real communication; no delivery is certified by this check.')
+}
+''')
+p=r/'package.json';s=json.loads(p.read_text());s['scripts']['check:public-contact']='node scripts/check-public-contact.mjs';p.write_text(json.dumps(s,indent=2)+'\n')
+p=r/'src/index.css';s=p.read_text()+'''\n.public-contact { margin-top: var(--space-6); display: grid; gap: var(--space-2); overflow-wrap: anywhere; font-size: var(--text-label); color: var(--muted-foreground); }\n.public-contact a { text-decoration: underline; text-underline-offset: .2em; padding-block: .5rem; }\n.booking-confirmed .confirmed-contact:not(a) { opacity: .7; }\n''';p.write_text(s)
+print('Configuração pública, links honestos e handoff WhatsApp de cliente preparados sem dados reais ou envio externo.')

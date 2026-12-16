@@ -1,0 +1,14 @@
+import { browser, context, login, expect, credentials, root, save, front } from './qa-utils.mjs'
+const b=await browser(),c=await context(b),p=await c.newPage()
+try{
+ const payload=await login(p,credentials.onboardingEmail)
+ expect(payload.user.setupCompleted).toBe(false)
+ await expect(p.getByRole('heading',{name:'Bem-vindo, Barbeiro'})).toBeVisible()
+ await p.screenshot({path:root+'onboarding-account.png',fullPage:true})
+ await p.setViewportSize({width:320,height:900});await p.goto(front)
+ await expect(p.getByRole('checkbox',{name:/Corte demonstração/})).toBeVisible()
+ const size=await p.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}))
+ await p.screenshot({path:root+'public-320.png',fullPage:true})
+ save('extra-results.json',{onboardingAccountPending:true,mobile320:size})
+ console.log('Conta de primeiro acesso e 320 px verificadas; configuração pendente preservada.')
+}finally{await c.close();await b.close()}

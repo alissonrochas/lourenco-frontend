@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { availableSlots, initialProfessional, overlaps } from './availability';
+import { getDemoAvailability, professionals } from '@/data/demo/repository';
+import { lourenco, resolveTenant, themeStyles } from '@/config/tenants';
+describe('disponibilidade', () => {
+ it('permite intervalos adjacentes e recusa sobreposição', () => { expect(overlaps({start: 540,end: 585},{start: 585,end: 630})).toBe(false); expect(overlaps({start: 540,end: 585},{start: 570,end: 600})).toBe(true); });
+ it('respeita duração, almoço, bloqueios e fim do expediente', () => { expect(availableSlots({ duration:45, windows:[{start:540,end:660},{start:810,end:900}], occupied:[{start:570,end:600}] })).toEqual([600,810,840]); });
+ it('não oferece serviço maior que a janela ou valores inválidos', () => { expect(availableSlots({duration:75,windows:[{start:540,end:600}],occupied:[]})).toEqual([]); expect(availableSlots({duration:0,windows:[{start:540,end:600}],occupied:[]})).toEqual([]); });
+ it('filtra horários passados e evita duplicatas', () => { expect(availableSlots({duration:30,windows:[{start:540,end:600},{start:540,end:600}],occupied:[],now:560})).toEqual([570]); });
+ it('fecha o dia sem expediente', async () => { expect((await getDemoAvailability('2026-11-15',professionals[0].id)).windows).toEqual([]); });
+ it('reporta consultas desconhecidas', async () => { await expect(getDemoAvailability('invalid','unknown')).rejects.toThrow(); });
+ it('seleciona automaticamente apenas quando há um profissional', () => { expect(initialProfessional(professionals)).toBe(professionals[0].id); expect(initialProfessional([...professionals,...professionals])).toBe(''); });
+});
+describe('tenant', () => {
+ it('resolve configuração e tokens', () => { expect(resolveTenant('lourenco')).toBe(lourenco); expect(themeStyles(lourenco)).toHaveProperty('--accent','#C5A46D'); });
+ it('recusa tenant desconhecido', () => expect(() => resolveTenant('outro')).toThrow());
+});

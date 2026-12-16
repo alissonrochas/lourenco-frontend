@@ -1,0 +1,22 @@
+import type { Metadata } from 'next';
+import { Header, Footer } from '@/components/shell';
+import { resolveTenant, themeStyles } from '@/config/tenants';
+import './globals.css';
+
+const tenant = resolveTenant('lourenco');
+export const metadata: Metadata = {
+  title: { default: `${tenant.name} | Corte e barba`, template: `%s | ${tenant.name}` },
+  description: 'Explore os serviços e a agenda demonstrativa da Lourenço Barbearia. Sem cadastro e sem reservas reais.',
+  robots: { index: false, follow: false },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="pt-BR" style={themeStyles(tenant)} data-composition={tenant.theme.composition} data-operations={tenant.theme.operations}>
+    <body>
+      <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+      <Header tenant={tenant} />
+      {children}
+      <Footer tenant={tenant} />
+    </body>
+  </html>;
+}
