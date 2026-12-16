@@ -5337,6 +5337,38 @@
       "original_sha256": "e14e6a76375b962b515a827725bfa3313a4b468694ed6fd0c612199d7801e827",
       "redacted": false,
       "purpose": "project-requirements"
+    },
+    {
+      "repo": "frontend",
+      "path": "development-history/preservation-tools/complete_scan.py.source",
+      "sha256": "1c225abd0df52fac41dfff1b0adf8bc603781d111297a4c58c8947600e60e876",
+      "original_sha256": "1c225abd0df52fac41dfff1b0adf8bc603781d111297a4c58c8947600e60e876",
+      "redacted": false,
+      "purpose": "preservation-audit-tool"
+    },
+    {
+      "repo": "frontend",
+      "path": "development-history/preservation-tools/preflight_publish.py.source",
+      "sha256": "44c47b48e83bc158246757890d58b50ace38ce645a556603290cfdb89015b730",
+      "original_sha256": "44c47b48e83bc158246757890d58b50ace38ce645a556603290cfdb89015b730",
+      "redacted": false,
+      "purpose": "preservation-audit-tool"
+    },
+    {
+      "repo": "frontend",
+      "path": "development-history/preservation-tools/preserve_code.py.source",
+      "sha256": "684dbaac66f1463dff4c1b340c360aa678962e3d86187e60393e8a7612bb8b09",
+      "original_sha256": "684dbaac66f1463dff4c1b340c360aa678962e3d86187e60393e8a7612bb8b09",
+      "redacted": false,
+      "purpose": "preservation-audit-tool"
+    },
+    {
+      "repo": "frontend",
+      "path": "development-history/preservation-tools/publish.py.source",
+      "sha256": "063b9e4b1ff6c1b7f043aef187e940569b47ce5714535bed8dc9b6f2cab878b7",
+      "original_sha256": "063b9e4b1ff6c1b7f043aef187e940569b47ce5714535bed8dc9b6f2cab878b7",
+      "redacted": false,
+      "purpose": "preservation-audit-tool"
     }
   ],
   "historical_refs": [

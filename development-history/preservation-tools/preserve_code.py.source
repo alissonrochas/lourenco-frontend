@@ -1,0 +1,126 @@
+from pathlib import Path,PurePosixPath
+import subprocess,json,re,hashlib,os,shutil,zipfile,tarfile,unicodedata
+R=Path('/home/sid/.local/share/lourenco-github-preservation');H=Path('/home/sid');state=json.loads((R/'reports/local-state-private.json').read_text());roots=[H/'Área de trabalho/Lourenço Barbearia',H/'barbershop-backups']+sorted(p for p in(H/'.local/share').glob('lourenco-*')if p!=R)
+roots=[p for p in roots if p.exists()];blocked={'node_modules','.git','.npm-cache','.cache','build','dist','.adonisjs','test-results','playwright-report','logs','cache','runtime','__pycache__'}
+secret_values=set();private_keys=re.compile(r'^(?:password|passphrase|admin_?password|app_?key|api_?key|access_?token|refresh_?token|csrf_?token|xsrf_?token|secret|token)$',re.I)
+def collect(obj):
+ if isinstance(obj,dict):
+  for k,v in obj.items():
+   if private_keys.match(k)and isinstance(v,str)and len(v)>=8:secret_values.add(v)
+   collect(v)
+ elif isinstance(obj,list):
+  for v in obj:collect(v)
+# Credential values are used only to redact; they never enter publication reports.
+for root in roots:
+ for base,dirs,files in os.walk(root):
+  dirs[:]=[d for d in dirs if d not in {'node_modules','.git','.npm-cache','.cache','build','dist','test-results','playwright-report'}]
+  for name in files:
+   p=Path(base)/name
+   try:
+    if p.is_symlink()or p.stat().st_size>10_000_000:continue
+    if name.startswith('.env')and name not in['.env.example','.env.test']:
+     for line in p.read_text(errors='replace').splitlines():
+      if'='in line:
+       k,v=line.split('=',1)
+       if private_keys.match(k.strip())and len(v.strip().strip('"\''))>=8:secret_values.add(v.strip().strip('"\''))
+    elif name.endswith('.json'):
+     collect(json.loads(p.read_text()))
+   except (OSError,ValueError,UnicodeError):pass
+# Read whitelisted current process config already collected earlier, only for redaction.
+p=Path('/tmp/lourenco-recovery-private-20261215/private-config/runtime-processes.json')
+if p.exists():collect(json.loads(p.read_text()))
+extensions={'.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.sh','.ps1','.psm1','.bat','.cmd','.html','.css','.scss','.md','.rst','.yml','.yaml','.toml','.stub','.edge','.patch'}
+json_names={'package.json','package-lock.json','components.json','.oxlintrc.json','candidate-manifest.json','correction-manifest.json','final-review-manifest.json','manifest.json','series.json','coverage.json','features.json','controls.json','source-files.json','backend-routes.json','source-baseline.json','source-candidate.json','source-complete.json'}
+records=[];exclusions=[];seen=set();destinations={};snapshots=[]
+def git(p,*args):return subprocess.check_output(['git',*args],cwd=p,text=True,stderr=subprocess.DEVNULL).strip()
+for repo,base in [('frontend','8cd2dd91b32964a548bd228a5e32648d1930b0a4'),('backend','979b696f65b7d812c011749bc74a25a751350909')]:
+ source=H/'Área de trabalho/Lourenço Barbearia'/repo;dest=R/repo;assert not dest.exists()
+ subprocess.run(['git','worktree','add','-b','preserve/windows-2026-12-15',str(dest),base],cwd=source,check=True,stdout=subprocess.DEVNULL)
+ destinations[repo]=dest
+
+def permitted(rel):
+ p=PurePosixPath(rel);name=p.name
+ if any(x in blocked for x in p.parts):return False,'recreatable-or-private-runtime'
+ if name.startswith('.env')and name not in['.env.example','.env.test']:return False,'private-environment'
+ if name in ['auth.json','.npmrc','.gitconfig','credentials.json','config.json','processes.json']:return False,'private-operational-configuration'
+ if p.suffix.lower()in['.sqlite','.sqlite3','.db','.log','.zip','.gz','.webm','.har','.pem','.key','.p12','.pfx','.crt']:return False,'private-data-or-artifact'
+ if name in ['AGENTS.md','LICENSE','LICENSE.txt','Dockerfile','Makefile','.gitignore','.gitattributes','.editorconfig','.env.example','.env.test']:return True,'source'
+ if p.suffix=='.txt':return (name.lower().startswith(('readme','leia','pasted','recovery','sha256','instru')),'text-non-source')
+ if p.suffix=='.sql':return (any(x in ['migrations','seeders','seeds']for x in p.parts),'sql-data-not-source')
+ if p.suffix=='.json':return (name in json_names or name.startswith(('tsconfig','pull-requests')) or any(x in['src','app','config','tests','e2e','fixtures']for x in p.parts),'json-non-source')
+ if p.suffix.lower()in['.svg','.png','.jpg','.jpeg','.webp','.woff','.woff2']:return (any(x in['src','public','assets','fonts','icones']for x in p.parts)and not any(x in['reports','evidence','evidencias']for x in p.parts),'image-or-test-evidence')
+ return (p.suffix.lower()in extensions,'not-development-source')
+
+assignment=re.compile(r'''(?i)(\b(?:password|passphrase|app_?key|api_?key|access_?token|secret)\s*[:=]\s*)(['"])([^'"\r\n]{8,})(\2)''')
+token=re.compile(r'(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{24,}|AKIA[A-Z0-9]{16})')
+keyblock=re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----.*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',re.S)
+def clean(data):
+ try:s=data.decode('utf-8')
+ except UnicodeDecodeError:return data,False
+ old=s
+ for value in sorted(secret_values,key=len,reverse=True):
+  if len(value)>=12:s=s.replace(value,'CONFIGURE_PRIVATE_VALUE_EXTERNALLY')
+ s=token.sub('CONFIGURE_PRIVATE_TOKEN_EXTERNALLY',s);s=keyblock.sub('CONFIGURE_PRIVATE_KEY_EXTERNALLY',s)
+ s=assignment.sub(lambda m:m[1]+m[2]+'CONFIGURE_PRIVATE_VALUE_EXTERNALLY'+m[4],s)
+ return s.encode(),s!=old
+
+def put(repo,source,relative,data,reason):
+ key=(str(source),relative)
+ if key in seen:return
+ seen.add(key);ok,why=permitted(relative)
+ if not ok:exclusions.append({'source':str(source),'reason':why});return
+ if len(data)>20_000_000:exclusions.append({'source':str(source),'reason':'oversized-review-required'});return
+ cleaned,redacted=clean(data)
+ targetrelative='development-history/'+relative
+ # Archived executable sources are inert, preventing recursive backend TS compilation.
+ if PurePosixPath(targetrelative).suffix.lower()in extensions- {'.md','.rst','.yml','.yaml','.toml','.patch'}:targetrelative+='.source'
+ target=destinations[repo]/targetrelative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(cleaned)
+ records.append({'repo':repo,'source':str(source),'path':targetrelative,'sha256':hashlib.sha256(cleaned).hexdigest(),'original_sha256':hashlib.sha256(data).hexdigest()if not redacted else None,'redacted':redacted,'purpose':reason})
+
+# All pending source changes, including unrelated historical lock/types, in inert snapshots.
+registered=[]
+for repo,d in state.items():
+ for n,w in enumerate(d['worktrees']):
+  if not w['exists']:continue
+  p=Path(w['worktree']);registered.append(p)
+  tracked=git(p,'ls-files','-m','-d').splitlines();pending=tracked+git(p,'ls-files','--others','--exclude-standard').splitlines()
+  label=f'{repo}-worktree-{n:02d}';snapshots.append({'id':label,'repo':repo,'head':w['HEAD'],'branch':w.get('branch'),'source':str(p),'pending':len(pending)})
+  for name in pending:
+   q=p/name
+   if q.is_file()and not q.is_symlink():put(repo,q,'worktrees/'+label+'/'+name,q.read_bytes(),'uncommitted-source')
+# Scripts/docs outside git worktrees, including independent QA source trees.
+for root in roots:
+ for base,dirs,files in os.walk(root):
+  current=Path(base)
+  if current in registered:dirs[:]=[];continue
+  dirs[:]=[d for d in dirs if d not in blocked and not(Path(base)/d).is_symlink()]
+  for name in files:
+   p=current/name
+   if p.is_symlink():continue
+   rel=str(p.relative_to(root));ok,why=permitted(rel)
+   if ok:put('frontend',p,'external/'+root.name+'/'+rel,p.read_bytes(),'external-development-script-or-document')
+   else:exclusions.append({'source':str(p),'reason':why})
+# Existing legacy archives are unpacked selectively, never uploaded as opaque archives.
+legacy=H/'barbershop-backups'
+for p in legacy.rglob('*'):
+ if p.suffix=='.zip':
+  with zipfile.ZipFile(p)as z:
+   for name in z.namelist():
+    q=PurePosixPath(name)
+    if q.is_absolute()or'..'in q.parts or name.endswith('/'):continue
+    if permitted(name)[0]:put('frontend',str(p)+'!'+name,'legacy-previews/'+p.stem+'/'+name,z.read(name),'legacy-development-source')
+ elif p.name.endswith('.tar.gz'):
+  with tarfile.open(p)as t:
+   for m in t:
+    q=PurePosixPath(m.name)
+    if m.isfile()and not q.is_absolute()and'..'not in q.parts and permitted(m.name)[0]:put('frontend',str(p)+'!'+m.name,'legacy-previews/'+p.parent.name+'/'+m.name,t.extractfile(m).read(),'legacy-development-source')
+# Original project requests, selected by project keywords; no conversation/auth export.
+for p in(H/'.codex/attachments').rglob('*.txt'):
+ data=p.read_bytes();s=unicodedata.normalize('NFKD',data.decode(errors='replace')).encode('ascii','ignore').lower()
+ if b'lourenco'in s or b'barbearia'in s:put('frontend',p,'requirements/'+p.parent.name+'/'+p.name,data,'project-requirements')
+(R/'reports/preserved-files.json').write_text(json.dumps(records,ensure_ascii=False,indent=2));(R/'reports/excluded-private-local.json').write_text(json.dumps(exclusions,ensure_ascii=False,indent=2));(R/'reports/worktree-snapshots.json').write_text(json.dumps(snapshots,ensure_ascii=False,indent=2))
+for repo,dest in destinations.items():
+ items=[{k:v for k,v in x.items()if k!='source'}for x in records if x['repo']==repo]
+ (dest/'development-history/PRESERVED_FILES.json').write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n')
+ (dest/'development-history/README.md').write_text('''# Histórico de desenvolvimento preservado\n\nA raiz do repositório contém a versão mais recente preparada para revisão. Este diretório preserva fontes históricas, alterações locais e scripts auxiliares; não é parte do runtime. Arquivos de código arquivados têm sufixo `.source` para não serem compilados/executados automaticamente. Remova o sufixo somente numa cópia separada para recuperar uma versão histórica.\n\nPRESERVED_FILES.json registra hashes, origem e quais cópias foram sanitizadas. `CONFIGURE_PRIVATE_VALUE_EXTERNALLY` indica credencial/configuração privada intencionalmente retirada; forneça novos valores fora do Git. Não executar scripts históricos sem adaptar caminhos Linux e configuração. Bancos, .env reais, cookies, tokens, logs/traces, dependências instaladas e dados de clientes não fazem parte desta preservação.\n\nNada foi aplicado à main ou às PRs existentes. Consulte README_WINDOWS.md para executar o código atual.\n''')
+print('Cópias publicáveis:',len(records),'sanitizadas:',sum(x['redacted']for x in records),'worktrees:',len(snapshots),'exclusões privadas/artefatos:',len(exclusions))

@@ -1,0 +1,22 @@
+from pathlib import Path
+import json,subprocess,hashlib,re
+R=Path('/home/sid/.local/share/lourenco-github-preservation');records=json.loads((R/'reports/preserved-files.json').read_text());refs=json.loads((R/'reports/refs-to-preserve.json').read_text());findings=json.loads((R/'reports/secret-review-findings-private.json').read_text());assert not findings,findings
+# Make every preserved source recoverable from a stable GitHub path and hash.
+for repo in ['backend','frontend']:
+ p=R/repo
+ manifest={'date':'2026-12-15','scope':'development code only; no private configuration/databases','sources':[ {k:v for k,v in i.items()if k!='source'}for i in records if i['repo']==repo],'historical_refs':[i for i in refs if i['repo']==repo],'excluded':'Real env, credentials, tokens, database contents, browser sessions/traces, logs and reproducible installed/generated files. No secrets can be recovered from this branch.'}
+ (p/'PRESERVATION_MANIFEST.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+ for i in [i for i in records if i['repo']==repo]:assert hashlib.sha256((p/i['path']).read_bytes()).hexdigest()==i['sha256']
+ names=[str(q.relative_to(p))for q in(p/'development-history').rglob('*')if q.is_file()]
+ bad=[n for n in names if any(re.search(r'[<>:"\\|?*]',part)or part.endswith((' ','.'))for part in Path(n).parts)]
+ assert not bad,bad
+ subprocess.run(['git','add','--','development-history','PRESERVATION_MANIFEST.json','README_WINDOWS.md','README.md','.gitattributes',*(['.env.example']if repo=='backend'else[])],cwd=p,check=True)
+ staged=subprocess.check_output(['git','diff','--cached','--name-only'],cwd=p,text=True).splitlines()
+ assert all(not(Path(f).name.startswith('.env')and Path(f).name not in ['.env.example','.env.test'])for f in staged)
+ assert all(not f.endswith(('.db','.sqlite','.sqlite3','.pem','.key','.pfx','.zip','.gz','.har','.webm','.log'))for f in staged)
+ # Reject recognized credential material before committing. Synthetic original test fixtures are already upstream.
+ for f in staged:
+  b=(p/f).read_bytes()
+  assert not re.search(rb'(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{24,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)',b),f
+ subprocess.run(['git','diff','--cached','--check'],cwd=p,check=True)
+ print(repo,len(staged),'arquivos preparados; fontes arquivadas',len(names),'caminho maior',max(map(len,names)),flush=True)

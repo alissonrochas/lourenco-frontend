@@ -1,0 +1,13 @@
+from pathlib import Path
+import subprocess,json
+R=Path('/home/sid/.local/share/lourenco-github-preservation');refs=json.loads((R/'reports/refs-to-preserve.json').read_text());published=[]
+for repo in ['backend','frontend']:
+ path=R/repo
+ assert not subprocess.check_output(['git','status','--porcelain'],cwd=path,text=True).strip()
+ sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=path,text=True).strip();items=[i for i in refs if i['repo']==repo]+[{'repo':repo,'sha':sha,'branch':'preserve/windows-2026-12-15','purpose':'complete-current-code-and-local-history'}]
+ for i in items:
+  remote=subprocess.check_output(['git','ls-remote','origin','refs/heads/'+i['branch']],cwd=path,text=True).strip()
+  assert not remote or remote.split()[0]==i['sha'],'Remote preservation branch advanced'
+  subprocess.run(['git','push','origin',i['sha']+':refs/heads/'+i['branch']],cwd=path,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+  assert subprocess.check_output(['git','ls-remote','origin','refs/heads/'+i['branch']],cwd=path,text=True).split()[0]==i['sha']
+  published.append(i);(R/'reports/published.json').write_text(json.dumps(published,indent=2));print(repo,i['branch'],i['sha'],flush=True)

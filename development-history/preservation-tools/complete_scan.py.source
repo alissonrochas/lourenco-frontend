@@ -1,0 +1,65 @@
+from pathlib import Path
+import json,subprocess,hashlib,os,re
+R=Path('/home/sid/.local/share/lourenco-github-preservation');text=(R/'scripts/preserve_code.py').read_text();ns={};exec(text[:text.index('extensions=')],ns);known=ns['secret_values'];state=json.loads((R/'reports/local-state-private.json').read_text());records=json.loads((R/'reports/preserved-files.json').read_text())
+# Extra source ignored by git, without copying caches/builds/runtime data.
+blocked={'node_modules','.git','.npm-cache','.cache','build','dist','.adonisjs','test-results','playwright-report','logs','cache','runtime','__pycache__'}
+allowed={'.ts','.tsx','.js','.jsx','.mjs','.cjs','.py','.sh','.ps1','.sql','.md','.css','.scss','.yml','.yaml','.stub','.edge'}
+for repo,info in state.items():
+ for index,w in enumerate(info['worktrees']):
+  if not w['exists']:continue
+  root=Path(w['worktree']);candidates=[]
+  for base,dirs,files in os.walk(root):
+   dirs[:]=[d for d in dirs if d not in blocked and not(Path(base)/d).is_symlink()]
+   for name in files:
+    p=Path(base)/name
+    if p.suffix in allowed and not p.is_symlink():candidates.append(str(p.relative_to(root)))
+  out=subprocess.run(['git','check-ignore','--stdin'],cwd=root,input='\n'.join(candidates)+'\n',text=True,capture_output=True)
+  for name in out.stdout.splitlines():
+   p=root/name;data=p.read_bytes();relative=f'development-history/ignored/{repo}-worktree-{index:02d}/{name}'
+   if p.suffix not in {'.md','.yml','.yaml'}:relative+='.source'
+   dest=R/repo/relative;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+   records.append(dict(repo=repo,source=str(p),path=relative,sha256=hashlib.sha256(data).hexdigest(),original_sha256=hashlib.sha256(data).hexdigest(),redacted=False,purpose='ignored-development-source'))
+# Second pass: all known credentials of >=8 characters plus recognized token/private-key formats.
+regex=re.compile(r'(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{24,}|AKIA[A-Z0-9]{16})')
+for item in records:
+ p=R/item['repo']/item['path'];data=p.read_bytes()
+ try:s=data.decode()
+ except UnicodeDecodeError:continue
+ before=s
+ for value in sorted(known,key=len,reverse=True):
+  if len(value)>=8:s=s.replace(value,'CONFIGURE_PRIVATE_VALUE_EXTERNALLY')
+ s=regex.sub('CONFIGURE_PRIVATE_TOKEN_EXTERNALLY',s)
+ if s!=before:
+  p.write_text(s);item['redacted']=True;item['original_sha256']=None
+ item['sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
+for repo in ['backend','frontend']:
+ public=[{k:v for k,v in i.items()if k!='source'}for i in records if i['repo']==repo]
+ (R/repo/'development-history/PRESERVED_FILES.json').write_text(json.dumps(public,ensure_ascii=False,indent=2)+'\n')
+# Collect refs that have no exact published branch and dangling commits.
+refs=[];scanned=set();fail=[]
+for repo,info in state.items():
+ root=Path('/home/sid/Área de trabalho/Lourenço Barbearia')/repo;remote={s.split()[0]for s in info['remote']}
+ for line in info['heads']:
+  branch,sha=line.split()
+  if sha not in remote:refs.append(dict(repo=repo,sha=sha,branch='preserve/2026-12-15/local/'+branch,purpose='local-branch-head'))
+ for line in (R/'reports'/f'{repo}-fsck-local.txt').read_text().splitlines():
+  if 'commit ' in line:
+   sha=line.split()[-1];refs.append(dict(repo=repo,sha=sha,branch='preserve/2026-12-15/unreferenced/'+sha[:12],purpose='unreferenced-local-commit'))
+ for item in [i for i in refs if i['repo']==repo]:
+  objects=subprocess.check_output(['git','rev-list','--objects',item['sha'],'--not','--remotes=origin'],cwd=root,text=True)
+  for line in objects.splitlines():
+   parts=line.split(' ',1)
+   if len(parts)<2:continue
+   oid,path=parts
+   if(repo,oid)in scanned:continue
+   scanned.add((repo,oid))
+   if subprocess.check_output(['git','cat-file','-t',oid],cwd=root,text=True).strip()!='blob':continue
+   if Path(path).name.startswith('.env')and Path(path).name not in ['.env.example','.env.test']:fail.append({'repo':repo,'sha':item['sha'],'path':path,'reason':'private-env-in-history'});continue
+   if Path(path).suffix in ['.db','.sqlite','.sqlite3','.key','.pfx','.p12']:fail.append({'repo':repo,'sha':item['sha'],'path':path,'reason':'private-data-in-history'});continue
+   data=subprocess.check_output(['git','cat-file','blob',oid],cwd=root)
+   try:content=data.decode()
+   except UnicodeDecodeError:continue
+   if regex.search(content)or any(v in content for v in known if len(v)>=12):fail.append({'repo':repo,'sha':item['sha'],'path':path,'reason':'secret-pattern-in-history'})
+(R/'reports/preserved-files.json').write_text(json.dumps(records,ensure_ascii=False,indent=2));(R/'reports/refs-to-preserve.json').write_text(json.dumps(refs,indent=2));(R/'reports/secret-review-findings-private.json').write_text(json.dumps(fail,indent=2))
+print('Fontes:',len(records),'ignoradas:',sum(i['purpose']=='ignored-development-source'for i in records),'sanitizadas:',sum(i['redacted']for i in records),'refs a preservar:',len(refs),'blobs locais analisados:',len(scanned),'achados a revisar:',len(fail))
+for x in fail:print(x['repo'],x['sha'][:10],x['path'],x['reason'])
